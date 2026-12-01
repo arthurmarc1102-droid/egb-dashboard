@@ -342,8 +342,17 @@ def main():
     except Exception as e: log(f"auctions: FAILED ({e})")
 
     # ---- futures
-    try: build_futures(now_by)
+    fut = None
+    try: fut = build_futures(now_by)
     except Exception as e: log(f"futures: FAILED ({e}); previous file kept")
+
+    # ---- options on bond futures
+    try:
+        import options
+        prev_o = json.load(open(DATA / "options.json")) if (DATA / "options.json").exists() else None
+        o = options.build(get, log, RAW, prev_o, dv01=dv01_lookup(*fut) if fut else None)
+        if o: options.write(o, DATA / "options.json")
+    except Exception as e: log(f"options: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")
 
 
@@ -460,18 +469,52 @@ def bond_yield(clean, coupon, maturity, settle, freq=1):
     return (lo + hi) / 2 * 100
 
 
+def bond_clean(y, coupon, maturity, settle, freq=1):
+    """Clean price of the bond at a yield in % with annual compounding: the pricing bond_yield inverts, same schedule and same day count."""
+    mat = dt.date.fromisoformat(maturity) if isinstance(maturity, str) else maturity
+    step = 12 // freq; k = 0
+    while _months_back(mat, (k + 1) * step) > settle: k += 1
+    nxt, prev = _months_back(mat, k * step), _months_back(mat, (k + 1) * step)
+    w = (nxt - settle).days / (nxt - prev).days; c = coupon / freq; y = y / 100
+    return sum(c / (1 + y) ** ((w + j) / freq) for j in range(k + 1)) + 100 / (1 + y) ** ((w + k) / freq) - c * (1 - w)
+
+
+def future_dv01(y, bond, deliv):
+    """Change of the futures price, in price points, for one basis point of forward yield of a deliverable bond:
+    the central difference of its clean price on the delivery day at y - 1 bp and y + 1 bp, divided by its conversion factor."""
+    f = coupons_per_year(bond["isin"])
+    return (bond_clean(y - 0.01, bond["coupon"], bond["maturity"], deliv, f) - bond_clean(y + 0.01, bond["coupon"], bond["maturity"], deliv, f)) / 2 / bond["cf"]
+
+
 def implied_history(by_date, basket, expiry):
     """Forward yield implied by a future, on each settlement date: at delivery a bond is invoiced at settlement price x conversion factor (plus accrued
     interest), so each deliverable bond has a yield at that clean price on the delivery day. The lowest of them is kept: the bond that carries it is the
     cheapest to deliver when the bonds of the basket trade at about the same yield, and for any other bond the figure is an upper bound of its forward yield.
-    Returns {dates, yield (in %, 3 decimals), bond (ISIN)}; a date on which no yield can be computed is left out."""
-    deliv = delivery_day(expiry); H = dict(dates=[], bond=[]); H["yield"] = []
+    Returns {dates, yield (in %, 3 decimals), bond (ISIN), dv01}; a date on which no yield can be computed is left out.
+    dv01 is the change of the futures price for one basis point of that forward yield (see future_dv01), 6 decimals."""
+    deliv = delivery_day(expiry); H = dict(dates=[], bond=[]); H["yield"] = []; H["dv01"] = []; by = {b["isin"]: b for b in basket}
     for d in sorted(by_date):
         ys = [(bond_yield(by_date[d] * b["cf"], b["coupon"], b["maturity"], deliv, coupons_per_year(b["isin"])), b["isin"]) for b in basket if b["cf"]]
         ys = [x for x in ys if x[0] is not None]
         if not ys or dt.date.fromisoformat(d) >= deliv: continue
-        y, isin = min(ys); H["dates"].append(d); H["yield"].append(round(y, 3)); H["bond"].append(isin)
+        y, isin = min(ys); H["dates"].append(d); H["yield"].append(round(y, 3)); H["bond"].append(isin); H["dv01"].append(round(future_dv01(y, by[isin], deliv), 6))
     return H
+
+
+def dv01_lookup(arch, baskets):
+    """dv01(product, contract month yyyymm, date): the figure of implied_history for any archived contract, None when it cannot be computed.
+    Used for the options: a volatility of the futures price becomes a volatility of the yield through this number."""
+    cache = {}
+    def f(code, month, date):
+        e = next((k[2] for k in arch if k[1] == code and k[2].startswith(month)), None)
+        if e is None: return None
+        if (code, e) not in cache:
+            bl = basket_of(baskets, code, e)
+            try: cache[(code, e)] = implied_history({k[0]: float(r["settle"]) for k, r in arch.items() if k[1] == code and k[2] == e}, bl, e) if bl else None
+            except Exception: cache[(code, e)] = None
+        H = cache[(code, e)]
+        return H["dv01"][H["dates"].index(date)] if H and date in H["dates"] else None
+    return f
 
 
 def bond_prices(isin, start, end):
@@ -572,6 +615,7 @@ def build_futures(now_by):
     log(f"Active contract month: {active} (Bund open interest " + ", ".join(f"{e[:6]} {oi(e):,}" for e in listed.get("FGBL", [])) + ")")
     write_futures(dict(asof=busdate, private=False, sources=["eurex", "bbk_prices"], active=active, note=note, products=products), DATA / "futures.json")
     log("futures.json: " + "; ".join(f"{p['code']} " + ", ".join(f"{c['label']} {c['settle']}" for c in p["contracts"]) for p in products))
+    return arch, baskets
 
 
 if __name__ == "__main__":

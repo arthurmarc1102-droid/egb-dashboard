@@ -3,6 +3,7 @@ Writes data/raw/verify.txt."""
 import csv, datetime as dt, json, pathlib, statistics, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]; D = ROOT / "data"
 TODAY = dt.date.today(); FAIL, WARN, OK = [], [], []
+sys.path.insert(0, str(ROOT / 'pipeline'))
 def bdays(a, b):
     n, d = 0, a
     while d < b: d += dt.timedelta(days=1); n += d.weekday() < 5
@@ -101,21 +102,31 @@ def shift(d, k):
     while True:
         try: return dt.date(y, m + 1, day)
         except ValueError: day -= 1
-def yield_check(clean, coupon, maturity, settle, freq):
-    """Annual-compounding yield in %: dirty = v^w (c (1 - v^n) / (1 - v) + 100 v^(n-1)), v = 1 / (1 + r) per coupon period, solved by Newton."""
+def sched(coupon, maturity, settle, freq):
+    """Coupons left (counted from the calendar), fraction of the current coupon period still to run, coupon per period."""
     mat = dt.date.fromisoformat(maturity); step = 12 // freq
-    n = months(settle, mat) // step + 1                      # coupons left, counted from the calendar
+    n = months(settle, mat) // step + 1
     while shift(mat, -(n - 1) * step) <= settle: n -= 1
     while shift(mat, -n * step) > settle: n += 1
     nxt, prev = shift(mat, -(n - 1) * step), shift(mat, -n * step)
-    w = (nxt - settle).days / (nxt - prev).days; c = coupon / freq; dirty = clean + c * (1 - w)
-    f = lambda r: (1 + r) ** -w * (c * (1 - (1 + r) ** -n) * (1 + r) / r + 100 * (1 + r) ** -(n - 1)) - dirty
+    return n, (nxt - settle).days / (nxt - prev).days, coupon / freq
+def dirty_check(r, n, w, c):
+    """Dirty price at a rate r per coupon period, closed form: v^w (c (1 - v^n) (1 + r) / r + 100 v^(n-1)), v = 1 / (1 + r)."""
+    return (1 + r) ** -w * (c * (1 - (1 + r) ** -n) * (1 + r) / r + 100 * (1 + r) ** -(n - 1))
+def yield_check(clean, coupon, maturity, settle, freq):
+    """Annual-compounding yield in %, solved by Newton on the closed form."""
+    n, w, c = sched(coupon, maturity, settle, freq); dirty = clean + c * (1 - w)
+    f = lambda r: dirty_check(r, n, w, c) - dirty
     r = max(coupon, 0.5) / 100 / freq
     for _ in range(50):
         h = 1e-7; step_ = f(r) / ((f(r + h) - f(r - h)) / (2 * h)); r -= step_
         if abs(step_) < 1e-13: break
     return ((1 + r) ** freq - 1) * 100
-ni = 0; worst = 0.0; before = len(FAIL); ren = []
+def clean_check(y, coupon, maturity, settle, freq):
+    """Clean price at an annual-compounding yield in %, from the same closed form."""
+    n, w, c = sched(coupon, maturity, settle, freq)
+    return dirty_check((1 + y / 100) ** (1 / freq) - 1, n, w, c) - c * (1 - w)
+ni = nd = 0; worst = worst_dv = 0.0; before = len(FAIL); ren = []
 vd = dt.date.fromisoformat(F["asof"]); k2 = 2
 while k2:
     vd += dt.timedelta(days=1); k2 -= vd.weekday() < 5
@@ -137,13 +148,37 @@ for p in F["products"]:
             b = isins[H["bond"][-1]]; y2 = yield_check(c["settle"] * b["cf"], b["coupon"], b["maturity"], dt.date.fromisoformat(c["delivery"]), freq(b["isin"]))
             worst = max(worst, abs(y2 - H["yield"][-1]) * 100); ni += 1
             if abs(y2 - H["yield"][-1]) > 0.002: FAIL.append(f"{tag}: {H['yield'][-1]} % in the file, {y2:.4f} % by the independent calculation")
+            if "dv01" in H:         # price value of a basis point of the future: central difference of the closed-form price, divided by the conversion factor
+                dl = dt.date.fromisoformat(c["delivery"]); d2 = (clean_check(y2 - 0.01, b["coupon"], b["maturity"], dl, freq(b["isin"])) - clean_check(y2 + 0.01, b["coupon"], b["maturity"], dl, freq(b["isin"]))) / 2 / b["cf"]
+                worst_dv = max(worst_dv, abs(d2 / H["dv01"][-1] - 1)); nd += 1
+                if len(H["dv01"]) != len(ds) or abs(d2 - H["dv01"][-1]) > 3e-5: FAIL.append(f"{tag}: dv01 {H['dv01'][-1]} in the file, {d2:.5f} by the independent calculation")
 if F.get("active") and not any(c["expiry"].startswith(F["active"]) for p in F["products"] for c in p["contracts"]): FAIL.append(f"futures: active contract month {F['active']} is not listed")
 if ren:
     m = max(ren)
     if m[0] > 2.5: FAIL.append(f"bond yield calculation: {m[0]:.2f} bp away from the Bundesbank yield of {m[1]}")
     else: OK.append(f"bond yield calculation: within {m[0]:.2f} bp of the Bundesbank yield on {len(ren)} German bonds (independent closed-form version)")
-if ni and len(FAIL) == before: OK.append(f"futures-implied yields: {ni} contracts, last point equal to the lowest forward yield of the basket and within {worst:.3f} bp of an independent calculation; active month {F.get('active')}")
+if ni and len(FAIL) == before: OK.append(f"futures-implied yields: {ni} contracts, last point equal to the lowest forward yield of the basket and within {worst:.3f} bp of an independent calculation; active month {F.get('active')}"
+                                         + (f"; price value of a basis point of {nd} contracts within {worst_dv * 100:.3f} % of an independent calculation" if nd else ""))
 elif not ni and len(FAIL) == before: WARN.append("futures-implied yields: none dated at the settlement date in the file")
+# ---------------- options on bond futures: every figure of data/options.json is recomputed by pipeline/verify_options.py, a second implementation
+# The options are an optional section: a failed check withdraws their file from this run (the previous one is restored) and leaves the rest of the update alone.
+OF, OW, OO = [], [], []
+try:
+    import verify_options
+    verify_options.run(D, F, OF, OW, OO, TODAY, bdays)
+except Exception as e: OF.append(f"the checks could not run ({e!r})")
+if OF and (D / "options.json").exists():
+    import subprocess
+    (D / "raw" / "options_rejected.json").write_text((D / "options.json").read_text())
+    old = subprocess.run(["git", "show", "HEAD:data/options.json"], capture_output=True, text=True, cwd=ROOT)
+    if old.returncode == 0 and old.stdout.strip(): (D / "options.json").write_text(old.stdout)
+    else: (D / "options.json").unlink()
+    WARN.append(f"options: {len(OF)} checks failed, the options file of this run is NOT published (kept in data/raw/options_rejected.json; "
+                f"{'the previous file stays online' if old.returncode == 0 and old.stdout.strip() else 'the section is hidden'}). First: {OF[0]}")
+    WARN += [f"options, rejected file: {x}" for x in OF[1:8]]
+elif OF: WARN += [f"options: {x}" for x in OF[:8]]
+else: OK += OO
+WARN += OW
 # ---------------- calendar and news
 E = json.load(open(D / "events.json"))
 if not any(e["kind"] == "ECB" and e["date"] >= TODAY.isoformat() for e in E["events"]): FAIL.append("calendar: no upcoming ECB meeting")

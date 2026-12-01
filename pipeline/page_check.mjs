@@ -1,6 +1,6 @@
 // Opens the page with the new data in a headless browser: visits every space and section on desktop and phone, then uses the page like a person
 // (reads the brief, builds and saves a structure, finds it in the RV screen, backtests it, downloads a CSV, sets a custom date range, goes back,
-// reads the history of the futures basis when the data carry one).
+// reads the history of the futures basis when the data carry one, and compares the options screen with its data file figure by figure).
 // Fails on any script error, empty screen or sideways overflow.
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -14,6 +14,9 @@ async function newPage(vp) {
   return page;
 }
 const check = (ok, what) => { out.push(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) errors.push(what); };
+const readData = name => { const f = path.join(root, 'data', name + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
+const OPT = readData('options'), hasOpt = !!(OPT && (OPT.products || []).some(p => (p.expiries || []).length));
+const SECTIONS = 13 + (hasOpt ? 1 : 0);                    // the options section exists only when its data file carries prices
 /** Go to a section the way a person does: the space first, then the section inside it. */
 async function nav(page, id) {
   const sp = await page.$$eval('#spaces button', (bs, id) => { const x = bs.find(e => (e.dataset.tabs || '').split(',').includes(id)); return x ? x.id : null; }, id);
@@ -27,7 +30,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   await page.goto('http://localhost:8765/'); await page.waitForSelector('#spaces button', { timeout: 20000 }); await page.waitForTimeout(600);
   check(await page.evaluate(() => !!document.querySelector('#p-note .headline')), `${vp.width}px: the page opens on the brief`);
   const spaces = await page.$$eval('#spaces button', bs => bs.map(x => ({ id: x.id, tabs: (x.dataset.tabs || '').split(',').filter(Boolean) })));
-  check(spaces.length === 5 && spaces.reduce((a, s) => a + s.tabs.length, 0) === 13, `${vp.width}px: 5 spaces, 13 sections (${spaces.map(s => s.tabs.length).join('+')})`);
+  check(spaces.length === 5 && spaces.reduce((a, s) => a + s.tabs.length, 0) === SECTIONS, `${vp.width}px: 5 spaces, ${SECTIONS} sections (${spaces.map(s => s.tabs.length).join('+')})`);
   for (const t of spaces.flatMap(s => s.tabs)) {
     await nav(page, t); await page.waitForTimeout(t === 'curvelab' || t === 'backtest' ? 1500 : 700);
     const n = await page.$$eval('#view .panel', ps => ps.length), empty = await page.$$eval('#view .empty', es => es.map(e => e.innerText));
@@ -146,6 +149,63 @@ else {
   await fy.click('#p-fut-yield tbody tr:last-child'); await fy.waitForTimeout(500);
   check(await fy.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"], #p-rv-detail, #p-detail')), 'a futures row opens the RV screen on that structure');
   await fy.close();
+}
+// ---- options: every figure on the screen is the one of data/options.json (the page computes none of them)
+if (!hasOpt) out.push('options: no option prices in the data files, the section is hidden and its checks are skipped');
+else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const op = await newPage(vp), w = vp.width + 'px options', M = '−', D = '–';
+  const num = (x, d, sign) => { if (!Number.isFinite(x)) return D; const t = Math.abs(x).toFixed(d), zero = Number(t) === 0; return (x < 0 && !zero ? M : (sign && !zero ? '+' : '')) + t; };
+  const cells = sel => op.$$eval(sel + ' tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
+  await op.goto('http://localhost:8765/'); await op.waitForSelector('#spaces button', { timeout: 20000 }); await op.waitForTimeout(500);
+  await nav(op, 'options'); await op.waitForSelector('#p-opt-atm');
+  const lead = OPT.products.find(p => p.code === 'OGBL') || OPT.products[0], pick = OPT.products.find(p => p.code === 'OBTP') || OPT.products[OPT.products.length - 1];
+  let bad = [], n = 0;
+  for (let r = 0; r < lead.expiries.length; r++) {             // the at-the-money table, for each expiry
+    await op.click(`#p-opt-atm .seg button:nth-child(${r + 1})`); await op.waitForTimeout(250);
+    const rows = await cells('#p-opt-atm');
+    if (rows.length !== OPT.products.length) bad.push(`expiry ${r}: ${rows.length} rows for ${OPT.products.length} products`);
+    OPT.products.forEach((p, i) => { const e = p.expiries[r], c = rows[i] || []; if (!e) return;
+      const want = [[1, num(e.atm, 2) + ' %'], [3, Number.isFinite(e.atm_bp) ? num(e.atm_bp, 1) + ' bp' : D], [4, Number.isFinite(e.atm_bpd) ? num(e.atm_bpd, 2) + ' bp' : D], [5, num(e.straddle, 3)],
+        [6, Number.isFinite(e.straddle_bp) ? num(e.straddle_bp, 1) + ' bp' : D], [7, num(e.rr25, 2, true)], [8, num(e.bf25, 2, true)], [10, String(e.days)]];
+      for (const [k, v] of want) { n++; if (c[k] !== v) bad.push(`${p.code} expiry ${e.expiry} column ${k}: page ${c[k]}, file ${v}`); } });
+  }
+  check(!bad.length, `${w}: at-the-money table equal to the data file, ${n} figures over ${lead.expiries.length} expiries${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  await op.click(`#p-opt-atm .seg button:nth-child(1)`); await op.waitForTimeout(200);
+  await op.click(`#p-opt-atm tbody tr:nth-child(${OPT.products.indexOf(pick) + 1})`); await op.waitForTimeout(400);
+  const e0 = pick.expiries[0], shown = e0.strikes.map((k, j) => j).filter(j => e0.vol[j] != null);
+  const title = await op.$eval('#p-opt-chain h2', x => x.innerText);
+  let chain = await cells('#p-opt-chain'); bad = [];
+  if (chain.length !== shown.length) bad.push(`${chain.length} rows, ${shown.length} strikes with a volatility in the file`);
+  shown.forEach((j, i) => { const c = chain[i] || []; if (c[7] !== num(e0.vol[j], 2) + ' %' || c[8] !== num(e0.delta[j], 2) || parseFloat(c[3]) !== e0.strikes[j]) bad.push(`strike ${e0.strikes[j]}: page ${c[3]} ${c[7]} ${c[8]}, file ${e0.vol[j]} ${e0.delta[j]}`); });
+  check(title.startsWith(pick.name) && !bad.length, `${w}: a click on ${pick.code} opens its strikes (${title}), ${shown.length} volatilities and deltas equal to the file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  await op.click('#p-opt-chain button:has-text("All strikes")'); await op.waitForTimeout(300); chain = await cells('#p-opt-chain');
+  check(chain.length === e0.strikes.length, `${w}: All strikes lists the ${e0.strikes.length} strikes of the file (${chain.length} rows)`);
+  await op.click('#p-opt-chain button:has-text("All strikes")'); await op.waitForTimeout(200);
+  const lines = pick.expiries.filter(e => e.vol.filter(v => v != null).length > 1).length, a1 = await op.$$eval('#p-opt-smile svg path[stroke-width="2"]', x => x.length);
+  await op.click('#p-opt-smile button:has-text("By delta")'); await op.waitForTimeout(400);
+  const lab = await op.$eval('#p-opt-smile svg', x => x.getAttribute('aria-label')), a2 = await op.$$eval('#p-opt-smile svg path[stroke-width="2"]', x => x.length);
+  check(a1 === lines && a2 === lines && /by delta/.test(lab), `${w}: smile of ${pick.code} drawn with ${a1} lines by strike and ${a2} by delta`);
+  const box = await (await op.$('#p-opt-smile svg')).boundingBox(); await op.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5); await op.waitForTimeout(250);
+  const tip = await op.$$eval('#p-opt-smile .tip:not([hidden])', t => t.map(x => x.innerText.replace(/\s+/g, ' ')).join(''));
+  check(/Call delta 0\.\d\d .*strike [\d.]+ [\d.]+ %/.test(tip) && !tip.includes('[object'), `${w}: smile tooltip reads ${tip.slice(0, 120)}`);
+  await op.click('#p-opt-smile button:has-text("By strike")'); await op.waitForTimeout(300);
+  await op.click('#p-opt-smile button:has-text("Table")'); await op.waitForTimeout(300);
+  const st = await cells('#p-opt-smile'), want = new Set(pick.expiries.flatMap(e => e.strikes.filter((k, j) => e.vol[j] != null))).size;
+  check(st.length === want, `${w}: table twin of the smile, ${st.length} strikes`);
+  await op.click('#p-opt-smile button:has-text("Table")'); await op.waitForTimeout(200);
+  const H = (pick.history || []).filter(x => x.dates.length > 1);
+  if (H.length) {
+    await op.click('#p-opt-hist button:has-text("Yield vol")'); await op.waitForTimeout(300); await op.click('#p-opt-hist button:has-text("Table")'); await op.waitForTimeout(300);
+    const ht = await cells('#p-opt-hist'), last = H[H.length - 1], v = last.atm_bp[last.atm_bp.length - 1];
+    check(ht.length > 0 && (v == null || ht[0].includes(num(v, 1))), `${w}: history of ${pick.code} in yield volatility, ${ht.length} dates, latest ${ht[0] ? ht[0].join(' ') : ''}`);
+    await op.click('#p-opt-hist button:has-text("Table")'); await op.click('#p-opt-hist button:has-text("Price vol")'); await op.waitForTimeout(200);
+  } else check((await op.$$eval('#p-opt-hist .empty', x => x.length)) === 1, `${w}: no history of ${pick.code} with two dates yet, the panel says so`);
+  const [dl] = await Promise.all([op.waitForEvent('download', { timeout: 5000 }).catch(() => null), op.click('#p-opt-atm button:has-text("CSV")')]);
+  const csv = dl ? fs.readFileSync(await dl.path(), 'utf8').trim().split('\n') : [];
+  check(csv.length === 1 + OPT.products.reduce((a, p) => a + p.expiries.length, 0) && csv[0].startsWith('product,settlement_date,expiry,days,future,forward,atm_vol_pct'), `${w}: CSV of the at-the-money figures, ${csv.length - 1} rows`);
+  const wide = await op.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+  await op.close();
 }
 // ---- picture shown when the link is shared: the brief at 1200 x 630, redrawn when new daily fixings are published
 if (process.env.PREVIEW) {
