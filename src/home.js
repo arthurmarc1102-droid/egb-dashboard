@@ -67,6 +67,17 @@
       (F.asof && F.asof !== lastDate() ? ` (settlement of ${fShort(parseD(F.asof))})` : '') + '.';
   }
 
+  /** German bonds against the Bundesbank curve (data/bonds.json): the richest, the cheapest, and the one whose difference to the curve is the most unusual
+      against its own history. A statement of published figures, like the rest of the note. */
+  function bondSentence() {
+    const B = tabOK('bonds') && shown('DE') ? DATA.bonds : null; if (!B) return null;
+    const live = B.bonds.filter(b => b.date === B.asof); if (live.length < 3) return null;
+    const by = [...live].sort((a, b) => a.resid - b.resid), rich = by[0], cheap = by[by.length - 1], top = live.filter(b => b.z != null).sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0];
+    const nm = b => `${num(b.coupon, 2)}% ${fMonY(parseD(b.maturity))}`;
+    return `Against the Bundesbank curve the richest German bond is the ${nm(rich)} (${num(rich.resid, 1, true)} bp) and the cheapest the ${nm(cheap)} (${num(cheap.resid, 1, true)} bp)`
+      + (top ? `; the most unusual against its own history is the ${nm(top)}, z-score ${num(top.z, 2, true)} over ${top.n} days` : '') + (B.asof !== lastDate() ? ` (prices of ${fShort(parseD(B.asof))})` : '') + '.';
+  }
+
   /** What the ECB dated futures price: the next decision, and the total to the last period Eurex lists (data/stir.json).
       A statement of settlement prices, not a view: these contracts have no open interest, and the short-rate screen says so. */
   function ecbSentence() {
@@ -229,6 +240,7 @@
     const shape = shapeSentence(focus); if (shape) lines.push(['Curve', link('Curve', 'curves'), shape]);
     const top = stretched(n)[0];
     if (top) lines.push(['Stretched', link('Stretched', 'rv', { rvSel: top.u.id, rvCat: 'all' }), `${top.u.name} is the most stretched level on a ${S.win} window: z-score ${num(top.st.z, 2, true)}, percentile ${num(top.st.pct, 0)}.`]);
+    const bnd = bondSentence(); if (bnd) lines.push(['Bonds', link('Bonds', 'bonds'), bnd]);
     const fut = futureSentence(); if (fut) lines.push(['Futures', link('Futures', 'futures'), fut]);
     const ecb = ecbSentence(); if (ecb) lines.push(['ECB', link('ECB', 'stir'), ecb]);
     const nxt = nextSentence(); if (nxt) lines.push(['Next', link('Next', 'blotter'), nxt]);

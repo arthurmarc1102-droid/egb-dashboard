@@ -17,7 +17,7 @@
     }
     return out;
   }
-  const EA_TENORS = [2, 5, 10, 30], EA_SLOPES = [[2, 10], [10, 30]], EA_FWD = ['1Y1Y', '5Y5Y'], EA_NAME = { AAA: 'AAA', ALL: 'all' };
+  const EA_TENORS = [2, 5, 10, 30], EA_SLOPES = [[2, 10], [10, 30]], EA_FWD = ['1Y1Y', '5Y5Y'], EA_NAME = { AAA: 'AAA', ALL: 'all' }, DE_FWD = ['1Y1Y', '2Y1Y', '5Y5Y', '10Y10Y'];
   function eaStructures(E) {
     const out = [], by = {}, src = (E && E.sources) || ['ecb_yc'];
     for (const c of (E && E.curves) || []) {
@@ -29,6 +29,10 @@
       for (const [a, b] of EA_SLOPES) if (by[c.code][a] && by[c.code][b]) out.push({ id: `EA_${c.code}_${a}s${b}s`, cat: 'euro', country: 'EA', legs: `${a}s${b}s`, name: `EA ${EA_NAME[c.code]} ${a}s${b}s`, unit: 'bp',
         ...join([by[c.code][a], by[c.code][b]], (x, y) => (y - x) * 100), src, long: `Euro area, ${c.name}: ${b}-year minus ${a}-year par yield` });
     }
+    // German forward rates of the Bundesbank curve (optional block of the same file): levels, like the forward rates of the ECB curves
+    const G = E && E.germany;
+    if (G && G.forward) for (const f of DE_FWD) if (G.forward[f]) out.push({ id: `DE_${f}`, cat: 'euro', level: true, country: 'DE', name: `DE ${f.toLowerCase()}`, unit: 'pct', decimals: 3, dates: G.dates, values: G.forward[f], src: [G.source || 'bbk_curve'],
+      long: `Germany: rate of ${f.split('Y')[1]} years starting in ${f.split('Y')[0]} years, annual compounding, from the Bundesbank curve` });
     if (by.AAA && by.ALL) for (const t of EA_TENORS) if (by.AAA[t] && by.ALL[t]) out.push({ id: `EA_ALL-AAA_${t}Y`, cat: 'euro', country: 'EA', tenor: t, name: `EA all${DASH}AAA ${t}Y`, unit: 'bp',
       ...join([by.ALL[t], by.AAA[t]], (x, y) => (x - y) * 100), src, long: `Euro area: par yield of all issuers minus AAA-rated issuers, ${t} years, two curves of the ECB` });
     return out;
@@ -92,6 +96,18 @@
       h('tbody', null, fw.map(f => { const x = c => ({ unit: 'pct', dates: c.dates, values: c.forward[f] }), a = x(A), b = x(B);
         return h('tr', null, h('td', null, h('span', { class: 'name' }, f.toLowerCase()), ' ', h('span', { class: 'muted' }, (([a, b]) => `${b} year${b === '1' ? '' : 's'} starting in ${a} year${a === '1' ? '' : 's'}`)(f.split('Y')))),
           h('td', { class: 'lvl' }, num(a.values[L], 3) + ' %'), chg(a, 1, '1D'), chg(a, 21, '1M'), h('td', { class: 'lvl' }, num(b.values[b.values.length - 1], 3) + ' %'), chg(b, 1, '1D'), chg(b, 21, '1M')); }))));
+    // Germany: forward and zero-coupon rates of the Bundesbank curve, beside the same forward of the ECB AAA curve on the last day both have
+    const G = E.germany, gfw = G ? DE_FWD.map(f => ({ f, u: inst(`DE_${f}`) })).filter(r => r.u) : [], words = f => (([a, b]) => `${b} year${b === '1' ? '' : 's'} starting in ${a} year${a === '1' ? '' : 's'}`)(f.split('Y'));
+    const gTable = gfw.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, ['Forward', 'Germany', '1D', '1W', '1M', 'Z ' + S.win, 'AAA ' + fShort(parseD(A.dates[A.dates.length - 1])), 'DE ' + MINUS + ' AAA'].map((c, i) => h('th', i === 7 ? { title: 'Germany minus the ECB curve of AAA-rated issuers, both on the day of the AAA column' } : null, c)))),
+      h('tbody', null, gfw.map(({ f, u }) => { const st = stats(u, n), ia = A.dates.length - 1, ig = u.dates.indexOf(A.dates[ia]), aaa = A.forward[f] ? A.forward[f][ia] : null;
+        return h('tr', { class: 'click', onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) }, h('td', { title: words(f) }, h('span', { class: 'name' }, f.toLowerCase())),
+          h('td', { class: 'lvl' }, level(u) + ' %', lagTag(u)), chg(u, 1, '1D'), chg(u, 5, '1W'), chg(u, 21, '1M'), h('td', null, Number.isFinite(st.z) ? zChip(st.z) : DASH),
+          aaa == null ? none() : h('td', null, num(aaa, 3) + ' %'),
+          aaa == null || ig < 0 ? none() : h('td', { title: `Both on ${day(A.dates[ia])}: Germany ${num(u.values[ig], 3)} %, ECB AAA ${num(aaa, 3)} %` }, num((u.values[ig] - aaa) * 100, 1, true) + ' bp')); })))) : null;
+    const gShade = i => d3.interpolateRgb(d3.interpolateRgb(COL.surface, COL.DE)(0.45), COL.DE)([0, .33, .66, 1][i] ?? 1);          // one hue, the country's, deeper with the start of the forward
+    const gSeries = gfw.map(({ f, u }, i) => ({ ...tail(u, RANGES[S.range]), name: f.toLowerCase(), short: f.toLowerCase(), color: gShade(i) }));
+    const gz = G && G.snapshot && G.snapshot.last ? E.grid.map((t, i) => [t, G.snapshot.last.zero[i]]) : [];
     const range = RANGES[S.range], shade = i => d3.interpolateRgb(COL.ink3, COL.ink)([0, .35, .7, 1][i] ?? 1);          // one neutral hue, lighter with maturity
     const spreadS = rows.map((r, i) => ({ ...tail(r.s, range), name: r.s.name, short: r.t + 'Y', color: shade(i) }));
     const ck = E.checks || [];
@@ -106,5 +122,13 @@
         h('div', { style: 'margin-top:14px' }, fwd)),
       chartPanel({ id: 'p-ea-spread', span: 's12', title: 'All issuers minus AAA', sub: 'difference of the two par curves, bp',
         draw: host => lineChart(host, { series: spreadS, decimals: 1, unit: 'bp', height: 240, label: 'Par yield of all euro area issuers minus AAA-rated issuers, by maturity' }), table: () => seriesTable(spreadS, 1), csvName: 'euro_area_all_minus_aaa' }),
+      gTable ? panel({ id: 'p-de-fwd', span: 's6', title: 'Germany: forward rates', sub: `Bundesbank curve, annual compounding, ${day(G.dates[G.dates.length - 1])}`,
+        tools: csvButton('germany_forward_rates', () => ({ head: ['date', ...gfw.map(r => 'de_' + r.f.toLowerCase() + '_pct')], rows: G.dates.map((d, i) => [d, ...gfw.map(r => G.forward[r.f][i])]).reverse() })),
+        foot: `5y5y = rate of 5 years starting in 5 years, read on the German curve: (d(s) / d(s + a))^(1/a) ${MINUS} 1 with d the discount factor of the Bundesbank curve (zero-coupon rates compounded once a year). Changes in bp. `
+          + `AAA: the same forward of the ECB curve of AAA-rated issuers on its last day; DE ${MINUS} AAA: Germany minus that figure, both on that day. A row opens the rate in the RV screen.`
+          + (gz.length ? ` Zero-coupon rates on ${day(G.snapshot.last.date)}: ${[2, 5, 10, 30].map(t => { const z = gz.find(q => q[0] === t); return z ? `${t}Y ${num(z[1], 3)} %` : null; }).filter(Boolean).join(', ')}.` : '')
+          + ' ' + sourceLine(['bbk_curve', ...(E.sources || ['ecb_yc'])]) }, gTable) : null,
+      gSeries.length ? chartPanel({ id: 'p-de-fwdchart', span: 's6', title: 'Germany: forward rates over time', sub: '%',
+        draw: host => lineChart(host, { series: gSeries, decimals: 3, unit: '%', height: 260, label: 'German forward rates from the Bundesbank curve: 1y1y, 2y1y, 5y5y and 10y10y' }), table: () => seriesTable(gSeries, 3), csvName: 'germany_forward_rates_range' }) : null,
       E.note ? panel({ id: 'p-ea-note', span: 's12', title: 'Reading the ECB curves' }, h('div', { class: 'prose' }, h('p', null, E.note))) : null];
   }

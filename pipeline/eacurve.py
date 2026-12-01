@@ -70,7 +70,26 @@ def read(text):
     return out
 
 
-def build(get, log, prev=None):
+def german_block(params, log):
+    """Zero-coupon and forward rates of the German curve of the Bundesbank, from its six parameters of each day: {date: {B0, B1, B2, B3, T1, T2}}.
+    The Bundesbank's zero-coupon rate is compounded once a year (the convention that gives back its published par yields), so the discount factor is
+    d(t) = (1 + z(t)) ^ -t and a rate of a years starting in s years is (d(s) / d(s + a)) ^ (1 / a) - 1. Same maturities and forwards as the ECB curves."""
+    def z(q, t):
+        a, b = t / q["T1"], t / q["T2"]; ea, eb = math.exp(-a), math.exp(-b)
+        return q["B0"] + q["B1"] * (1 - ea) / a + q["B2"] * ((1 - ea) / a - ea) + q["B3"] * ((1 - eb) / b - eb)
+    d = lambda q, t: (1 + z(q, t) / 100) ** -t
+    days = sorted(params)
+    if len(days) < MIN_DAYS: raise RuntimeError(f"German curve: {len(days)} days of parameters")
+    zero = {str(t): [round(z(params[x], t), 4) for x in days] for t in TENORS}
+    fwd = {f"{s}Y{a}Y": [round(100 * ((d(params[x], s) / d(params[x], s + a)) ** (1 / a) - 1), 4) for x in days] for s, a in FORWARDS}
+    back = lambda k: days[-1 - k] if len(days) > k else None
+    snap = {name: dict(date=x, zero=[round(z(params[x], t), 4) for t in GRID]) for name, x in (("last", back(0)), ("1D", back(1)), ("1W", back(5)), ("1M", back(21)), ("3M", back(63))) if x}
+    log(f"German curve of the Bundesbank to {days[-1]}: {len(days)} days since {days[0]}; zero 10Y {zero['10'][-1]:.3f}, 1y1y {fwd['1Y1Y'][-1]:.3f}, 5y5y {fwd['5Y5Y'][-1]:.3f}, 10y10y {fwd['10Y10Y'][-1]:.3f}")
+    return dict(name="Germany, Bundesbank curve", source="bbk_curve", dates=days, zero=zero, forward=fwd, snapshot=snap)
+
+
+def build(get, log, prev=None, germany=None):
+    """germany: the Bundesbank curve parameters by day (days whose curve is a poor fit already taken out), for the German zero-coupon and forward rates."""
     curves, checks = [], []
     for code, key, label in CURVES:
         P = read(get(f"{API}{key}.SV_C_YM.{'+'.join(PARAMS)}?format=csvdata&detail=dataonly&startPeriod={START}", accept="text/csv"))
@@ -105,7 +124,11 @@ def build(get, log, prev=None):
             "so the AAA 10-year par yield can be read against the German one. Each run recomputes the ECB's published spot, forward and par rates of the last days from the parameters and stops if they differ. "
             "The difference between the two curves is the extra yield of the euro area as a whole over its AAA-rated issuers; it is a difference of two fitted curves, not a traded spread. "
             "The ECB publishes a day's curve around noon on the next business day.")
-    return dict(asof=asof, sources=["ecb_yc"], note=note, grid=GRID, curves=curves, checks=checks)
+    out = dict(asof=asof, sources=["ecb_yc"], note=note, grid=GRID, curves=curves, checks=checks)
+    if germany:
+        try: out["germany"] = german_block(germany, log)
+        except Exception as e: log(f"  German zero-coupon and forward rates: not computed ({e!r})")
+    return out
 
 
 def write(obj, path):
@@ -115,6 +138,9 @@ def write(obj, path):
     def flat(c):
         return dict(c, dates=hold(c["dates"]), par={k: hold(v) for k, v in c["par"].items()}, forward={k: hold(v) for k, v in c["forward"].items()},
                     snapshot={k: dict(v, par=hold(v["par"]), zero=hold(v["zero"])) for k, v in c["snapshot"].items()})
-    txt = json.dumps(dict(obj, grid=hold(obj["grid"]), curves=[flat(c) for c in obj["curves"]]), indent=1)
+    g = obj.get("germany"); extra = {}
+    if g: extra["germany"] = dict(g, dates=hold(g["dates"]), zero={k: hold(v) for k, v in g["zero"].items()}, forward={k: hold(v) for k, v in g["forward"].items()},
+                                  snapshot={k: dict(v, zero=hold(v["zero"])) for k, v in g["snapshot"].items()})
+    txt = json.dumps(dict(obj, grid=hold(obj["grid"]), curves=[flat(c) for c in obj["curves"]], **extra), indent=1)
     for i, a in enumerate(held): txt = txt.replace(f'"@@array-{i}@@"', a)
     pathlib.Path(path).write_text(txt)

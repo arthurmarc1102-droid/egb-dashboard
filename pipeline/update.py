@@ -42,7 +42,7 @@ def sdmx(js):
     out = {}
     for key, s in js["data"]["dataSets"][0]["series"].items():
         ids = tuple(dims[k]["values"][int(i)]["id"] for k, i in enumerate(key.split(":")))
-        out[ids] = {obs[int(o)]["id"]: float(v[0]) for o, v in s["observations"].items() if v and v[0] is not None}
+        out[ids] = {obs[int(o)]["id"]: float(v[0]) for o, v in (s.get("observations") or {}).items() if v and v[0] is not None}        # a series can come without observations (no value in the period asked)
     return out
 
 
@@ -514,7 +514,7 @@ def main():
     # ---- euro area yield curves of the ECB (AAA-rated issuers, all issuers), from the parameters the ECB publishes
     try:
         import eacurve
-        ec = eacurve.build(get, log)
+        ec = eacurve.build(get, log, germany={d: q for d, q in (dp or {}).items() if d not in poor} or None)
         if ec: eacurve.write(ec, DATA / "eacurve.json")
     except Exception as e: log(f"euro area curves: FAILED ({e!r}); previous file kept")
     # ---- German bonds one by one against the Bundesbank curve: the prices by ISIN and the curve parameters of the same day

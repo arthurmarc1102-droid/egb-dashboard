@@ -120,7 +120,7 @@ main{padding:var(--gap) var(--gutter) 30px}
 .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
 @media (max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7,.s8{grid-column:span 12}}
 /* between a laptop and a wide screen, the pairs whose tables need more room than half a row take the full width, one above the other */
-@media (max-width:1380px) and (min-width:1181px){ #p-fut,#p-basket,#p-stir-ecb,#p-stir-path,#p-stir-ois,#p-stir-spreads,#p-stir-bills,#p-stir-billchart,#p-ea-curve,#p-ea-table{grid-column:span 12} }
+@media (max-width:1380px) and (min-width:1181px){ #p-fut,#p-basket,#p-stir-ecb,#p-stir-path,#p-stir-ois,#p-stir-spreads,#p-stir-bills,#p-stir-billchart,#p-ea-curve,#p-ea-table,#p-de-fwd,#p-de-fwdchart{grid-column:span 12} }
 @media (max-width:760px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
 .panel > header{display:flex; align-items:center; gap:4px 10px; flex-wrap:wrap; padding:11px 14px 0; min-width:0}
 .panel h2{font-size:14.5px; font-weight:600; margin:0; letter-spacing:.005em; text-wrap:balance}
@@ -1836,7 +1836,7 @@ input[type=date].inp{color-scheme:dark}
     }
     return out;
   }
-  const EA_TENORS = [2, 5, 10, 30], EA_SLOPES = [[2, 10], [10, 30]], EA_FWD = ['1Y1Y', '5Y5Y'], EA_NAME = { AAA: 'AAA', ALL: 'all' };
+  const EA_TENORS = [2, 5, 10, 30], EA_SLOPES = [[2, 10], [10, 30]], EA_FWD = ['1Y1Y', '5Y5Y'], EA_NAME = { AAA: 'AAA', ALL: 'all' }, DE_FWD = ['1Y1Y', '2Y1Y', '5Y5Y', '10Y10Y'];
   function eaStructures(E) {
     const out = [], by = {}, src = (E && E.sources) || ['ecb_yc'];
     for (const c of (E && E.curves) || []) {
@@ -1848,6 +1848,10 @@ input[type=date].inp{color-scheme:dark}
       for (const [a, b] of EA_SLOPES) if (by[c.code][a] && by[c.code][b]) out.push({ id: `EA_${c.code}_${a}s${b}s`, cat: 'euro', country: 'EA', legs: `${a}s${b}s`, name: `EA ${EA_NAME[c.code]} ${a}s${b}s`, unit: 'bp',
         ...join([by[c.code][a], by[c.code][b]], (x, y) => (y - x) * 100), src, long: `Euro area, ${c.name}: ${b}-year minus ${a}-year par yield` });
     }
+    // German forward rates of the Bundesbank curve (optional block of the same file): levels, like the forward rates of the ECB curves
+    const G = E && E.germany;
+    if (G && G.forward) for (const f of DE_FWD) if (G.forward[f]) out.push({ id: `DE_${f}`, cat: 'euro', level: true, country: 'DE', name: `DE ${f.toLowerCase()}`, unit: 'pct', decimals: 3, dates: G.dates, values: G.forward[f], src: [G.source || 'bbk_curve'],
+      long: `Germany: rate of ${f.split('Y')[1]} years starting in ${f.split('Y')[0]} years, annual compounding, from the Bundesbank curve` });
     if (by.AAA && by.ALL) for (const t of EA_TENORS) if (by.AAA[t] && by.ALL[t]) out.push({ id: `EA_ALL-AAA_${t}Y`, cat: 'euro', country: 'EA', tenor: t, name: `EA all${DASH}AAA ${t}Y`, unit: 'bp',
       ...join([by.ALL[t], by.AAA[t]], (x, y) => (x - y) * 100), src, long: `Euro area: par yield of all issuers minus AAA-rated issuers, ${t} years, two curves of the ECB` });
     return out;
@@ -1911,6 +1915,18 @@ input[type=date].inp{color-scheme:dark}
       h('tbody', null, fw.map(f => { const x = c => ({ unit: 'pct', dates: c.dates, values: c.forward[f] }), a = x(A), b = x(B);
         return h('tr', null, h('td', null, h('span', { class: 'name' }, f.toLowerCase()), ' ', h('span', { class: 'muted' }, (([a, b]) => `${b} year${b === '1' ? '' : 's'} starting in ${a} year${a === '1' ? '' : 's'}`)(f.split('Y')))),
           h('td', { class: 'lvl' }, num(a.values[L], 3) + ' %'), chg(a, 1, '1D'), chg(a, 21, '1M'), h('td', { class: 'lvl' }, num(b.values[b.values.length - 1], 3) + ' %'), chg(b, 1, '1D'), chg(b, 21, '1M')); }))));
+    // Germany: forward and zero-coupon rates of the Bundesbank curve, beside the same forward of the ECB AAA curve on the last day both have
+    const G = E.germany, gfw = G ? DE_FWD.map(f => ({ f, u: inst(`DE_${f}`) })).filter(r => r.u) : [], words = f => (([a, b]) => `${b} year${b === '1' ? '' : 's'} starting in ${a} year${a === '1' ? '' : 's'}`)(f.split('Y'));
+    const gTable = gfw.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, ['Forward', 'Germany', '1D', '1W', '1M', 'Z ' + S.win, 'AAA ' + fShort(parseD(A.dates[A.dates.length - 1])), 'DE ' + MINUS + ' AAA'].map((c, i) => h('th', i === 7 ? { title: 'Germany minus the ECB curve of AAA-rated issuers, both on the day of the AAA column' } : null, c)))),
+      h('tbody', null, gfw.map(({ f, u }) => { const st = stats(u, n), ia = A.dates.length - 1, ig = u.dates.indexOf(A.dates[ia]), aaa = A.forward[f] ? A.forward[f][ia] : null;
+        return h('tr', { class: 'click', onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) }, h('td', { title: words(f) }, h('span', { class: 'name' }, f.toLowerCase())),
+          h('td', { class: 'lvl' }, level(u) + ' %', lagTag(u)), chg(u, 1, '1D'), chg(u, 5, '1W'), chg(u, 21, '1M'), h('td', null, Number.isFinite(st.z) ? zChip(st.z) : DASH),
+          aaa == null ? none() : h('td', null, num(aaa, 3) + ' %'),
+          aaa == null || ig < 0 ? none() : h('td', { title: `Both on ${day(A.dates[ia])}: Germany ${num(u.values[ig], 3)} %, ECB AAA ${num(aaa, 3)} %` }, num((u.values[ig] - aaa) * 100, 1, true) + ' bp')); })))) : null;
+    const gShade = i => d3.interpolateRgb(d3.interpolateRgb(COL.surface, COL.DE)(0.45), COL.DE)([0, .33, .66, 1][i] ?? 1);          // one hue, the country's, deeper with the start of the forward
+    const gSeries = gfw.map(({ f, u }, i) => ({ ...tail(u, RANGES[S.range]), name: f.toLowerCase(), short: f.toLowerCase(), color: gShade(i) }));
+    const gz = G && G.snapshot && G.snapshot.last ? E.grid.map((t, i) => [t, G.snapshot.last.zero[i]]) : [];
     const range = RANGES[S.range], shade = i => d3.interpolateRgb(COL.ink3, COL.ink)([0, .35, .7, 1][i] ?? 1);          // one neutral hue, lighter with maturity
     const spreadS = rows.map((r, i) => ({ ...tail(r.s, range), name: r.s.name, short: r.t + 'Y', color: shade(i) }));
     const ck = E.checks || [];
@@ -1925,6 +1941,14 @@ input[type=date].inp{color-scheme:dark}
         h('div', { style: 'margin-top:14px' }, fwd)),
       chartPanel({ id: 'p-ea-spread', span: 's12', title: 'All issuers minus AAA', sub: 'difference of the two par curves, bp',
         draw: host => lineChart(host, { series: spreadS, decimals: 1, unit: 'bp', height: 240, label: 'Par yield of all euro area issuers minus AAA-rated issuers, by maturity' }), table: () => seriesTable(spreadS, 1), csvName: 'euro_area_all_minus_aaa' }),
+      gTable ? panel({ id: 'p-de-fwd', span: 's6', title: 'Germany: forward rates', sub: `Bundesbank curve, annual compounding, ${day(G.dates[G.dates.length - 1])}`,
+        tools: csvButton('germany_forward_rates', () => ({ head: ['date', ...gfw.map(r => 'de_' + r.f.toLowerCase() + '_pct')], rows: G.dates.map((d, i) => [d, ...gfw.map(r => G.forward[r.f][i])]).reverse() })),
+        foot: `5y5y = rate of 5 years starting in 5 years, read on the German curve: (d(s) / d(s + a))^(1/a) ${MINUS} 1 with d the discount factor of the Bundesbank curve (zero-coupon rates compounded once a year). Changes in bp. `
+          + `AAA: the same forward of the ECB curve of AAA-rated issuers on its last day; DE ${MINUS} AAA: Germany minus that figure, both on that day. A row opens the rate in the RV screen.`
+          + (gz.length ? ` Zero-coupon rates on ${day(G.snapshot.last.date)}: ${[2, 5, 10, 30].map(t => { const z = gz.find(q => q[0] === t); return z ? `${t}Y ${num(z[1], 3)} %` : null; }).filter(Boolean).join(', ')}.` : '')
+          + ' ' + sourceLine(['bbk_curve', ...(E.sources || ['ecb_yc'])]) }, gTable) : null,
+      gSeries.length ? chartPanel({ id: 'p-de-fwdchart', span: 's6', title: 'Germany: forward rates over time', sub: '%',
+        draw: host => lineChart(host, { series: gSeries, decimals: 3, unit: '%', height: 260, label: 'German forward rates from the Bundesbank curve: 1y1y, 2y1y, 5y5y and 10y10y' }), table: () => seriesTable(gSeries, 3), csvName: 'germany_forward_rates_range' }) : null,
       E.note ? panel({ id: 'p-ea-note', span: 's12', title: 'Reading the ECB curves' }, h('div', { class: 'prose' }, h('p', null, E.note))) : null];
   }
 
@@ -2118,7 +2142,7 @@ input[type=date].inp{color-scheme:dark}
         h('li', null, h('code', null, 'Z-score'), ' = (latest level minus mean) / sample standard deviation, over the selected window of observations, latest one included. It needs at least 90% of the window.'),
         h('li', null, h('code', null, 'Percentile'), ' = share of the window below the latest level.'),
         h('li', null, h('code', null, 'Regression'), ' = ordinary least squares on day-to-day changes in bp, on the days both series have a value.'),
-        h('li', null, h('code', null, 'Daily note'), ' = sentences written by the page from the day\'s moves. Bull or bear: yields lower or higher. Steeper or flatter: 2s10s wider or narrower. Twist: the 2-year and the 10-year move by at least 1 bp in opposite directions. Parallel: 2s10s unchanged. A butterfly that rises means its belly cheapened. Moves below 0.05 bp read as unchanged. The ECB line states what the settlement prices of the Eurex ECB dated futures imply for the next decision and in total over the periods listed; it is not a view.'),
+        h('li', null, h('code', null, 'Daily note'), ' = sentences written by the page from the day\'s moves. The Bonds line names the German bonds that stand furthest from the Bundesbank curve and the one whose difference is the most unusual against its own history (z-score over the days kept, up to 250). Bull or bear: yields lower or higher. Steeper or flatter: 2s10s wider or narrower. Twist: the 2-year and the 10-year move by at least 1 bp in opposite directions. Parallel: 2s10s unchanged. A butterfly that rises means its belly cheapened. Moves below 0.05 bp read as unchanged. The ECB line states what the settlement prices of the Eurex ECB dated futures imply for the next decision and in total over the periods listed; it is not a view.'),
         h('li', null, h('code', null, 'Largest moves'), ' = 1-day change divided by the standard deviation of the daily changes over the z-score window, the latest one included. One row per family: a country\'s 2, 5, 10 and 30-year yields, its spreads to Germany, its slopes, its futures-implied spreads.'),
         h('li', null, h('code', null, 'Carry and roll-down'), ' = for a long position held to a horizon, in bp of yield at the horizon. Carry = (yield minus funding) x horizon / modified duration left at the horizon. Funding is the swap rate against the euro short-term rate of that horizon, computed from Eurex futures, or the latest fixing when no swap rate is loaded; both are quoted on actual/360 and are read on the bond basis (x 365/360). It is a proxy: no repo rate is free. Roll-down = yield minus the yield of the maturity shortened by the horizon, on today\'s curve.'),
         h('li', null, h('code', null, 'Carry in a backtest'), ' = optional. A long position in a structure gains when it rises and pays the carry and roll-down of its yield legs, by calendar day. Carry = (yield minus euro short-term rate of the day, on the bond basis) / modified duration; roll-down = slope of the curve down to the next shorter maturity. Duration is the maturity itself when the yield is not positive. These are estimates from constant-maturity curves, not figures bond by bond.'),
@@ -2203,6 +2227,17 @@ input[type=date].inp{color-scheme:dark}
     const ctd = (c0.basket || []).find(x => x.ctd), H = c0.implied, L = H ? H.dates.length - 1 : -1, y = L >= 0 && H.dates[L] === F.asof ? H.yield[L] : null;
     return `Bund future ${c0.label} settled at ${num(c0.settle, 2)}` + (y != null ? `, implied yield ${num(y, 3)} %` : '') + (ctd ? `; cheapest to deliver ${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}` : '') +
       (F.asof && F.asof !== lastDate() ? ` (settlement of ${fShort(parseD(F.asof))})` : '') + '.';
+  }
+
+  /** German bonds against the Bundesbank curve (data/bonds.json): the richest, the cheapest, and the one whose difference to the curve is the most unusual
+      against its own history. A statement of published figures, like the rest of the note. */
+  function bondSentence() {
+    const B = tabOK('bonds') && shown('DE') ? DATA.bonds : null; if (!B) return null;
+    const live = B.bonds.filter(b => b.date === B.asof); if (live.length < 3) return null;
+    const by = [...live].sort((a, b) => a.resid - b.resid), rich = by[0], cheap = by[by.length - 1], top = live.filter(b => b.z != null).sort((a, b) => Math.abs(b.z) - Math.abs(a.z))[0];
+    const nm = b => `${num(b.coupon, 2)}% ${fMonY(parseD(b.maturity))}`;
+    return `Against the Bundesbank curve the richest German bond is the ${nm(rich)} (${num(rich.resid, 1, true)} bp) and the cheapest the ${nm(cheap)} (${num(cheap.resid, 1, true)} bp)`
+      + (top ? `; the most unusual against its own history is the ${nm(top)}, z-score ${num(top.z, 2, true)} over ${top.n} days` : '') + (B.asof !== lastDate() ? ` (prices of ${fShort(parseD(B.asof))})` : '') + '.';
   }
 
   /** What the ECB dated futures price: the next decision, and the total to the last period Eurex lists (data/stir.json).
@@ -2367,6 +2402,7 @@ input[type=date].inp{color-scheme:dark}
     const shape = shapeSentence(focus); if (shape) lines.push(['Curve', link('Curve', 'curves'), shape]);
     const top = stretched(n)[0];
     if (top) lines.push(['Stretched', link('Stretched', 'rv', { rvSel: top.u.id, rvCat: 'all' }), `${top.u.name} is the most stretched level on a ${S.win} window: z-score ${num(top.st.z, 2, true)}, percentile ${num(top.st.pct, 0)}.`]);
+    const bnd = bondSentence(); if (bnd) lines.push(['Bonds', link('Bonds', 'bonds'), bnd]);
     const fut = futureSentence(); if (fut) lines.push(['Futures', link('Futures', 'futures'), fut]);
     const ecb = ecbSentence(); if (ecb) lines.push(['ECB', link('ECB', 'stir'), ecb]);
     const nxt = nextSentence(); if (nxt) lines.push(['Next', link('Next', 'blotter'), nxt]);

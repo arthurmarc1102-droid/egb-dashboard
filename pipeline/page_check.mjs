@@ -348,6 +348,15 @@ if (hasWorld || hasEa) for (const vp of [{ width: 1440, height: 900 }, { width: 
     check(charts === 2, `${w}: curve snapshot and history of the difference drawn (${charts} charts)`);
     const wide = await wp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+    // German forward rates of the Bundesbank curve (optional block of the same file): levels as in the file, the difference to the ECB AAA curve redone on the last common day
+    const GER = EAC.germany;
+    if (GER && GER.forward) {
+      const grows = await cells('#p-de-fwd'), fws = ['1Y1Y', '2Y1Y', '5Y5Y', '10Y10Y'].filter(f => GER.forward[f]), gbad = [], ia = A.dates.length - 1, ig = GER.dates.indexOf(A.dates[ia]);
+      fws.forEach((f, i) => { const c = grows[i] || [], v = GER.forward[f], want = fx(v[v.length - 1], 3) + ' %', diff = ig < 0 || !A.forward[f] ? null : fx((v[ig] - A.forward[f][ia]) * 100, 1, true) + ' bp';
+        if (!(c[1] || '').startsWith(want) || (diff !== null && c[7] !== diff)) gbad.push(`${f}: page ${c[1]} and ${c[7]}, file ${want} and ${diff}`); });
+      check(grows.length === fws.length && !gbad.length, `${w}: ${grows.length} German forward rates equal to the data file, difference to the ECB AAA curve equal to a second calculation${gbad.length ? ': ' + gbad.slice(0, 3).join('; ') : ''}`);
+      check((await wp.$$eval('#p-de-fwdchart svg', x => x.length)) === 1, `${w}: German forward rates drawn`);
+    }
     await wp.click('#p-ea-table tbody tr:nth-child(3)'); await wp.waitForTimeout(500);
     check(await wp.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"]')), `${w}: a row opens the difference in the RV screen`);
   }

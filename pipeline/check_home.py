@@ -208,6 +208,20 @@ for c in P["countries"]:
 lines["Curve"] = shape_sentence(focus)
 rz = ranked_z()
 if rz: lines["Stretched"] = f"{rz[0][0]['name']} is the most stretched level on a {LABEL} window: z-score {num(rz[0][1]['z'], 2, True)}, percentile {num(rz[0][1]['pct'], 0)}."
+def bond_sentence():
+    """German bonds against the Bundesbank curve, from the bonds file next to the market file: richest, cheapest, and the most unusual against its own history."""
+    p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "bonds.json")
+    if not os.path.exists(p) or "DE" not in P["countries"]: return None
+    B = json.load(open(p))
+    if not B.get("stats") or not isinstance(B.get("dates"), list) or not isinstance(B.get("bonds"), list): return None
+    live = [b for b in B["bonds"] if b["date"] == B["asof"]]
+    if len(live) < 3: return None
+    by = sorted(live, key=lambda b: b["resid"]); rich, cheap = by[0], by[-1]
+    zs = sorted((b for b in live if b.get("z") is not None), key=lambda b: -abs(b["z"])); top = zs[0] if zs else None
+    nm = lambda b: f"{num(b['coupon'], 2)}% {dt.date.fromisoformat(b['maturity']).strftime('%b %Y')}"
+    return (f"Against the Bundesbank curve the richest German bond is the {nm(rich)} ({num(rich['resid'], 1, True)} bp) and the cheapest the {nm(cheap)} ({num(cheap['resid'], 1, True)} bp)"
+            + (f"; the most unusual against its own history is the {nm(top)}, z-score {num(top['z'], 2, True)} over {top['n']} days" if top else "") + (f" (prices of {short(B['asof'])})" if B["asof"] != CLOSE else "") + ".")
+lines["Bonds"] = bond_sentence()
 lines["Futures"] = future_sentence()
 def ecb_sentence():
     """What the ECB dated futures price, from the short-rate file next to the market file: the next decision and the total to the last period listed."""
