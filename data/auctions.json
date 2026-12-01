@@ -4,6 +4,18 @@
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "results": [
 {
+"country": "DE",
+"date": "2026-12-01",
+"security": "Bobl 2.90% 08 Oct 2031",
+"isin": "DE000BU25075",
+"bids_bn": 4.683,
+"amount_bn": 3.369,
+"avg_yield": 3.12,
+"stop_yield": null,
+"bid_cover": 1.4,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
+},
+{
 "country": "IT",
 "date": "2026-11-27",
 "security": "BTP 4.00% 01 Oct 2036",
