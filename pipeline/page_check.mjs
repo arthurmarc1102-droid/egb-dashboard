@@ -19,7 +19,8 @@ const OPT = readData('options'), hasOpt = !!(OPT && (OPT.products || []).some(p 
 const INF = readData('inflation'), hasInf = !!(INF && (INF.bonds || []).length);
 const STIR = readData('stir'), hasStir = !!(STIR && (STIR.strip || []).length && STIR.estr && STIR.history);
 const ES = readData('eurosystem'), hasEs = !!(ES && (ES.rows || []).some(r => r.code === 'TOT') && (ES.dates || []).length > 12);
-const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0) + (hasStir ? 1 : 0) + (hasEs ? 1 : 0);   // the options, inflation, short-rate and Eurosystem sections exist only when their data files carry figures
+const BND = readData('bonds'), bndLive = BND && Array.isArray(BND.bonds) ? BND.bonds.filter(b => b.date === BND.asof) : [], hasBonds = !!(BND && BND.stats && Array.isArray(BND.dates) && bndLive.length >= 3);
+const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0) + (hasStir ? 1 : 0) + (hasEs ? 1 : 0) + (hasBonds ? 1 : 0);   // the options, inflation, short-rate, Eurosystem and bond sections exist only when their data files carry figures
 /** Go to a section the way a person does: the space first, then the section inside it. */
 async function nav(page, id) {
   const sp = await page.$$eval('#spaces button', (bs, id) => { const x = bs.find(e => (e.dataset.tabs || '').split(',').includes(id)); return x ? x.id : null; }, id);
@@ -45,7 +46,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     if (vp.width === 1440) {
       const inner = await page.$$eval('#view .scroll', ss => ss.map(s => ({ d: s.scrollWidth - s.clientWidth, id: (s.closest('.panel') || {}).id || '?' })).filter(x => x.d > 2));
       if (inner.length) out.push(`1440px ${t}: table wider than its panel: ${inner.map(x => `#${x.id} by ${x.d}px`).join(', ')}`);
-      for (const x of inner) if (x.d > 120) errors.push(`1440px ${t}: the table of #${x.id} is ${x.d}px wider than its panel`);
+      for (const x of inner) if (x.d > 200) errors.push(`1440px ${t}: the table of #${x.id} is ${x.d}px wider than its panel`);      // 200px: well above what a fallback typeface adds (118px measured), well below a broken layout (436px for the old sources table)
     }
   }
   const bar = await page.$eval('#spaces', e => getComputedStyle(e).position);
@@ -349,6 +350,38 @@ if (hasWorld || hasEa) for (const vp of [{ width: 1440, height: 900 }, { width: 
     check(await wp.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"]')), `${w}: a row opens the difference in the RV screen`);
   }
   await wp.close();
+}
+// ---- German bonds against the curve: the table shows the figures of data/bonds.json, the difference and the spread between two bonds are redone here
+if (!hasBonds) out.push('German bonds against the curve: no data file, the section is hidden and its checks are skipped');
+else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const bp_ = await newPage(vp), w = vp.width + 'px bonds', M = '−';
+  const fx = (x, d, sign) => { const s = Math.abs(x).toFixed(d), zero = Number(s) === 0; return (x < 0 && !zero ? M : (sign && !zero ? '+' : '')) + s; };
+  await bp_.goto('http://localhost:8765/'); await bp_.waitForSelector('#spaces button', { timeout: 20000 }); await bp_.waitForTimeout(500);
+  await nav(bp_, 'bonds'); await bp_.waitForSelector('#p-bonds-table');
+  const rows = await bp_.$$eval('#p-bonds-table tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent.replace(/\s+/g, ' ').trim()))), bad = [];      // textContent: a cell hidden on the phone is still read
+  bndLive.forEach((b, i) => { const c = rows[i] || [];
+    // yield minus curve is redone from the two yields of the file: it must be the published yield minus the fitted one within the rounding of the three figures
+    if (c[1] !== b.isin || c[4] !== fx(b.yld, 3) || c[5] !== fx(b.fitted, 3) || c[6] !== fx(b.resid, 1, true) || Math.abs((b.yld - b.fitted) * 100 - b.resid) > 0.35) bad.push(`${b.isin}: page ${c[4]} ${c[5]} ${c[6]}, file ${b.yld} ${b.fitted} ${b.resid}`); });
+  check(rows.length === bndLive.length && !bad.length, `${w}: ${rows.length} bonds, yield, yield on the curve and their difference equal to the data file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  const dots = await bp_.$$eval('#p-bonds-dots svg circle', cs => cs.length);
+  check(dots >= bndLive.length, `${w}: one dot per bond drawn (${dots} marks for ${bndLive.length} bonds)`);
+  await bp_.click('#p-bonds-table tbody tr:nth-child(4)'); await bp_.waitForTimeout(500);
+  const ttl = await bp_.$eval('#p-bonds-one h2', e => e.innerText.trim());
+  check(ttl === bndLive[3].name, `${w}: a click on a row follows that bond (${ttl})`);
+  check((await bp_.$$eval('#p-bonds-one svg', x => x.length)) === 1, `${w}: history of its difference to the curve drawn`);
+  // the spread between two bonds: second bond chosen in the list, last value redone from the two yield histories of the file
+  const second = bndLive[bndLive.length - 1];
+  await bp_.selectOption('#p-bonds-pair select', second.isin); await bp_.waitForTimeout(500);
+  const foot = await bp_.$eval('#p-bonds-pair footer', e => e.innerText), a = bndLive[3]; let want = null;
+  for (let i = BND.dates.length - 1; i >= 0; i--) if (a.yld_hist[i] != null && second.yld_hist[i] != null) { want = (a.yld_hist[i] - second.yld_hist[i]) * 100; break; }
+  check(want !== null && foot.startsWith('Latest ' + fx(want, 1, true) + ' bp'), `${w}: spread between two bonds equal to a second calculation (${foot.slice(0, 22)}, expected ${want === null ? 'none' : fx(want, 1, true)} bp)`);
+  check((await bp_.$$eval('#p-bonds-pair svg', x => x.length)) === 1, `${w}: spread between two bonds drawn`);
+  const [dl] = await Promise.all([bp_.waitForEvent('download', { timeout: 5000 }).catch(() => null), bp_.click('#p-bonds-table button:has-text("CSV")')]);
+  const csvRows = dl ? fs.readFileSync(await dl.path(), 'utf8').trim().split('\n').length - 1 : -1;
+  check(csvRows === BND.bonds.length, `${w}: CSV of the bonds, ${csvRows} rows`);
+  const wide = await bp_.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+  await bp_.close();
 }
 // ---- Eurosystem holdings: the table shows the figures of data/eurosystem.json, the sums are redone here
 if (!hasEs) out.push('Eurosystem holdings: no data file, the section is hidden and its checks are skipped');

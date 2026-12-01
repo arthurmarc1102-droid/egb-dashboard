@@ -6,11 +6,11 @@ Author: Arthur Marc. Plain HTML, CSS and JavaScript (D3 for charts, served from 
 
 ## What it shows
 
-17 screens in 5 spaces.
+18 screens in 5 spaces.
 
 - **Brief**: a daily note written by the page from the data, the largest moves, the most stretched levels, next events.
 - **Markets**: yields and spreads to Germany (Monitor, Curves), policy rates, short rates (ECB decisions priced by Eurex futures, a swap curve against the euro short-term rate computed from futures, swap spreads, bills against swaps), German inflation-linked bonds (real yields, breakevens), the two euro area curves of the ECB, and benchmark yields at the close for France, Finland, the United States, the United Kingdom and Japan.
-- **Relative value**: every spread, slope, butterfly and box with z-scores and percentiles; a builder for any weighted structure; regressions, betas and correlations; PCA, carry and roll-down, rich / cheap against a fitted curve; z-score backtests with costs, traded at the next fixing, with a walk-forward test.
+- **Relative value**: every spread, slope, butterfly and box with z-scores and percentiles; German bonds one by one against the Bundesbank curve (rich / cheap by ISIN, spread between two bonds); a builder for any weighted structure; regressions, betas and correlations; PCA, carry and roll-down, rich / cheap against a fitted curve; z-score backtests with costs, traded at the next fixing, with a walk-forward test.
 - **Futures & supply**: ten Eurex bond futures (settlement, deliverable baskets, basis, implied repo and cheapest to deliver for the German contracts, futures-implied yields, calendar roll), options on bond futures (implied volatility, smile, risk reversal), auctions, Eurosystem holdings by country.
 - **News & sources**: official headlines, calendar, and for every number its source, method and limits.
 
@@ -28,7 +28,7 @@ Every table and chart exports to CSV. The page gives no recommendation.
 
 ## Checks
 
-Before each publication the data and the page are checked. If a core check fails, nothing is published; an optional section (options, inflation, short rates, bills, Eurosystem holdings, benchmark yields at the close, euro area curves) whose check fails is withdrawn alone. A country other than Germany and France whose source is late does not stop the run: its rows carry the date of their last value.
+Before each publication the data and the page are checked. If a core check fails, nothing is published; an optional section (options, inflation, short rates, bills, Eurosystem holdings, benchmark yields at the close, euro area curves, German bonds) whose check fails is withdrawn alone. A country other than Germany and France whose source is late does not stop the run: its rows carry the date of their last value.
 
 - `pipeline/verify.py` and `pipeline/verify_*.py`: ranges, freshness, and a second, independent calculation of the computed figures (German par yields from the curve parameters, bond yields, basis, net basis, implied repo and cheapest to deliver, futures-implied yields, implied volatilities, swap curve, euro area curves, bill spreads, sums of the Eurosystem files).
 - `pipeline/page_check.mjs`: every screen opened in a headless browser, desktop and phone; the figures on screen are compared with the data files.
@@ -38,7 +38,7 @@ Before each publication the data and the page are checked. If a core check fails
 ## Layout
 
 - `index.html`, `vendor/`, `data/`: the page, the chart library and the data (served by GitHub Pages). `data/raw/`: archives (Eurex settlements, baskets, option prices, Riksbank yields, ECB files) and the logs of the last run.
-- `pipeline/update.py`: downloads, checks and builds the data files; one module per optional section (`options.py`, `inflation.py`, `stir.py`, `bills.py`, `eurosystem.py`, `world.py`, `eacurve.py`), `auctions.py`, and `sources.py` for the source list and known limits. `pipeline/probe.py`: download tests run on GitHub before a source is used.
+- `pipeline/update.py`: downloads, checks and builds the data files; one module per optional section (`options.py`, `inflation.py`, `stir.py`, `bills.py`, `eurosystem.py`, `world.py`, `eacurve.py`, `bonds.py`), `auctions.py`, and `sources.py` for the source list and known limits. `pipeline/probe.py`: download tests run on GitHub before a source is used.
 - `src/`: page sources (`index.html`, `style.css`, `app.js`, and one file per group of screens). `python3 build.py` assembles them into `index.html`.
 - `preview.png`: picture shown when the link is shared.
 - `docs/`: source audit, architecture, plan, journal and outside comparisons (in French).

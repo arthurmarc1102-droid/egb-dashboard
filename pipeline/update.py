@@ -98,7 +98,7 @@ def refine_de(pub, params, T):
         q = params.get(day)
         if q:
             x = svensson_par(q, T)
-            if abs(x - v) <= 0.005 + 1e-9: out[day] = round(x, 4); n += 1; continue
+            if abs(x - v) <= 0.005 + 1e-7: out[day] = round(x, 4); n += 1; continue        # a value exactly half-way rounds to the published figure too
             off.append((day, v, round(x, 4)))
         out[day] = v
     return out, n, off
@@ -501,6 +501,18 @@ def main():
         ec = eacurve.build(get, log)
         if ec: eacurve.write(ec, DATA / "eacurve.json")
     except Exception as e: log(f"euro area curves: FAILED ({e!r}); previous file kept")
+    # ---- German bonds one by one against the Bundesbank curve: the prices by ISIN and the curve parameters of the same day
+    try:
+        import bonds
+        if not dp: raise RuntimeError("no curve parameters in this run")
+        fj = json.load(open(DATA / "futures.json")); ctd = {}
+        for p in fj.get("products", []):
+            for c in p.get("contracts", []):
+                for b in c.get("basket", []):
+                    if b.get("ctd") and b["isin"] not in ctd: ctd[b["isin"]] = f"{p['name'].replace('Euro-', '')} {c['label']}"
+        bd = bonds.build(bond_prices, dp, value_date, log, RAW, ctd=ctd)
+        if bd: bonds.write(bd, DATA / "bonds.json")
+    except Exception as e: log(f"German bonds against the curve: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")
 
 

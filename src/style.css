@@ -125,6 +125,9 @@ table.t{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
 .t td.l,.t th.l{text-align:left}
 .t td.wrap{white-space:normal; min-width:180px}
 .lag{font-size:12px; font-weight:400}
+/* a long label on a wide screen, a short one on a phone */
+.narrow-only,.narrow-only-cell{display:none}
+@media (max-width:760px){ .wide-only,.t .wide-only{display:none} .narrow-only{display:inline} .t .narrow-only-cell{display:table-cell} }
 /* a table with many short columns in a narrow panel */
 .t.tight th,.t.tight td{padding-left:5px; padding-right:5px}
 /* a long table keeps its own height and its header in view */

@@ -59,7 +59,7 @@ def de_curve():
         for d, v in zip(s["dates"], s["values"]):
             if d not in pub or t not in pub[d]: FAIL.append(f"DE_{t}Y {d}: no published par yield in the archive"); return
             n += 1; gap = abs(v - pub[d][t]); worst = max(worst, gap)
-            if gap > 0.005 + 1e-9: FAIL.append(f"DE_{t}Y {d}: {v} is more than half a basis point from the published {pub[d][t]}"); return
+            if gap > 0.005 + 1e-7: FAIL.append(f"DE_{t}Y {d}: {v} is more than half a basis point from the published {pub[d][t]}"); return
             if gap > 1e-9:
                 if d not in par: FAIL.append(f"DE_{t}Y {d}: {v} differs from the published {pub[d][t]} and the day has no curve parameters"); return
                 x = par_yield(par[d], t); fine += 1; worst2 = max(worst2, abs(x - v))
@@ -346,6 +346,8 @@ import verify_world
 optional("world", "other markets", lambda F_, W_, O_: verify_world.run(D, F_, W_, O_, TODAY, bdays))
 import verify_eacurve
 optional("eacurve", "euro area curves", lambda F_, W_, O_: verify_eacurve.run(D, F_, W_, O_, TODAY, bdays))
+import verify_bonds
+optional("bonds", "German bonds against the curve", lambda F_, W_, O_: verify_bonds.run(D, F_, W_, O_, TODAY, bdays))
 import verify_bills
 optional("bills", "bills against the swap curve", lambda F_, W_, O_: verify_bills.run(D, F_, W_, O_, TODAY, bdays))
 # ---------------- calendar and news
