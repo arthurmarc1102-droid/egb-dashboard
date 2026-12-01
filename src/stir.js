@@ -11,6 +11,34 @@
     return out;
   }
 
+  /** Bills against the swap curve (data/bills.json): one spread per bill, on the dates that have both a bill yield and a swap rate. */
+  function billStructures(B) {
+    const out = [], H = B && B.history; if (!H || !H.dates) return out;
+    for (const r of B.rows || []) { const s = (H.series || {})[r.id]; if (!s) continue;
+      const i = H.dates.map((d, j) => j).filter(j => s.spread[j] != null);
+      if (i.length > 1) out.push({ id: `BILL_${r.id}`, cat: 'swap', country: r.country, name: `${r.country} ${r.months}M bill to swap`, unit: 'bp', dates: i.map(j => H.dates[j]), values: i.map(j => s.spread[j]), src: B.sources,
+        long: `${r.name}: yield minus the ${r.months}-month swap rate against the euro short-term rate` }); }
+    return out;
+  }
+  function panelBills() {
+    const B = DATA.bills; if (!B || !(B.rows || []).length) return null;
+    const H = B.history, none = () => h('td', { class: 'muted' }, DASH), months = [...new Set(B.rows.map(r => r.months))].sort((a, b) => a - b);
+    if (!months.includes(S.billM)) S.billM = months.includes(6) ? 6 : months[0];
+    const chg = (u, k, w) => (u && u.values.length > k ? heatCell(bp(change(u, k)), change(u, k), HEAT_BP[w]) : none());
+    const table = h('div', { class: 'scroll' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, ['Bill', 'Yield', 'Swap rate', 'Yield minus swap', '1D bp', '1W bp', 'Date'].map(c => h('th', null, c)))),
+      h('tbody', null, B.rows.map(r => { const u = inst(`BILL_${r.id}`);
+        return h('tr', u ? { class: 'click', onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) } : null,
+          h('td', null, ctry(r.country), ' ', h('span', { class: 'name' }, `${r.months}M`), ' ', h('span', { class: 'muted' }, r.name.split(', ')[1])), h('td', null, num(r.yld, 2) + ' %'), h('td', null, num(r.ois, 3) + ' %'),
+          h('td', { class: 'lvl' }, num(r.spread, 1, true) + ' bp'), chg(u, 1, '1D'), chg(u, 5, '1W'), h('td', { class: r.date < B.asof ? null : 'muted' }, r.date < B.asof ? h('span', { class: 'pill warn' }, fShort(parseD(r.date))) : fShort(parseD(r.date)))); }))));
+    const lines = B.rows.filter(r => r.months === S.billM).map(r => { const u = inst(`BILL_${r.id}`); return u ? { ...u, name: `${COUNTRIES[r.country]} ${r.months}M`, short: r.country, color: COL[r.country] } : null; }).filter(Boolean);
+    return [panel({ id: 'p-stir-bills', span: 's6', title: 'Treasury bills against the swap curve', sub: 'yield minus the swap rate of the same maturity, bp',
+        foot: 'Positive: the bill yields more than the swap. Belgian reference rates are of the day; the Spanish averages come about two days late and move more, being averages of the trades of a day. A row opens the history in the RV screen. ' + sourceLine(B.sources) }, table),
+      lines.length ? chartPanel({ id: 'p-stir-billchart', span: 's6', title: `${S.billM}-month bills`, sub: 'yield minus swap, bp', tools: seg(months.map(m => [m, m + 'M']), S.billM, v => set({ billM: v }), 'Maturity'),
+        draw: host => lineChart(host, { series: lines, decimals: 1, unit: 'bp', height: 230, label: `${S.billM}-month treasury bills: yield minus the swap rate of the same maturity` }), table: () => seriesTable(lines, 1), csvName: `bills_to_swap_${S.billM}M`,
+        foot: `Since ${day(H.dates[0])}, the first date of the swap curve.` }) : null];
+  }
+
   function viewStir() {
     const K = DATA.stir, E = K.estr, H = K.history, last = H.dates.length - 1, int = d3.format(',');
     const dash = () => h('td', { class: 'muted' }, DASH), pc = (v, d) => (Number.isFinite(v) ? num(v, d == null ? 3 : d) + ' %' : DASH);
@@ -59,7 +87,10 @@
     // ---- 4. swap curve and swap spreads
     const ois = h('div', { class: 'scroll' }, h('table', { class: 't' },
       h('thead', null, h('tr', null, ['Maturity', 'Swap rate', '1D bp', '1W bp', 'Convexity correction', 'Rests on'].map(c => h('th', null, c)))),
-      h('tbody', null, K.ois.map(o => { const col = H.ois[String(o.tenor)];
+      h('tbody', null, (K.money || []).filter(x => x.months < 12).map(x => { const col = (H.money || {})[String(x.months)];
+        return h('tr', null, h('td', null, h('span', { class: 'name' }, x.months + 'M')), h('td', { class: 'lvl' }, pc(x.rate)), chg(dH(col, 1, 100), '1D'), chg(dH(col, 5, 100), '1W'), dash(),
+          h('td', null, x.method === 'path' ? 'ECB dated futures, no open interest' : 'three-month contracts')); }),
+      K.ois.map(o => { const col = H.ois[String(o.tenor)];
         return h('tr', { class: inst(`OIS_${o.tenor}Y`) ? 'click' : null, onclick: inst(`OIS_${o.tenor}Y`) ? () => go('rv', { rvSel: `OIS_${o.tenor}Y`, rvCat: 'all' }) : null },
           h('td', null, h('span', { class: 'name' }, o.tenor + 'Y')), h('td', { class: 'lvl' }, pc(o.rate)), chg(dH(col, 1, 100), '1D'), chg(dH(col, 5, 100), '1W'),
           h('td', null, num(-o.convexity, 2, true) + ' bp'), h('td', null, o.firm ? 'contracts with open interest' : h('span', { class: 'pill warn' }, 'exchange valuations'))); }))));
@@ -87,10 +118,12 @@
         foot: 'A step sits on the day a decision takes effect. The grey line is the path priced five settlement dates earlier.' }),
       panel({ id: 'p-stir-strip', span: 's12', title: 'Three-month futures', sub: 'quarterly contracts on the compounded overnight rate, and the Euribor contract of the same quarter', tools: csvButton('short_rate_futures', stripCsv),
         foot: 'Rate priced = 100 minus the settlement price: the overnight rate compounded over the three months that start on the third Wednesday of the contract month. Euribor minus overnight: the two futures of the same quarter, a term premium priced by the market. Euribor fixings are not shown (licence). ' + sourceLine(K.sources) }, strip),
-      panel({ id: 'p-stir-ois', span: 's5', title: 'Swap curve against the overnight rate', sub: 'par rates of annual swaps, from the chain of quarterly futures',
-        foot: `A futures rate is above the forward rate; the correction uses a yield volatility of ${K.sigma_bp != null ? num(K.sigma_bp, 1) + ' bp a year (Schatz options)' : 'zero: no option volatility is available today'}. Not a quoted swap rate: no dealer quote is free to republish.` }, ois),
+      panel({ id: 'p-stir-ois', span: 's5', title: 'Swap curve against the overnight rate', sub: (K.money || []).length ? 'simple rates below one year, par rates of annual swaps from one year' : 'par rates of annual swaps, from the chain of quarterly futures',
+        foot: `A futures rate is above the forward rate; the correction uses a yield volatility of ${K.sigma_bp != null ? num(K.sigma_bp, 1) + ' bp a year (Schatz options)' : 'zero: no option volatility is available today'}. Not a quoted swap rate: no dealer quote is free to republish.`
+          + ((K.money || []).length ? ' Below one year: the overnight path of the ECB dated futures compounded from the settlement date, actual/360.' : '') }, ois),
       panel({ id: 'p-stir-spreads', span: 's7', title: 'Swap spreads', sub: `government par yield minus the swap rate of the same maturity, in bp, ${day(K.asof)}`,
         foot: 'Positive: the bond yields more than the swap. Yields are midday fixings and the futures settle at 17:15, so a spread mixes two times of the day. Countries whose yield is not dated like the futures are left out. A cell opens its history in the RV screen.' }, spreads),
+      panelBills(),
       hsOk.length ? chartPanel({ id: 'p-stir-hist', span: 's12', title: 'Through time', sub: mode === 'swaps' ? 'swap rates, in %' : mode === 'ecb' ? 'overnight level priced for each period, in %' : 'swap spreads, in bp',
         tools: seg([['swaps', 'Swap rates'], ['ecb', 'ECB periods'], ['spreads', 'Swap spreads']], mode, v => set({ stirHist: v }), 'Series'),
         draw: host => lineChart(host, { series: hsOk, decimals: dec, unit, height: 260, label: 'History of ' + (mode === 'swaps' ? 'swap rates' : mode === 'ecb' ? 'the levels priced for each ECB period' : 'swap spreads') }),

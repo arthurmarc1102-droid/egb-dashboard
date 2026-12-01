@@ -82,8 +82,9 @@ def fetch_fr():
 
 
 MES = dict(ENE=1, FEB=2, MAR=3, ABR=4, MAY=5, JUN=6, JUL=7, AGO=8, SEP=9, OCT=10, NOV=11, DIC=12)
+ES_RAW = {}         # text of the Banco de Espana table, kept for the bills module of the same run
 def fetch_es():
-    txt = get("https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/ead002.csv", binary=True).decode("latin-1")
+    txt = get("https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/ead002.csv", binary=True).decode("latin-1"); ES_RAW["txt"] = txt
     rows = list(csv.reader(io.StringIO(txt)))
     col = {c: i for i, c in enumerate(rows[0])}
     out = defaultdict(dict)
@@ -381,6 +382,13 @@ def main():
         st = stir.build(get, log, RAW, meetings, ev.get("key_rates", []), yields=yl, sigma=schatz_vol(opt), prev=prev_s)
         if st: stir.write(st, DATA / "stir.json")
     except Exception as e: log(f"short-rate futures: FAILED ({e!r}); previous file kept")
+
+    # ---- treasury bills against the swap curve (Belgium, Spain): needs the money-market swap rates of the short-rate file
+    try:
+        import bills
+        bl = bills.build(get, log, json.load(open(DATA / "stir.json")), RAW, es_text=ES_RAW.get("txt"))
+        if bl: bills.write(bl, DATA / "bills.json")
+    except Exception as e: log(f"bills against the swap curve: FAILED ({e!r}); previous file kept")
     # ---- Eurosystem holdings of public sector bonds (monthly files of the ECB)
     try:
         import eurosystem

@@ -48,14 +48,14 @@
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const COL = {};                                     // resolved colours, filled at start-up
-  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null, eurosystem: null, world: null, eacurve: null };
+  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null, eurosystem: null, world: null, eacurve: null, bills: null };
   let U = [];                                         // universe of structures built from the yield series
   let BYID = new Map();
 
   const S = Object.assign({
     tab: 'home', last: {}, countries: null, win: '3M', range: '1Y', horizon: '1D', metric: 'bp', tenor: 10,
     shape: 'level', compare: 'none', slope: '2s10s', rvCat: 'all', rvSort: 'absz', rvDir: -1, rvSel: null,
-    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', futRoll: null, futRollMeas: 'oi', esSel: 'TOT', esMeas: 'hold', stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
+    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', futRoll: null, futRollMeas: 'oi', esSel: 'TOT', esMeas: 'hold', billM: 6, stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
     from: '', to: '', bDraft: null, bEdit: null, wbIds: null, wbMode: 'level', bt: null, btSel: null, clC: null, clWin: '1Y', clHor: '3M', clFly: null
   }, restore());
 
@@ -1199,15 +1199,15 @@
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
     Object.assign(COL, { EA: css('--ink-2'), EU: css('--ink-2'), FI: css('--ink-2'), US: css('--ink-2'), GB: css('--ink-2'), JP: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
-    const [market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem, world, eacurve] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir', 'eurosystem', 'world', 'eacurve'].map(loadJSON));
-    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem, world, eacurve });
+    const [market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem, world, eacurve, bills] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir', 'eurosystem', 'world', 'eacurve', 'bills'].map(loadJSON));
+    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem, world, eacurve, bills });
     if (!market || !market.series || !market.series.length) {
       root().replaceChildren(h('div', { class: 'grid' }, panel({ id: 'p-missing', title: 'Market data did not load' },
         h('div', { class: 'empty' }, 'The page could not read its data file, so there is nothing to show yet. Check the connection and reload. If it still fails, the daily update may be running: try again in a few minutes.'),
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), eaStructures(eacurve), worldStructures(world)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), billStructures(bills), eaStructures(eacurve), worldStructures(world)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];

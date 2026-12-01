@@ -282,11 +282,20 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   const q = STIR.strip.filter(r => r.quarterly).slice(0, 10), strip = await cells('#p-stir-strip'); bad = [];
   q.forEach((r, i) => { const c = strip[i] || []; if (c[0] !== r.contract || c[3] !== fx(r.rate, 4) + ' %' || (r.basis != null && c[10] !== fx(r.basis, 1) + ' bp')) bad.push(`${r.contract}: page ${c[0]} ${c[3]} ${c[10]}, file ${r.rate} ${r.basis}`); });
   check(strip.length === q.length && !bad.length, `${w}: ${strip.length} quarterly contracts, rate and Euribor difference equal to the data file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
-  const ois = await cells('#p-stir-ois'); bad = [];
+  const oisAll = await cells('#p-stir-ois'), ois = oisAll.filter(r => /^\d+Y$/.test(r[0])), mm = oisAll.filter(r => /^\d+M$/.test(r[0])); bad = [];
+  (STIR.money || []).filter(x => x.months < 12).forEach((x, i) => { const c = mm[i] || []; if (c[0] !== x.months + 'M' || c[1] !== fx(x.rate, 3) + ' %') bad.push(`${x.months}M: page ${c[1]}, file ${x.rate}`); });
+  if (mm.length !== (STIR.money || []).filter(x => x.months < 12).length) bad.push(`${mm.length} money-market rows`);
   STIR.ois.forEach((o, i) => { const c = ois[i] || []; if (c[0] !== o.tenor + 'Y' || c[1] !== fx(o.rate, 3) + ' %') bad.push(`${o.tenor}Y: page ${c[1]}, file ${o.rate}`); });
   const spr = await cells('#p-stir-spreads'), shown = spr.flatMap(r => r.slice(1)).filter(x => x !== D), want = STIR.spreads.map(x => fx(x.spread, 1, true)).sort();
-  check(ois.length === STIR.ois.length && !bad.length && JSON.stringify(shown.slice().sort()) === JSON.stringify(want), `${w}: ${ois.length} swap rates and ${shown.length} swap spreads equal to the data file${bad.length ? ': ' + bad.join('; ') : ''}`);
+  check(ois.length === STIR.ois.length && !bad.length && JSON.stringify(shown.slice().sort()) === JSON.stringify(want), `${w}: ${mm.length} money-market rates, ${ois.length} swap rates and ${shown.length} swap spreads equal to the data file${bad.length ? ': ' + bad.join('; ') : ''}`);
   check((await sp.$$eval('#p-stir-path svg', x => x.length)) === 1, `${w}: path of the overnight rate drawn`);
+  const BILLS = readData('bills');
+  if (BILLS && (BILLS.rows || []).length) {
+    const br = await cells('#p-stir-bills'), bb = [];
+    BILLS.rows.forEach((r, i) => { const c = br[i] || []; if (!(c[0] || '').startsWith(r.country) || c[1] !== fx(r.yld, 2) + ' %' || c[2] !== fx(r.ois, 3) + ' %' || Math.abs(parseFloat((c[3] || '').replace(M, '-').replace('+', '')) - (r.yld - r.ois) * 100) > 0.051) bb.push(`${r.id}: page ${c[1]} ${c[2]} ${c[3]}, file ${r.yld} ${r.ois} ${r.spread}`); });
+    check(br.length === BILLS.rows.length && !bb.length, `${w}: ${br.length} bills, yield and swap rate equal to the data file, their difference equal to a second calculation${bb.length ? ': ' + bb.slice(0, 3).join('; ') : ''}`);
+    check((await sp.$$eval('#p-stir-billchart svg', x => x.length)) === 1, `${w}: history of the bill spreads drawn`);
+  } else out.push(`${w}: no bills file, its panel is hidden and its checks are skipped`);
   for (const b of ['ECB periods', 'Swap spreads', 'Swap rates']) { await sp.click(`#p-stir-hist button:has-text("${b}")`); await sp.waitForTimeout(300); }
   check((await sp.$$eval('#p-stir-hist svg, #p-stir-hist .empty', x => x.length)) === 1, `${w}: history panel answers to its three views`);
   const [dl] = await Promise.all([sp.waitForEvent('download', { timeout: 5000 }).catch(() => null), sp.click('#p-stir-strip button:has-text("CSV")')]);

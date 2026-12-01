@@ -13,6 +13,13 @@ def wed3(y, m):
             if n == 3: return d
         d += dt.timedelta(days=1)
 def shift3(d): y, m = (d.year, d.month + 3) if d.month <= 9 else (d.year + 1, d.month - 9); return wed3(y, m)
+def later(d, months):
+    """Same day of the month, that many months later; the last day of the month when it is shorter."""
+    k = d.year * 12 + d.month - 1 + months; y, m = k // 12, k % 12 + 1
+    for day in range(d.day, 27, -1):
+        try: return dt.date(y, m, day)
+        except ValueError: pass
+    return dt.date(y, m, min(d.day, 28))
 def one_day(day, rows, fix, sigma, yields):
     """rows = {product: {yyyymmdd: (settle, volume, open interest)}} -> figures of that settlement date."""
     T = D(day); known = sorted(d for d in fix if d <= day); last = fix[known[-1]]
@@ -48,7 +55,7 @@ def one_day(day, rows, fix, sigma, yields):
     for x in quarterly:
         if not chain and (x[0] > T if front is None else x[0] == front[1]): chain.append(x)
         elif chain and x[0] == chain[-1][1]: chain.append(x)
-    s2 = (sigma / 1e4) ** 2 if sigma else 0.0; ois = {}
+    s2 = (sigma / 1e4) ** 2 if sigma else 0.0; ois = {}; ldf = None
     if chain:
         t0 = chain[0][0]
         if front:
@@ -68,7 +75,12 @@ def one_day(day, rows, fix, sigma, yields):
             ann = sum((b - a).days / 360 * math.exp(ldf(b)) for a, b in zip([T] + pay, pay))
             ois[n] = (1 - math.exp(ldf(pay[-1]))) / ann * 100
     spr = {(c, t): (ser[day] - ois[t]) * 100 for (c, t), ser in yields.items() if t in ois and day in ser}
-    return dict(steps=steps, check=chk, ois=ois, spreads=spr, last=last)
+    money = {}                             # simple rates of one year and less: the path while it is known, the chain beyond
+    for m in (1, 3, 6, 9, 12):
+        e = later(T, m); n = (e - T).days
+        if end_known and e <= end_known: money[m] = math.expm1(lg(level, T, e)) * 36000 / n
+        elif ldf and ldf(e) is not None: money[m] = math.expm1(-ldf(e)) * 36000 / n
+    return dict(steps=steps, check=chk, ois=ois, spreads=spr, money=money, last=last)
 
 def run(Dp, FAIL, WARN, OK, today, bdays):
     path = Dp / "stir.json"
@@ -113,6 +125,10 @@ def run(Dp, FAIL, WARN, OK, today, bdays):
     else:
         for o in S["ois"]:
             if abs(o["rate"] - f["ois"][o["tenor"]]) > 1.1e-4 or not -1 < o["rate"] < 12 or o["convexity"] < -0.001: FAIL.append(f"short-rate futures, {o['tenor']}-year swap: {o['rate']} in the file, {f['ois'][o['tenor']]:.4f} recomputed")
+    if {x["months"] for x in S.get("money", [])} != set(f["money"]): FAIL.append(f"short-rate futures: money-market maturities {[x['months'] for x in S.get('money', [])]} in the file, {sorted(f['money'])} recomputed")
+    else:
+        for x in S.get("money", []):
+            if abs(x["rate"] - f["money"][x["months"]]) > 1.1e-4 or not -1 < x["rate"] < 12: FAIL.append(f"short-rate futures, {x['months']}-month rate: {x['rate']} in the file, {f['money'][x['months']]:.4f} recomputed")
     got = {(x["country"], x["tenor"]): x["spread"] for x in S["spreads"]}
     if set(got) != set(f["spreads"]): FAIL.append(f"short-rate futures: swap spreads for {sorted(got)} in the file, {sorted(f['spreads'])} recomputed")
     else:
@@ -120,7 +136,7 @@ def run(Dp, FAIL, WARN, OK, today, bdays):
             if abs(v - f["spreads"][k]) > 0.011: FAIL.append(f"short-rate futures, swap spread {k}: {v} in the file, {f['spreads'][k]:.2f} recomputed")
     # history: the swap curve of every archived date again, and the latest point against the figures above
     H = S["history"]; nh = 0
-    if H["dates"] != sorted(set(H["dates"])) or any(len(v) != len(H["dates"]) for v in list(H["ois"].values()) + list(H["meetings"].values()) + list(H["strip"].values()) + list(H["spreads"].values()) + [H["sigma"]]):
+    if H["dates"] != sorted(set(H["dates"])) or any(len(v) != len(H["dates"]) for v in list(H["ois"].values()) + list((H.get("money") or {}).values()) + list(H["meetings"].values()) + list(H["strip"].values()) + list(H["spreads"].values()) + [H["sigma"]]):
         FAIL.append("short-rate futures history: dates not sorted, or columns of different lengths")
     else:
         for i, d in enumerate(H["dates"]):
@@ -129,9 +145,12 @@ def run(Dp, FAIL, WARN, OK, today, bdays):
             for n in (1, 2, 3, 4, 5):
                 a, b = H["ois"][str(n)][i], g["ois"].get(n)
                 if (a is None) != (b is None) or (a is not None and abs(a - b) > 1.1e-4): FAIL.append(f"short-rate futures history {d}: {n}-year swap {a} in the file, {b} recomputed"); break
+            for m_, col in (H.get("money") or {}).items():
+                a, b = col[i], g["money"].get(int(m_))
+                if (a is None) != (b is None) or (a is not None and abs(a - b) > 1.1e-4): FAIL.append(f"short-rate futures history {d}: {m_}-month rate {a} in the file, {b} recomputed"); break
         if H["dates"] and H["dates"][-1] == S["asof"]:
             for o in S["ois"]:
                 if H["ois"][str(o["tenor"])][-1] != o["rate"]: FAIL.append("short-rate futures history: last point differs from the figures of the day"); break
     if len(FAIL) == before:
-        OK.append(f"short-rate futures on {S['asof']}: {len(S['strip'])} three-month contracts, {len(S['meetings'])} ECB periods and {len(S['ois'])} swap rates equal to a second calculation; "
+        OK.append(f"short-rate futures on {S['asof']}: {len(S['strip'])} three-month contracts, {len(S['meetings'])} ECB periods, {len(S.get('money', []))} money-market rates and {len(S['ois'])} swap rates equal to a second calculation; "
                   f"the ECB dated futures agree with {len(S['check'])} three-month contracts within {worst:.2f} bp; {len(S['spreads'])} swap spreads, {nh} history dates recomputed")

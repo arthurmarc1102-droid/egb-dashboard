@@ -252,6 +252,8 @@ import verify_world
 optional("world", "other markets", lambda F_, W_, O_: verify_world.run(D, F_, W_, O_, TODAY, bdays))
 import verify_eacurve
 optional("eacurve", "euro area curves", lambda F_, W_, O_: verify_eacurve.run(D, F_, W_, O_, TODAY, bdays))
+import verify_bills
+optional("bills", "bills against the swap curve", lambda F_, W_, O_: verify_bills.run(D, F_, W_, O_, TODAY, bdays))
 # ---------------- calendar and news
 E = json.load(open(D / "events.json"))
 if not any(e["kind"] == "ECB" and e["date"] >= TODAY.isoformat() for e in E["events"]): FAIL.append("calendar: no upcoming ECB meeting")

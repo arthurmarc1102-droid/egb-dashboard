@@ -89,6 +89,15 @@ if os.path.exists(_sp):
     for k, arr in (_H.get("spreads") or {}).items():
         c, t = k.split("_"); pts = [(d, v) for d, v in zip(_H["dates"], arr) if v is not None]
         add(id=f"SS_{c}_{t}Y", name=f"{c} {t}Y swap spread", cat="swap", country=c, unit="bp", dates=[d for d, _ in pts], values=[v for _, v in pts])
+# treasury bills against the swap curve, when their file exists: one spread per bill, on the dates that have one
+_bp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "bills.json")
+if os.path.exists(_bp):
+    _B = json.load(open(_bp)); _BH = _B.get("history") or {}
+    for r in _B.get("rows", []):
+        s = (_BH.get("series") or {}).get(r["id"])
+        if not s: continue
+        pts = [(d, v) for d, v in zip(_BH["dates"], s["spread"]) if v is not None]
+        add(id=f"BILL_{r['id']}", name=f"{r['country']} {r['months']}M bill to swap", cat="swap", country=r["country"], unit="bp", dates=[d for d, _ in pts], values=[v for _, v in pts])
 # euro area curves of the ECB, when their file exists: par yields of the two curves (levels), their slopes and the difference all issuers minus AAA
 _ep = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "eacurve.json")
 if os.path.exists(_ep):

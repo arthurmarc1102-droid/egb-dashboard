@@ -27,6 +27,7 @@ PRODUCTS = [("FEMP", 4853044, "ECB dated euro short-term rate futures"), ("FST3"
 EST = "https://data-api.ecb.europa.eu/service/data/EST/"
 COLS = ["busdate", "product", "date", "settle", "volume", "open_interest"]
 TENORS = [1, 2, 3, 4, 5]
+MONEY = [1, 3, 6, 9, 12]     # months: swap rates below and at one year, quoted as simple rates (actual/360)
 QUARTERS = 10          # quarterly contracts shown in the strip
 
 
@@ -40,6 +41,14 @@ def third_wed(y, m):
 
 def plus_months(d, k):
     y, m = divmod(d.year * 12 + d.month - 1 + k, 12); return y, m + 1
+
+
+def add_months(d, k):
+    """The same day k months later, or the last day of that month when it has no such day."""
+    y, m = plus_months(d, k); day = d.day
+    while True:
+        try: return dt.date(y, m, day)
+        except ValueError: day -= 1
 
 
 def window(code, date):
@@ -139,7 +148,11 @@ def day_figures(day, rows, fix, meetings, sigma, yields=None):
     for r in q:
         if not chain and (D(r["start"]) > T if front is None else r["start"] == front["end"]): chain.append(r)
         elif chain and r["start"] == chain[-1]["end"]: chain.append(r)
-    ois = []; s2 = (sigma / 1e4) ** 2 if sigma else 0.0
+    ois = []; s2 = (sigma / 1e4) ** 2 if sigma else 0.0; nodes = None
+    def df(nd, d):
+        for (a, x), (b, y) in zip(nd, nd[1:]):
+            if a <= d <= b: return math.exp(math.log(x) + (math.log(y) - math.log(x)) * (d - a).days / (b - a).days)
+        return None
     if chain:
         t0 = D(chain[0]["start"]); nodes = [(T, 1.0)]
         if front:           # growth from the settlement date to the end of the front contract = its whole growth / the growth already fixed
@@ -157,10 +170,6 @@ def day_figures(day, rows, fix, meetings, sigma, yields=None):
         for r in chain:                                     # the curve is firm as far as every contract of the chain has open interest
             if r["open_interest"] <= 0: break
             firm_to = D(r["end"])
-        def df(nd, d):
-            for (a, x), (b, y) in zip(nd, nd[1:]):
-                if a <= d <= b: return math.exp(math.log(x) + (math.log(y) - math.log(x)) * (d - a).days / (b - a).days)
-            return None
         def par(nd, n):
             pay = [dt.date(T.year + k, T.month, min(T.day, 28) if T.month == 2 else T.day) for k in range(1, n + 1)]
             dfs = [df(nd, p) for p in pay]
@@ -173,6 +182,16 @@ def day_figures(day, rows, fix, meetings, sigma, yields=None):
             end = dt.date(T.year + n, T.month, min(T.day, 28) if T.month == 2 else T.day)
             ois.append(dict(tenor=n, rate=round(adj, 4), raw=round(rw, 4), convexity=round((rw - adj) * 100, 2), firm=end <= firm_to))
     out["ois"] = ois
+    # ---- swap rates of one year and less, as simple rates (actual/360) from the settlement date: the overnight path compounded day by day as far
+    # as the ECB dated futures reach (they place each step on its date), the discount factors of the chain beyond
+    money = []
+    for m in MONEY:
+        end = add_months(T, m); days = (end - T).days; x = df(nodes, end) if nodes else None
+        if known_to and end <= known_to: g, how = growth(path, T, end), "path"
+        elif x: g, how = 1 / x, "chain"
+        else: continue
+        money.append(dict(months=m, end=end.isoformat(), days=days, rate=round((g - 1) * 36000 / days, 4), method=how))
+    out["money"] = money
     # ---- swap spreads: government par yield minus the swap rate, same maturity, same date
     spreads = []
     for (c, t), ser in sorted((yields or {}).items()):
@@ -222,7 +241,7 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
     asof = full[-1]; sig = sigma(asof) if callable(sigma) else sigma
     fig = day_figures(asof, by[asof], fix, meetings, sig, yields)
     # history: the same function on every archived date (the volatility of the day when there is one, else the latest)
-    H = dict(dates=[], sigma=[], ois={str(n): [] for n in TENORS}, meetings={}, strip={}, basis={}, spreads={})
+    H = dict(dates=[], sigma=[], ois={str(n): [] for n in TENORS}, money={str(m): [] for m in MONEY}, meetings={}, strip={}, basis={}, spreads={})
     mp_now = [m["start"] for m in fig["meetings"]]; q_now = [r["date"] for r in fig["strip"] if r["quarterly"]][:QUARTERS]
     for d in full:
         s_d = (sigma(d) if callable(sigma) else sigma) or sig
@@ -230,6 +249,7 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
         if not f: continue
         H["dates"].append(d); H["sigma"].append(s_d)
         for n_ in TENORS: H["ois"][str(n_)].append(next((x["rate"] for x in f["ois"] if x["tenor"] == n_), None))
+        for m_ in MONEY: H["money"][str(m_)].append(next((x["rate"] for x in f["money"] if x["months"] == m_), None))
         lv = {p["start"]: p["level"] for p in f["meetings"]}
         for m in mp_now: H["meetings"].setdefault(m, []).append(lv.get(m))
         st = {r["date"]: r for r in f["strip"]}
@@ -254,7 +274,7 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
             "Swap spread: government par yield minus the swap rate of the same maturity; the yields are midday fixings and the futures settle at 17:15, so a spread mixes two times of the day. "
             "Euribor futures give the three-month Euribor priced for each quarter; the Euribor fixings themselves are not shown (licence).")
     recent = [d for d in sorted(fix) if d >= (D(full[0]) - dt.timedelta(days=200)).isoformat() and d <= asof]      # the fixings the figures rest on
-    return dict(asof=asof, sources=["eurex_stir", "ecb_estr"], note=note, sigma_bp=sig, estr=estr, check_max=worst, **{k: fig[k] for k in ("current", "meetings", "strip", "check", "ois", "spreads")},
+    return dict(asof=asof, sources=["eurex_stir", "ecb_estr"], note=note, sigma_bp=sig, estr=estr, check_max=worst, **{k: fig[k] for k in ("current", "meetings", "strip", "check", "ois", "money", "spreads")},
                 history=H, fixings=dict(dates=recent, values=[fix[d] for d in recent]))
 
 
