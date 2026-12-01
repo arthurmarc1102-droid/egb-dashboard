@@ -1,4 +1,4 @@
-Run 2026-12-01 19:48 UTC
+Run 2026-12-01 20:00 UTC
 Checks:
   DE 1Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2022-09-09', 26.0), ('2023-03-13', -26.0), ('2023-03-20', -26.0), ('2024-08-05', -27.0)]
   DE 2Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2022-10-04', -29.0), ('2022-12-16', 33.0), ('2023-03-13', -36.0), ('2023-03-20', -33.0), ('2023-03-24', -29.0)]
@@ -102,6 +102,7 @@ Eurex options on 2026-11-30: 6 products, 18 expiries read, archive 10280 rows ov
   OBTP (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 113.19 ATM 5.914 % = 83.1 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 113.19 ATM 6.294 % = 88.5 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 113.19 ATM 7.025 % = 98.8 bp/y
 inflation: Bund€i 0.50% Apr 2030 real 1.2541 %, breakeven 181.58 bp on 2026-12-01; Bund€i 0.10% Apr 2033 real 1.2682 %, breakeven 188.59 bp on 2026-12-01; Bund€i 0.10% Apr 2046 real 1.5994 %, breakeven 206.37 bp on 2026-12-01; HICP ex tobacco 2026-10 134.25, 4.0 % a year
 short-rate futures on 2026-11-30: 3 files read, archive 3018 rows over 44 days; euro short-term rate 2.445 % on 2026-11-30; 2026-12-17 -> 2026-12-23: 2.683 % (+23.8 bp); 2027-02-04 -> 2027-02-10: 2.736 % (+5.3 bp); 2027-03-18 -> 2027-03-24: 2.870 % (+13.4 bp); 2027-04-29 -> 2027-05-06: 2.905 % (+3.5 bp); 2027-06-10 -> 2027-06-16: 2.967 % (+6.2 bp); 2027-07-22 -> 2027-07-28: 2.994 % (+2.6 bp); path against 4 three-month contracts: within 0.14 bp; swaps 1Y 2.903, 2Y 2.945, 3Y 2.950, 4Y 2.958, 5Y 2.971; volatility used 80.1 bp
+bills against the swap curve to 2026-11-30: BE_3M 2.72 % against 2.641 %, +7.9 bp on 2026-11-30 (40 dates); BE_6M 2.93 % against 2.758 %, +17.2 bp on 2026-11-30 (40 dates); BE_12M 3.19 % against 2.903 %, +28.7 bp on 2026-11-30 (40 dates); ES_6M 2.84 % against 2.745 %, +9.5 bp on 2026-11-27 (38 dates); ES_12M 3.05 % against 2.879 %, +17.1 bp on 2026-11-25 (35 dates)
 Eurosystem holdings to 2026-10-31: 19 countries, PSPP 1,837.8 bn, PEPP public sector 1,300.0 bn; last month -18.2 and -10.6 bn; DE 716.0, FR 597.0, IT 497.7, ES 382.6
 other markets to 2026-12-01: 2 Riksbank calls; FI_10Y 3.6439 (2026-11-30), US_5Y 4.785 (2026-11-30), US_10Y 4.958 (2026-11-30), GB_5Y 4.868 (2026-11-30), GB_10Y 5.1787 (2026-11-30), JP_5Y 2.095 (2026-12-01), JP_10Y 2.673 (2026-12-01); official comparisons: GB_5Y +3.5 bp on average, 11.5 at most over 250 days; GB_10Y +2.7 bp on average, 19.2 at most over 250 days; JP_5Y -2.0 bp on average, 5.9 at most over 250 days; JP_10Y -1.0 bp on average, 8.7 at most over 250 days
 ECB curve of AAA-rated issuers to 2026-11-30: 3040 days since 2015-01-02; par 2Y 3.070, 10Y 3.337, 30Y 3.641; 5y5y 3.634; 60 rates of the ECB recomputed within 0.0000 bp

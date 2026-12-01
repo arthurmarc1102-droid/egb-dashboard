@@ -1,4 +1,4 @@
-Checks of 2026-12-01 19:51 UTC
+Checks of 2026-12-01 20:03 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted, in range and fresh
 OK    market against the double-read snapshot of 19 Nov 2026: 6723 values, 0 differences
 OK    futures: 92 basket bonds checked against the Eurex file, gross basis and CTD recomputed
@@ -9,10 +9,11 @@ OK    bond yield calculation: within 0.71 bp of the Bundesbank yield on 30 Germa
 OK    futures-implied yields: 20 contracts, last point equal to the lowest forward yield of the basket and within 0.049 bp of an independent calculation; active month 202612; price value of a basis point of 20 contracts within 0.002 % of an independent calculation
 OK    options: 18 expiries of 6 products on 2026-11-30, 617 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 740 history points recomputed from the archive
 OK    inflation: 3 linkers on 2026-12-01, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
-OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.14 bp; 15 swap spreads, 44 history dates recomputed
+OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods, 5 money-market rates and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.14 bp; 15 swap spreads, 44 history dates recomputed
 OK    Eurosystem holdings to 2026-10-31: 19 countries over 140 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,137.9 bn, last month -28.8 bn
 OK    other markets to 2026-12-01: 7 series since 2015-01-02, 7 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.7 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.0 bp on average, 8.7 bp at most, 250 days
 OK    euro area curves to 2026-11-30: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.6 bp from the Bundesbank German one on average over 250 days (+2.7 bp on 2026-11-30)
+OK    bills against the swap curve to 2026-11-30: 5 bills, 193 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +7.9 bp, BE_6M +17.2 bp, BE_12M +28.7 bp, ES_6M +9.5 bp, ES_12M +17.1 bp
 OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 164 items
 PAGE  ok   1440px: the page opens on the brief
 PAGE  ok   1440px: 5 spaces, 17 sections (1+5+5+4+2)
@@ -20,7 +21,7 @@ PAGE  1440px home: 8 panels
 PAGE  1440px monitor: 11 panels
 PAGE  1440px curves: 9 panels
 PAGE  1440px rates: 3 panels
-PAGE  1440px stir: 8 panels
+PAGE  1440px stir: 10 panels
 PAGE  1440px inflation: 5 panels
 PAGE  1440px rv: 3 panels
 PAGE  1440px builder: 4 panels, empty: Build a structure above and save it: it will be listed here with its z-score and changes.
@@ -41,7 +42,7 @@ PAGE  390px home: 8 panels
 PAGE  390px monitor: 11 panels
 PAGE  390px curves: 9 panels
 PAGE  390px rates: 3 panels
-PAGE  390px stir: 8 panels
+PAGE  390px stir: 10 panels
 PAGE  390px inflation: 5 panels
 PAGE  390px rv: 3 panels
 PAGE  390px builder: 4 panels, empty: Build a structure above and save it: it will be listed here with its z-score and changes.
@@ -131,15 +132,19 @@ PAGE  ok   390px inflation: no sideways overflow (0px)
 PAGE  ok   390px inflation: a row opens the RV screen on its breakeven (BE_DE_2046)
 PAGE  ok   1440px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
 PAGE  ok   1440px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
-PAGE  ok   1440px short rates: 5 swap rates and 15 swap spreads equal to the data file
+PAGE  ok   1440px short rates: 4 money-market rates, 5 swap rates and 15 swap spreads equal to the data file
 PAGE  ok   1440px short rates: path of the overnight rate drawn
+PAGE  ok   1440px short rates: 5 bills, yield and swap rate equal to the data file, their difference equal to a second calculation
+PAGE  ok   1440px short rates: history of the bill spreads drawn
 PAGE  ok   1440px short rates: history panel answers to its three views
 PAGE  ok   1440px short rates: CSV of the futures, 31 contracts
 PAGE  ok   1440px short rates: no sideways overflow (0px)
 PAGE  ok   390px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
 PAGE  ok   390px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
-PAGE  ok   390px short rates: 5 swap rates and 15 swap spreads equal to the data file
+PAGE  ok   390px short rates: 4 money-market rates, 5 swap rates and 15 swap spreads equal to the data file
 PAGE  ok   390px short rates: path of the overnight rate drawn
+PAGE  ok   390px short rates: 5 bills, yield and swap rate equal to the data file, their difference equal to a second calculation
+PAGE  ok   390px short rates: history of the bill spreads drawn
 PAGE  ok   390px short rates: history panel answers to its three views
 PAGE  ok   390px short rates: CSV of the futures, 31 contracts
 PAGE  ok   390px short rates: no sideways overflow (0px)
