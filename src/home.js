@@ -36,6 +36,14 @@
     return { u, text: `${u.tenor}-year spread to Germany ${lv(st.last)} bp, ${still(d) ? 'unchanged' : bpw(d) + (d > 0 ? ' wider' : ' tighter')}` +
       (Number.isFinite(st.z) ? `, ${S.win} z-score ${num(st.z, 2, true)}` : '') + (dateOf(u) < lastDate() ? `. Data to ${fShort(parseD(dateOf(u)))}.` : '.') };
   }
+  /** A country without a daily curve (Italy): its spread to Germany implied by the 10-year futures, both legs from Eurex settlement prices. */
+  function futSpreadSentence(c, n) {
+    const u = U.find(x => x.cat === 'futures' && !x.level && x.country === c && x.id.endsWith('-FGBL'));
+    if (!u || u.values.length < 2) return null;
+    const st = stats(u, n), d = change(u, 1);
+    return { u, text: `futures-implied spread to Germany ${lv(st.last)} bp on the ${u.contract} contracts, ${still(d) ? 'unchanged' : bpw(d) + (d > 0 ? ' wider' : ' tighter')}` +
+      (Number.isFinite(st.z) ? `, ${S.win} z-score ${num(st.z, 2, true)}` : '') + (dateOf(u) !== lastDate() ? `. Settlement of ${fShort(parseD(dateOf(u)))}.` : '.') };
+  }
   /** Long end and belly of one curve. A butterfly that rises means the body yield rose against the wings: the belly cheapened. */
   function shapeSentence(c) {
     const s = inst(`${c}_5s30s`) || inst(`${c}_10s30s`), f = inst(`${c}_2s5s10s`) || U.find(x => x.cat === 'fly' && x.country === c), parts = [];
@@ -50,7 +58,7 @@
     if (i < text.length) out.push(text.slice(i));
     return out;
   }
-  const stretched = n => visible().filter(u => u.cat !== 'outright').map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z));
+  const stretched = n => visible().filter(u => u.cat !== 'outright' && !u.level).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z));
   function futureSentence() {
     const F = DATA.futures, p = F && F.products && F.products.find(x => x.code === 'FGBL'), c0 = p && p.contracts[0]; if (!c0) return null;
     const ctd = (c0.basket || []).find(x => x.ctd);
@@ -97,7 +105,7 @@
   function movers(n, k) {
     const close = lastDate(), best = new Map();
     for (const u of visible()) {
-      if (!(u.cat === 'slope' || ((u.cat === 'outright' || u.cat === 'spread') && HEADLINE.includes(u.tenor))) || dateOf(u) !== close) continue;
+      if (!(u.cat === 'slope' || (u.cat === 'futures' && !u.level) || ((u.cat === 'outright' || u.cat === 'spread') && HEADLINE.includes(u.tenor))) || dateOf(u) !== close) continue;
       const m = dayMove(u, n); if (!m || still(m.d1)) continue;
       const key = u.country + ' ' + u.cat, cur = best.get(key);
       if (!cur || Math.abs(m.score) > Math.abs(cur.m.score)) best.set(key, { u, m });
@@ -107,7 +115,7 @@
   function panelMovers(span) {
     const n = WINDOWS[S.win], list = movers(n, 5);
     return panel({ id: 'p-movers', span, title: 'Largest moves of the day', sub: `the biggest in each family, against its usual daily move`,
-      foot: `Families: a country's 2, 5, 10 and 30-year yields, its spreads to Germany, its slopes. Std dev = 1-day change divided by the standard deviation of the last ${n} daily changes. Butterflies and boxes are left out because German yields are published to the basis point.` },
+      foot: `Families: a country's 2, 5, 10 and 30-year yields, its spreads to Germany, its slopes, its futures-implied spreads. Std dev = 1-day change divided by the standard deviation of the last ${n} daily changes. Butterflies and boxes are left out because German yields are published to the basis point.` },
       list.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
         h('thead', null, h('tr', null, ['Structure', 'Level', '1D bp', 'Std dev'].map(x => h('th', null, x)))),
         h('tbody', null, list.map(({ u, m }) => h('tr', { class: 'click', onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) },
@@ -126,7 +134,7 @@
   function ladder(host, cs) {
     host.replaceChildren(); host.classList.add('chart');
     const W = Math.max(280, Math.floor(host.clientWidth || 640)), narrow = W < 560, tenors = ladderTenors(cs, narrow), hz = HORIZONS[S.horizon];
-    const lab = narrow ? 60 : 118, cw = (W - lab) / tenors.length, H = narrow ? 170 : 216, m = { t: 14, b: 10 }, X = i => lab + (i + 0.5) * cw;
+    const lab = narrow ? 60 : 136, cw = (W - lab) / tenors.length, H = narrow ? 170 : 216, m = { t: 14, b: 10 }, X = i => lab + (i + 0.5) * cw;
     const rows = cs.map(c => ({ c, p: tenors.map((t, i) => { const u = inst(`${c}_${t}Y`); return u ? { i, t, u, v: lastOf(u), d: change(u, hz) } : null; }) })).filter(r => r.p.some(Boolean));
     const vals = rows.flatMap(r => r.p.filter(Boolean).map(p => p.v)); let lo = d3.min(vals), hi = d3.max(vals); if (lo === hi) { lo -= .1; hi += .1; }
     const pad = (hi - lo) * .1, y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([H - m.b, m.t]), yt = y.ticks(4), yf = y.tickFormat(4);
@@ -199,7 +207,7 @@
       panel({ id: 'p-note', span: 's12', title: 'Daily note' }, h('div', { class: 'empty' }, `The note needs daily yields, which are loaded for ${dailyNames()} only. Select one of them in Countries.`)),
       panelNext('s4'), panelResultsMini('s4'), panelHeadlines('s4'));
     const lines = [], link = (label, tab, patch) => h('a', { href: '#' + tab, onclick: e => { e.preventDefault(); go(tab, patch); } }, label);
-    for (const c of dc) if (c !== focus && c !== REF) { const s = spreadSentence(c, n); if (s) lines.push([COUNTRIES[c], link(COUNTRIES[c], 'rv', { rvSel: s.u.id, rvCat: 'all' }), s.text]); }
+    for (const c of S.countries) if (c !== focus && c !== REF) { const s = hasDaily(c) ? spreadSentence(c, n) : futSpreadSentence(c, n); if (s) lines.push([COUNTRIES[c], link(COUNTRIES[c], 'rv', { rvSel: s.u.id, rvCat: 'all' }), s.text]); }
     const shape = shapeSentence(focus); if (shape) lines.push(['Curve', link('Curve', 'curves'), shape]);
     const top = stretched(n)[0];
     if (top) lines.push(['Stretched', link('Stretched', 'rv', { rvSel: top.u.id, rvCat: 'all' }), `${top.u.name} is the most stretched level on a ${S.win} window: z-score ${num(top.st.z, 2, true)}, percentile ${num(top.st.pct, 0)}.`]);

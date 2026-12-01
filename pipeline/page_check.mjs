@@ -1,5 +1,6 @@
 // Opens the page with the new data in a headless browser: visits every space and section on desktop and phone, then uses the page like a person
-// (reads the brief, builds and saves a structure, finds it in the RV screen, backtests it, downloads a CSV, sets a custom date range, goes back).
+// (reads the brief, builds and saves a structure, finds it in the RV screen, backtests it, downloads a CSV, sets a custom date range, goes back,
+// reads the history of the futures basis when the data carry one).
 // Fails on any script error, empty screen or sideways overflow.
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -104,6 +105,48 @@ check(folded === 0 && open === 3, `phone: filters folded (${folded} groups shown
 await ph.click('#filters button[title="France"]'); await ph.waitForTimeout(400);
 check(await ph.$eval('#filters button[title="France"]', e => e.getAttribute('aria-pressed') === 'false'), 'phone: a country can be switched off from the open filters');
 await ph.close();
+// ---- futures: history of the basis. Only when the data file carries one that can be drawn (two dated figures for a German contract): a run without it is not an error.
+const FUT = JSON.parse(fs.readFileSync(path.join(root, 'data/futures.json'), 'utf8'));
+const drawable = (FUT.products || []).flatMap(p => (p.contracts || []).filter(c => p.code.startsWith('FGB') && c.history && (c.history.ctd || []).filter(Boolean).length >= 2).map(c => ({ key: p.code + ' ' + c.label, dates: c.history.dates.length })));
+if (!drawable.length) out.push('futures: no basis history to draw in the data file, its checks are skipped');
+else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const fp = await newPage(vp), pick = drawable.find(c => c.key.startsWith('FGBL')) || drawable[0], w = vp.width + 'px futures';
+  const wide = () => fp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await fp.goto('http://localhost:8765/'); await fp.waitForSelector('#spaces button', { timeout: 20000 }); await fp.waitForTimeout(500);
+  await nav(fp, 'futures'); await fp.waitForSelector('#p-fut-hist'); await fp.selectOption('#p-fut-hist select', pick.key); await fp.waitForTimeout(500);
+  const first = await fp.$$eval('#p-fut-hist svg', s => s.map(e => e.innerHTML));
+  check(first.length === 1, `${w}: basis history of ${pick.key} drawn as one chart, ${pick.dates} settlement dates`);
+  await fp.click('#p-fut-hist button:has-text("Implied repo")'); await fp.waitForTimeout(500);
+  const second = await fp.$$eval('#p-fut-hist svg', s => s.map(e => ({ html: e.innerHTML, label: e.getAttribute('aria-label') || '' })));
+  check(second.length === 1 && second[0].html !== first[0] && second[0].label.startsWith('Implied repo'), `${w}: the chart is redrawn on Implied repo (${second.length ? second[0].label : 'no chart'})`);
+  const box = await (await fp.$('#p-fut-hist svg')).boundingBox(); await fp.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.6); await fp.waitForTimeout(250);
+  const tip = await fp.$$eval('#p-fut-hist .tip:not([hidden])', t => t.map(e => e.innerText.replace(/\s+/g, ' ')).join(''));
+  check(/Settlement [\d.]+ CTD .*Bonds priced \d+ \/ \d+/.test(tip) && !tip.includes('[object'), `${w}: tooltip reads ${tip.slice(0, 140)}`);
+  check(await wide() <= 2, `${w}: no sideways overflow with the basis history (${await wide()}px)`);
+  const [dl] = await Promise.all([fp.waitForEvent('download', { timeout: 5000 }).catch(() => null), fp.click('#p-fut-hist button:has-text("CSV")')]);
+  const rowsCsv = dl ? fs.readFileSync(await dl.path(), 'utf8').split('\n') : [];
+  check(rowsCsv.length === pick.dates + 1 && rowsCsv[0] === 'date,settle,ctd_isin,ctd,gross_basis,net_basis,implied_repo_pct,bonds_priced,basket', `${w}: CSV of the basis history, ${rowsCsv.length - 1} rows`);
+  await fp.click('#p-fut-hist button:has-text("Table")'); await fp.waitForTimeout(400);
+  const trs = await fp.$$eval('#p-fut-hist .scroll tbody tr', r => r.length);
+  check(trs === pick.dates && await wide() <= 2, `${w}: table twin of the basis history, ${trs} rows inside its scroll container`);
+  await fp.close();
+}
+// ---- futures: yields implied by the 10-year contracts, the Italian line of the brief that rests on them
+const tens = (FUT.products || []).filter(p => ['FGBL', 'FOAT', 'FBTP'].includes(p.code) && p.contracts.some(c => FUT.active && c.expiry.startsWith(FUT.active) && c.implied && c.implied.dates.length > 1)).map(p => p.code);
+if (!tens.includes('FGBL')) out.push('futures: no implied yield for the Bund future in the data file, its checks are skipped');
+else {
+  const fy = await newPage({ width: 1440, height: 900 });
+  await fy.goto('http://localhost:8765/'); await fy.waitForSelector('#p-note .headline', { timeout: 20000 }); await fy.waitForTimeout(600);
+  if (tens.includes('FBTP')) { const it = await fy.$eval('#p-note dd[data-k="Italy"]', e => e.innerText).catch(() => '');
+    check(/^futures-implied spread to Germany [\d.−]+ bp on the \w+ \d+ contracts, /.test(it), `brief, Italy: ${it}`); }
+  await nav(fy, 'futures'); await fy.waitForSelector('#p-fut-yield');
+  const rows = await fy.$$eval('#p-fut-yield tbody tr', r => r.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim())));
+  check(rows.length === tens.length && rows.every(r => /^[\d.]+ %$/.test(r[4])), `futures-implied yields: ${rows.map(r => r[0].replace(/\s+/g, ' ') + ' ' + r[4]).join('; ')}`);
+  check(tens.length < 2 || (await fy.$$eval('#p-fut-spread svg', x => x.length)) === 1, 'futures-implied spreads: one chart');
+  await fy.click('#p-fut-yield tbody tr:last-child'); await fy.waitForTimeout(500);
+  check(await fy.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"], #p-rv-detail, #p-detail')), 'a futures row opens the RV screen on that structure');
+  await fy.close();
+}
 // ---- picture shown when the link is shared: the brief at 1200 x 630, redrawn when new daily fixings are published
 if (process.env.PREVIEW) {
   const pv = await newPage({ width: 1200, height: 630 });

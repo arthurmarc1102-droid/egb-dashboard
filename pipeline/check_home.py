@@ -28,6 +28,9 @@ def short(iso): return dt.date.fromisoformat(iso).strftime("%d %b")
 Y = {}
 for s in M["series"]:
     if s["group"] == "yield": Y.setdefault(s["country"], {})[s["tenor"]] = (dict(zip(s["dates"], s["values"])), s["decimals"])
+X = {s["id"]: dict(zip(s["dates"], s["values"])) for s in M["series"] if s["group"] == "ref"}       # German yields of another source, named by a series as the German leg of its spread
+REF_OF = {(s["country"], s["tenor"]): s["ref"] for s in M["series"] if s["group"] == "yield" and s.get("ref") in X}
+def de(c, t): return X[REF_OF[(c, t)]] if (c, t) in REF_OF else Y["DE"][t][0] if t in Y["DE"] else None
 def joined(maps, fn):
     ds = [d for d in sorted(maps[0]) if all(d in m for m in maps)]; return ds, [fn(*[m[d] for m in maps]) for d in ds]
 U = []
@@ -40,7 +43,7 @@ for c in ORDER:
 for c in ORDER:
     if c != "DE":
         for t in sorted(Y.get(c, {})):
-            if t in Y["DE"]: ds, v = joined([y(c, t), y("DE", t)], lambda a, b: (a - b) * 100); add(id=f"{c}-DE_{t}Y", name=f"{c}{DASH}DE {t}Y", cat="spread", country=c, tenor=t, unit="bp", dates=ds, values=v)
+            if de(c, t) is not None: ds, v = joined([y(c, t), de(c, t)], lambda a, b: (a - b) * 100); add(id=f"{c}-DE_{t}Y", name=f"{c}{DASH}DE {t}Y", cat="spread", country=c, tenor=t, unit="bp", dates=ds, values=v)
 for c in ORDER:
     for a, b in SLOPES:
         if a in Y.get(c, {}) and b in Y[c]: ds, v = joined([y(c, a), y(c, b)], lambda p, q: (q - p) * 100); add(id=f"{c}_{a}s{b}s", name=f"{c} {a}s{b}s", cat="slope", country=c, legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
@@ -50,8 +53,20 @@ for c in ORDER:
 for c in ORDER:
     if c != "DE":
         for a, b in SLOPES:
-            if all(k in Y.get(c, {}) for k in (a, b)) and all(k in Y["DE"] for k in (a, b)):
-                ds, v = joined([y(c, a), y(c, b), y("DE", a), y("DE", b)], lambda ca, cb, ra, rb: ((cb - ca) - (rb - ra)) * 100); add(id=f"{c}-DE_{a}s{b}s", name=f"{c}{DASH}DE {a}s{b}s box", cat="box", country=c, legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
+            if all(k in Y.get(c, {}) for k in (a, b)) and de(c, a) is not None and de(c, b) is not None:
+                ds, v = joined([y(c, a), y(c, b), de(c, a), de(c, b)], lambda ca, cb, ra, rb: ((cb - ca) - (rb - ra)) * 100); add(id=f"{c}-DE_{a}s{b}s", name=f"{c}{DASH}DE {a}s{b}s box", cat="box", country=c, legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
+# ---- forward yields implied by the 10-year futures and their spreads, for the contract month the data file names as active
+fby = {}
+for code, c, nm in (("FGBL", "DE", "Bund"), ("FOAT", "FR", "OAT"), ("FBTP", "IT", "BTP")):
+    p = next((x for x in F.get("products", []) if x["code"] == code), None)
+    k = next((x for x in p["contracts"] if F.get("active") and x["expiry"].startswith(F["active"]) and len(x.get("implied", {}).get("dates", [])) > 1), None) if p else None
+    if k:
+        fby[code] = (dict(zip(k["implied"]["dates"], k["implied"]["yield"])), c, nm, k["label"])
+        add(id=f"FUT_{code}", name=f"{nm} fut", cat="futures", level=True, country=c, unit="pct", dec=3, dates=k["implied"]["dates"], values=k["implied"]["yield"])
+for a, b in (("FOAT", "FGBL"), ("FBTP", "FGBL"), ("FBTP", "FOAT")):
+    if a in fby and b in fby:
+        ds, v = joined([fby[a][0], fby[b][0]], lambda x, y: (x - y) * 100)
+        add(id=f"FUT_{a}-{b}", name=f"{fby[a][2]}{DASH}{fby[b][2]} fut", cat="futures", country=fby[a][1], unit="bp", dates=ds, values=v, contract=fby[a][3])
 BY = {u["id"]: u for u in U}
 CLOSE = max(u["dates"][-1] for u in U if u["cat"] == "outright")
 SEL = [c for c in P["countries"] if any(u["country"] == c and u["cat"] == "outright" for u in U)]
@@ -85,13 +100,19 @@ def spread_sentence(c):
     st, d = stats(u), change(u)
     return (f"{u['tenor']}-year spread to Germany {lv(u['values'][-1])} bp, {'unchanged' if still(d) else bpw(d) + (' wider' if d > 0 else ' tighter')}"
             + (f", {LABEL} z-score {num(st['z'], 2, True)}" if st and st["z"] == st["z"] else "") + (f". Data to {short(u['dates'][-1])}." if u["dates"][-1] < CLOSE else "."))
+def fut_sentence(c):
+    u = next((x for x in U if x["cat"] == "futures" and not x.get("level") and x["country"] == c and x["id"].endswith("-FGBL")), None)
+    if not u: return None
+    st, d = stats(u), change(u)
+    return (f"futures-implied spread to Germany {lv(u['values'][-1])} bp on the {u['contract']} contracts, {'unchanged' if still(d) else bpw(d) + (' wider' if d > 0 else ' tighter')}"
+            + (f", {LABEL} z-score {num(st['z'], 2, True)}" if st and st["z"] == st["z"] else "") + (f". Settlement of {short(u['dates'][-1])}." if u["dates"][-1] != CLOSE else "."))
 def shape_sentence(c):
     s = BY.get(f"{c}_5s30s") or BY.get(f"{c}_10s30s"); f = BY.get(f"{c}_2s5s10s") or next((x for x in U if x["cat"] == "fly" and x["country"] == c), None); parts = []
     if s: d = change(s); parts.append(f"{s['legs']} {lv(s['values'][-1])} bp, {'unchanged' if still(d) else bpw(d) + (' steeper' if d > 0 else ' flatter')}")
     if f: d = change(f); parts.append(f"{f['legs']} fly {lv(f['values'][-1])} bp, {'unchanged' if still(d) else 'belly ' + bpw(d) + (' cheaper' if d > 0 else ' richer')}")
     return f"{NAME[c]} {'; '.join(parts)}." if parts else None
 def ranked_z():
-    r = [(u, stats(u)) for u in VIS if u["cat"] != "outright"]; r = [(u, s) for u, s in r if s and s["z"] == s["z"]]
+    r = [(u, stats(u)) for u in VIS if u["cat"] != "outright" and not u.get("level")]; r = [(u, s) for u, s in r if s and s["z"] == s["z"]]
     return sorted(r, key=lambda x: -abs(x[1]["z"]))
 def future_sentence():
     p = next((x for x in F.get("products", []) if x["code"] == "FGBL"), None)
@@ -109,7 +130,7 @@ def day_move(u):
     return (ch[-1], ch[-1] / sd) if len(ch) >= 20 and sd > 0 else None
 best = {}
 for u in VIS:
-    if not (u["cat"] == "slope" or (u["cat"] in ("outright", "spread") and u["tenor"] in HEADLINE)) or u["dates"][-1] != CLOSE: continue
+    if not (u["cat"] == "slope" or (u["cat"] == "futures" and not u.get("level")) or (u["cat"] in ("outright", "spread") and u["tenor"] in HEADLINE)) or u["dates"][-1] != CLOSE: continue
     m = day_move(u)
     if not m or still(m[0]): continue
     key = u["country"] + " " + u["cat"]
@@ -118,9 +139,9 @@ movers = sorted(best.values(), key=lambda x: -abs(x[1][1]))[:5]
 
 focus = "DE" if "DE" in SEL else SEL[0]
 lines = {}
-for c in SEL:
+for c in P["countries"]:
     if c not in (focus, "DE"):
-        t = spread_sentence(c)
+        t = spread_sentence(c) if c in SEL else fut_sentence(c)
         if t: lines[NAME[c]] = t
 lines["Curve"] = shape_sentence(focus)
 rz = ranked_z()

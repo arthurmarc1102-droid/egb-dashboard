@@ -11,7 +11,7 @@ def bdays(a, b):
 # ---------------- market data
 M = json.load(open(D / "market.json")); S = {s["id"]: s for s in M["series"]}
 need = {**{f"DE_{t}Y": 6 for t in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30)}, **{f"FR_{t}Y": 6 for t in (1, 2, 3, 5, 7, 10, 15, 20, 25, 30)},
-        **{f"ES_{t}Y": 8 for t in (3, 5, 10)}, **{f"BE_{t}Y": 6 for t in (1, 2, 5, 10, 30)}, **{f"PT_{t}Y": 12 for t in (2, 5, 10)}, **{f"NL_{t}Y": 6 for t in (5, 10)}, "ESTR": 6}
+        **{f"ES_{t}Y": 8 for t in (3, 5, 10)}, **{f"BE_{t}Y": 6 for t in (1, 2, 5, 10, 30)}, **{f"PT_{t}Y": 12 for t in (2, 5, 10)}, **{f"NL_{t}Y": 6 for t in (5, 10)}, **{f"DE_{t}Y_RB": 6 for t in (5, 10)}, "ESTR": 6}
 for k, lag in need.items():
     s = S.get(k)
     if not s: FAIL.append(f"{k}: series missing"); continue
@@ -56,6 +56,28 @@ for p in F["products"]:
         if pr and max(pr, key=lambda b: b["implied_repo"]).get("ctd") is not True: FAIL.append(f"futures {p['code']}: CTD is not the highest implied repo")
     if p["code"].startswith("FGB") and not any(b.get("ctd") for b in p["contracts"][0]["basket"]): WARN.append(f"futures {p['code']}: no CTD computed")
 OK.append(f"futures: {nb} basket bonds checked against the Eurex file, gross basis and CTD recomputed")
+# basis history (German contracts): dates sorted and unique, the CTD of each date taken from the basket, last point equal to the snapshot checked above
+nh = npt = 0; before = len(FAIL)
+for p in F["products"]:
+    for c in p["contracts"]:
+        H = c.get("history"); tag = f"futures history {p['code']} {c['label']}"
+        if H is None: continue
+        if not p["code"].startswith("FGB"): FAIL.append(f"{tag}: history on a contract that is not German"); continue
+        ds = H.get("dates") or []; cols = [H.get(k) for k in ("settle", "ctd", "gross", "net", "irepo", "priced")]
+        if not ds or any(not isinstance(x, list) or len(x) != len(ds) for x in cols): FAIL.append(f"{tag}: empty, or columns of different lengths"); continue
+        nh += 1; npt += len(ds); isins = {b["isin"] for b in c["basket"]}
+        if ds != sorted(set(ds)): FAIL.append(f"{tag}: dates not sorted or duplicated")
+        if H.get("basket") != len(c["basket"]): FAIL.append(f"{tag}: basket count {H.get('basket')} for {len(c['basket'])} deliverable bonds")
+        for d, s, i, g, n, r, k in zip(ds, *cols):
+            if i is None and (k or any(x is not None for x in (g, n, r))): FAIL.append(f"{tag} {d}: figures without a cheapest to deliver"); break
+            if i is not None and i not in isins: FAIL.append(f"{tag} {d}: CTD {i} is not in the basket"); break
+            if i is not None and (None in (g, n, r) or not 1 <= k <= len(c["basket"])): FAIL.append(f"{tag} {d}: CTD without its three figures, or count of bonds priced out of range"); break
+        ctd = next((b for b in c["basket"] if b.get("ctd")), {})
+        end = [ds[-1]] + [x[-1] for x in cols]
+        shot = [F["asof"], c["settle"], ctd.get("isin"), ctd.get("gross_basis"), ctd.get("net_basis"), ctd.get("implied_repo"), sum("implied_repo" in b for b in c["basket"])]
+        if end != shot: FAIL.append(f"{tag}: last point {end} differs from the snapshot {shot}")
+if nh and len(FAIL) == before: OK.append(f"futures history: {nh} German contracts, {npt} dated points, dates sorted and unique, every CTD in its basket, last point equal to the snapshot")
+elif not nh and len(FAIL) == before: WARN.append("futures history: none in the file, the page shows the latest settlement date only (see update_log.txt)")
 
 # ---------------- auctions
 A = json.load(open(D / "auctions.json")); na = 0
@@ -72,6 +94,56 @@ for c in ("DE", "ES", "IT"):
     if (TODAY - dt.date.fromisoformat(last)).days > 45 if last != "0" else True: WARN.append(f"auctions {c}: last result {last}")
 OK.append(f"auctions: {len(A['results'])} results, cover = bids / allotted checked on {na}; {len(A['upcoming'])} upcoming")
 
+# ---------------- futures-implied yields: a second, independent yield calculation (closed form, Newton), then three consistency checks
+def months(a, b): return (b.year - a.year) * 12 + b.month - a.month
+def shift(d, k):
+    y, m = divmod(d.year * 12 + d.month - 1 + k, 12); day = d.day
+    while True:
+        try: return dt.date(y, m + 1, day)
+        except ValueError: day -= 1
+def yield_check(clean, coupon, maturity, settle, freq):
+    """Annual-compounding yield in %: dirty = v^w (c (1 - v^n) / (1 - v) + 100 v^(n-1)), v = 1 / (1 + r) per coupon period, solved by Newton."""
+    mat = dt.date.fromisoformat(maturity); step = 12 // freq
+    n = months(settle, mat) // step + 1                      # coupons left, counted from the calendar
+    while shift(mat, -(n - 1) * step) <= settle: n -= 1
+    while shift(mat, -n * step) > settle: n += 1
+    nxt, prev = shift(mat, -(n - 1) * step), shift(mat, -n * step)
+    w = (nxt - settle).days / (nxt - prev).days; c = coupon / freq; dirty = clean + c * (1 - w)
+    f = lambda r: (1 + r) ** -w * (c * (1 - (1 + r) ** -n) * (1 + r) / r + 100 * (1 + r) ** -(n - 1)) - dirty
+    r = max(coupon, 0.5) / 100 / freq
+    for _ in range(50):
+        h = 1e-7; step_ = f(r) / ((f(r + h) - f(r - h)) / (2 * h)); r -= step_
+        if abs(step_) < 1e-13: break
+    return ((1 + r) ** freq - 1) * 100
+ni = 0; worst = 0.0; before = len(FAIL); ren = []
+vd = dt.date.fromisoformat(F["asof"]); k2 = 2
+while k2:
+    vd += dt.timedelta(days=1); k2 -= vd.weekday() < 5
+for p in F["products"]:
+    for c in p["contracts"]:
+        H = c.get("implied"); tag = f"futures implied yield {p['code']} {c['label']}"; freq = lambda isin: 2 if isin.startswith("IT") else 1
+        for b in c["basket"]:      # German bonds with a Bundesbank price and yield: the same function must give back the published yield
+            if "price" in b and "yield" in b: ren.append((abs(yield_check(b["price"], b["coupon"], b["maturity"], vd, 1) - b["yield"]) * 100, b["isin"]))
+        if H is None: continue
+        ds = H.get("dates") or []
+        if not ds or len(H.get("yield", [])) != len(ds) or len(H.get("bond", [])) != len(ds): FAIL.append(f"{tag}: empty, or columns of different lengths"); continue
+        if ds != sorted(set(ds)): FAIL.append(f"{tag}: dates not sorted or duplicated")
+        if not all(0 < y < 15 for y in H["yield"]): FAIL.append(f"{tag}: a yield outside 0 % to 15 %")
+        isins = {b["isin"]: b for b in c["basket"]}
+        if any(i not in isins for i in H["bond"]): FAIL.append(f"{tag}: a bond that is not in the basket"); continue
+        if ds[-1] == F["asof"]:
+            low = min((b["fwd_yield"], b["isin"]) for b in c["basket"] if "fwd_yield" in b)
+            if (H["yield"][-1], H["bond"][-1]) != low: FAIL.append(f"{tag}: last point {(H['yield'][-1], H['bond'][-1])} is not the lowest forward yield of the basket {low}")
+            b = isins[H["bond"][-1]]; y2 = yield_check(c["settle"] * b["cf"], b["coupon"], b["maturity"], dt.date.fromisoformat(c["delivery"]), freq(b["isin"]))
+            worst = max(worst, abs(y2 - H["yield"][-1]) * 100); ni += 1
+            if abs(y2 - H["yield"][-1]) > 0.002: FAIL.append(f"{tag}: {H['yield'][-1]} % in the file, {y2:.4f} % by the independent calculation")
+if F.get("active") and not any(c["expiry"].startswith(F["active"]) for p in F["products"] for c in p["contracts"]): FAIL.append(f"futures: active contract month {F['active']} is not listed")
+if ren:
+    m = max(ren)
+    if m[0] > 2.5: FAIL.append(f"bond yield calculation: {m[0]:.2f} bp away from the Bundesbank yield of {m[1]}")
+    else: OK.append(f"bond yield calculation: within {m[0]:.2f} bp of the Bundesbank yield on {len(ren)} German bonds (independent closed-form version)")
+if ni and len(FAIL) == before: OK.append(f"futures-implied yields: {ni} contracts, last point equal to the lowest forward yield of the basket and within {worst:.3f} bp of an independent calculation; active month {F.get('active')}")
+elif not ni and len(FAIL) == before: WARN.append("futures-implied yields: none dated at the settlement date in the file")
 # ---------------- calendar and news
 E = json.load(open(D / "events.json"))
 if not any(e["kind"] == "ECB" and e["date"] >= TODAY.isoformat() for e in E["events"]): FAIL.append("calendar: no upcoming ECB meeting")

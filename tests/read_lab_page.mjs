@@ -30,9 +30,9 @@ for (const [c, win] of cases.pcaPage) {
   out[`pca_${c}_${win}`] = { foot: await page.$eval('#p-pca-load footer', e => e.innerText), loadings: await tableOf(page, '#p-pca-load'), resid: await tableOf(page, '#p-pca-rc'), fly: await tableOf(page, '#p-pca-fly'), ns: await tableOf(page, '#p-ns'), carry: await tableOf(page, '#p-carry') };
   await page.close();
 }
-{ // the brief: sentences, largest moves, z-scores and the curve ladder, with no saved structure
-  const page = await open({ countries: cases.home.countries, win: cases.home.label, horizon: '1D' }, 'home', []);
-  out.home = { headline: await page.$eval('#p-note .headline', e => e.innerText.trim()),
+for (const key of ['home', 'home2']) if (cases[key]) { // the brief: sentences, largest moves, z-scores and the curve ladder, with no saved structure
+  const page = await open({ countries: cases[key].countries, win: cases[key].label, horizon: '1D' }, 'home', []);
+  out[key] = { headline: await page.$eval('#p-note .headline', e => e.innerText.trim()),
     lines: await page.$$eval('#p-note dd', ds => Object.fromEntries(ds.map(d => [d.dataset.k, d.innerText.trim()]))),
     movers: await tableOf(page, '#p-movers'),
     extremes: await page.$$eval('#p-extremes .zn', (ns) => ns.map(n => [n.innerText.trim(), n.nextElementSibling.nextElementSibling.innerText.trim()])),

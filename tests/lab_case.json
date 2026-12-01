@@ -442,5 +442,18 @@
     ]
    ]
   }
+ },
+ "home2": {
+  "countries": [
+   "DE",
+   "FR",
+   "IT",
+   "ES",
+   "NL",
+   "BE",
+   "PT"
+  ],
+  "win": 21,
+  "label": "1M"
  }
 }

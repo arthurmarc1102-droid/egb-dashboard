@@ -47,8 +47,8 @@ for c in ('DE', 'FR'):
     for r, (t, ca, ro) in zip(rows, py):
         cmp(f'carry {c} {t}Y', pn(r[2]), ca, .051); cmp(f'roll {c} {t}Y', pn(r[3]), ro, .051)
 # ---- the brief: every sentence and number against the independent Python version (exact text)
-if len(sys.argv) > 3:
-    H = json.load(open(sys.argv[3])); G = P['out']['home']
+for key, file in zip(('home', 'home2'), sys.argv[3:]):
+    H = json.load(open(file)); G = P['out'][key]
     def same(label, page, py):
         global bad, tot; tot += 1
         if page != py: bad += 1; print('DIFF', label, '| page:', page, '| python:', py)
