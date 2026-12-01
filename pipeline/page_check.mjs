@@ -16,7 +16,8 @@ async function newPage(vp) {
 const check = (ok, what) => { out.push(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) errors.push(what); };
 const readData = name => { const f = path.join(root, 'data', name + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const OPT = readData('options'), hasOpt = !!(OPT && (OPT.products || []).some(p => (p.expiries || []).length));
-const SECTIONS = 13 + (hasOpt ? 1 : 0);                    // the options section exists only when its data file carries prices
+const INF = readData('inflation'), hasInf = !!(INF && (INF.bonds || []).length);
+const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0);   // the options and inflation sections exist only when their data files carry figures
 /** Go to a section the way a person does: the space first, then the section inside it. */
 async function nav(page, id) {
   const sp = await page.$$eval('#spaces button', (bs, id) => { const x = bs.find(e => (e.dataset.tabs || '').split(',').includes(id)); return x ? x.id : null; }, id);
@@ -206,6 +207,30 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   const wide = await op.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
   await op.close();
+}
+// ---- inflation-linked bonds: the table shows the figures of data/inflation.json, a row opens the breakeven in the RV screen
+if (!hasInf) out.push('inflation: no data file, the section is hidden and its checks are skipped');
+else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const ip = await newPage(vp), w = vp.width + 'px inflation', M = '−';
+  const fx = (x, d) => (x < 0 && Number(Math.abs(x).toFixed(d)) !== 0 ? M : '') + Math.abs(x).toFixed(d);
+  await ip.goto('http://localhost:8765/'); await ip.waitForSelector('#spaces button', { timeout: 20000 }); await ip.waitForTimeout(500);
+  await nav(ip, 'inflation'); await ip.waitForSelector('#p-infl-table');
+  const rows = await ip.$$eval('#p-infl-table tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
+  const bad = [];
+  INF.bonds.forEach((b, i) => { const c = rows[i] || [], r = b.real.values, e = b.breakeven.values;
+    const want = [[1, fx(r[r.length - 1], 3) + ' %'], [4, fx(e[e.length - 1] / 100, 3) + ' %'], [11, fx(b.breakeven.nominal[e.length - 1], 3) + ' %'], [13, fx(b.ratio, 5)]];
+    for (const [k, v] of want) if (c[k] !== v) bad.push(`${b.name} column ${k}: page ${c[k]}, file ${v}`);
+    if (!(c[0] || '').includes(b.name)) bad.push(`row ${i}: ${c[0]} instead of ${b.name}`); });
+  check(rows.length === INF.bonds.length && !bad.length, `${w}: ${rows.length} linkers, real yield, breakeven, nominal yield and index ratio equal to the data file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  const charts = await ip.$$eval('#p-infl-be svg, #p-infl-real svg', x => x.length);
+  check(charts === 2, `${w}: breakevens and real yields drawn (${charts} charts)`);
+  check(!INF.hicp || (await ip.$$eval('#p-infl-hicp svg', x => x.length)) === 1, `${w}: price index drawn`);
+  const wide = await ip.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+  await ip.click('#p-infl-table tbody tr:last-child'); await ip.waitForTimeout(500);
+  const last = INF.bonds[INF.bonds.length - 1], picked = await ip.evaluate(() => ({ hash: location.hash, sel: (JSON.parse(localStorage.getItem('egb-state') || '{}')).rvSel }));
+  check(picked.hash === '#rv' && picked.sel === 'BE_DE_' + last.id, `${w}: a row opens the RV screen on its breakeven (${picked.sel})`);
+  await ip.close();
 }
 // ---- picture shown when the link is shared: the brief at 1200 x 630, redrawn when new daily fixings are published
 if (process.env.PREVIEW) {

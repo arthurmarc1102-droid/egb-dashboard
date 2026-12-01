@@ -353,6 +353,14 @@ def main():
         o = options.build(get, log, RAW, prev_o, dv01=dv01_lookup(*fut) if fut else None)
         if o: options.write(o, DATA / "options.json")
     except Exception as e: log(f"options: FAILED ({e!r}); previous file kept")
+
+    # ---- inflation-linked Federal bonds: real yields and breakevens
+    try:
+        import inflation
+        prev_i = json.load(open(DATA / "inflation.json")) if (DATA / "inflation.json").exists() else None
+        inf = inflation.build(get, log, bond_prices, value_date, prev_i)
+        if inf: inflation.write(inf, DATA / "inflation.json")
+    except Exception as e: log(f"inflation: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")
 
 

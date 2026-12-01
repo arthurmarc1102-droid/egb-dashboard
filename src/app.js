@@ -19,13 +19,14 @@
   const HORIZONS = { '1D': 1, '1W': 5, '1M': 21, 'YTD': 'ytd' };
   const HEAT_BP = { '1D': 10, '1W': 20, '1M': 40, 'YTD': 80 };           // change (bp) at which the tint saturates
   const HEAT_RET = { '1D': 0.5, '1W': 1, '1M': 2, 'YTD': 4 };            // same, for approximate returns (%)
-  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', custom: 'Custom' };
+  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', inflation: 'Inflation', custom: 'Custom' };
   // Sections: id -> [label, what the screen is for, filters it uses]
   const TAB = {
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
     monitor: ['Monitor', 'Yields, changes and spreads to Germany at the latest fixing.', ['countries', 'win', 'range']],
     curves: ['Curves', 'Curve snapshots and the history of yields, slopes and spreads.', ['countries', 'range']],
     rates: ['Rates', 'The euro short-term rate and the ECB policy rates.', ['range']],
+    inflation: ['Inflation', 'German inflation-linked bonds: real yields, breakevens and the price index they follow.', ['win', 'range']],
     rv: ['RV screen', 'Every spread, slope, butterfly and box, ranked by z-score.', ['countries', 'win', 'range']],
     builder: ['Builder', 'Build any weighted structure, save it, and chart anything against anything.', ['win', 'range']],
     analysis: ['Analysis', 'Regressions, betas and correlations between any two series.', ['countries', 'win', 'range']],
@@ -38,13 +39,13 @@
     sources: ['Sources & methods', 'Where every number comes from, how it is computed, and what it cannot tell.', []],
   };
   // Spaces: [id, label, short label for the phone bar, sections]
-  const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates']],
+  const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates', 'inflation']],
     ['relval', 'Relative value', 'RV', ['rv', 'builder', 'analysis', 'curvelab', 'backtest']],
     ['supply', 'Futures & supply', 'Futures', ['futures', 'options', 'auctions']], ['news', 'News & sources', 'News', ['blotter', 'sources']]];
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const COL = {};                                     // resolved colours, filled at start-up
-  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null };
+  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null };
   let U = [];                                         // universe of structures built from the yield series
   let BYID = new Map();
 
@@ -333,7 +334,9 @@
     if (!series.length) { host.append(h('div', { class: 'empty' }, 'Not enough history to draw this chart.')); return; }
     if (series.length > 1) host.append(h('div', { class: 'legend' }, series.map(s => h('span', null, h('i', { style: 'background:' + s.color }), s.name))));
     const W = Math.max(260, Math.floor(host.clientWidth || 600)), H = fillHeight(host, o.height || 240), dec = o.decimals == null ? 2 : o.decimals;
-    const m = { t: 10, r: o.endLabels === false ? 12 : 62, b: 22, l: 42 };
+    // room for the label at the end of each line: a short name and the last value
+    const endChars = d3.max(series, s => (series.length > 1 && s.short ? s.short.length + 1 : 0) + num(s.values[s.values.length - 1], dec).length);
+    const m = { t: 10, r: o.endLabels === false ? 12 : Math.max(62, 18 + Math.ceil(endChars * 6.6)), b: 22, l: 42 };
     const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label || 'Time series chart');
     const T = series.map(s => s.dates.map(parseD));
     const x = d3.scaleUtc().domain([d3.min(T, t => t[0]), d3.max(T, t => t[t.length - 1])]).range([m.l, W - m.r]);
@@ -982,6 +985,7 @@
   }
 
 /*__OPTIONS__*/
+/*__INFLATION__*/
   // ---------- 7.6 auctions
   function viewAuctions() {
     const A = DATA.auctions;
@@ -1062,7 +1066,8 @@
   const root = () => document.getElementById('view');
   function hasGroup(g) { return DATA.market && DATA.market.series.some(s => s.group === g); }
   const tabOK = id => !!TAB[id] && (id === 'rates' ? hasGroup('mm') : id === 'futures' ? !!(DATA.futures && DATA.futures.products && DATA.futures.products.length)
-    : id === 'options' ? !!(DATA.options && Array.isArray(DATA.options.products) && DATA.options.products.some(p => p.expiries && p.expiries.length)) : true);
+    : id === 'options' ? !!(DATA.options && Array.isArray(DATA.options.products) && DATA.options.products.some(p => p.expiries && p.expiries.length))
+    : id === 'inflation' ? !!(DATA.inflation && Array.isArray(DATA.inflation.bonds) && DATA.inflation.bonds.length) : true);
   const spaceOf = tab => SPACES.find(s => s[3].includes(tab)) || SPACES[0];
   let filtersOpen = false;                             // phone only: the filter row folds into one button
 
@@ -1094,7 +1099,7 @@
   function render() {
     redraws.length = 0; if (!tabOK(S.tab)) S.tab = 'home'; renderShell();
     const v = { home: viewHome, builder: viewBuilder, curvelab: viewCurveLab, backtest: viewBacktest, monitor: viewMonitor, curves: viewCurves, rv: viewRV, analysis: viewAnalysis, auctions: viewAuctions, blotter: viewBlotter, sources: viewSources,
-      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions }[S.tab] || viewHome;
+      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions, inflation: viewInflation }[S.tab] || viewHome;
     let node;
     try { node = v(); } catch (e) {
       // A screen that fails says so and offers the usual cure (settings saved by an older version); the error still reaches the console.
@@ -1126,15 +1131,15 @@
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
     Object.assign(COL, { up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
-    const [market, auctions, news, events, sources, futures, options] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options'].map(loadJSON));
-    Object.assign(DATA, { market, auctions, news, events, sources, futures, options });
+    const [market, auctions, news, events, sources, futures, options, inflation] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation'].map(loadJSON));
+    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation });
     if (!market || !market.series || !market.series.length) {
       root().replaceChildren(h('div', { class: 'grid' }, panel({ id: 'p-missing', title: 'Market data did not load' },
         h('div', { class: 'empty' }, 'The page could not read its data file, so there is nothing to show yet. Check the connection and reload. If it still fails, the daily update may be running: try again in a few minutes.'),
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];

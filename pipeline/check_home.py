@@ -67,6 +67,18 @@ for a, b in (("FOAT", "FGBL"), ("FBTP", "FGBL"), ("FBTP", "FOAT")):
     if a in fby and b in fby:
         ds, v = joined([fby[a][0], fby[b][0]], lambda x, y: (x - y) * 100)
         add(id=f"FUT_{a}-{b}", name=f"{fby[a][2]}{DASH}{fby[b][2]} fut", cat="futures", country=fby[a][1], unit="bp", dates=ds, values=v, contract=fby[a][3])
+# inflation-linked bonds, when their file exists next to the market file: a breakeven (and the difference of two) is a structure like any spread, a real yield is a level
+import os
+_ip = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "inflation.json")
+if os.path.exists(_ip):
+    _be = []
+    for b in json.load(open(_ip)).get("bonds", []):
+        yr = b["maturity"][:4]
+        add(id=f"REAL_DE_{b['id']}", name=f"DE real {yr}", cat="inflation", level=True, country="DE", unit="pct", dec=3, dates=b["real"]["dates"], values=b["real"]["values"])
+        U.append(dict(id=f"BE_DE_{b['id']}", name=f"DE breakeven {yr}", cat="inflation", country="DE", unit="bp", dates=b["breakeven"]["dates"], values=b["breakeven"]["values"])); _be.append((yr, U[-1]))
+    for (ya, a), (yb, b) in zip(_be[1:], _be):
+        ds, v = joined([dict(zip(a["dates"], a["values"])), dict(zip(b["dates"], b["values"]))], lambda p, q: p - q)
+        add(id=f"{a['id']}-{yb}", name=f"DE breakeven {ya}{DASH}{yb}", cat="inflation", country="DE", unit="bp", dates=ds, values=v)
 BY = {u["id"]: u for u in U}
 CLOSE = max(u["dates"][-1] for u in U if u["cat"] == "outright")
 SEL = [c for c in P["countries"] if any(u["country"] == c and u["cat"] == "outright" for u in U)]

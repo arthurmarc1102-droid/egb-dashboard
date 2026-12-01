@@ -179,6 +179,23 @@ if OF and (D / "options.json").exists():
 elif OF: WARN += [f"options: {x}" for x in OF[:8]]
 else: OK += OO
 WARN += OW
+# ---------------- inflation-linked bonds: an optional section too, withdrawn alone when a check fails
+IF, IW, IO = [], [], []
+try:
+    import verify_inflation
+    verify_inflation.run(D, IF, IW, IO, TODAY, bdays, yield_check)
+except Exception as e: IF.append(f"the checks could not run ({e!r})")
+if IF and (D / "inflation.json").exists():
+    import subprocess
+    (D / "raw" / "inflation_rejected.json").write_text((D / "inflation.json").read_text())
+    old = subprocess.run(["git", "show", "HEAD:data/inflation.json"], capture_output=True, text=True, cwd=ROOT)
+    if old.returncode == 0 and old.stdout.strip(): (D / "inflation.json").write_text(old.stdout)
+    else: (D / "inflation.json").unlink()
+    WARN.append(f"inflation: {len(IF)} checks failed, the inflation file of this run is NOT published (kept in data/raw/inflation_rejected.json). First: {IF[0]}")
+    WARN += [f"inflation, rejected file: {x}" for x in IF[1:6]]
+elif IF: WARN += [f"inflation: {x}" for x in IF[:6]]
+else: OK += IO
+WARN += IW
 # ---------------- calendar and news
 E = json.load(open(D / "events.json"))
 if not any(e["kind"] == "ECB" and e["date"] >= TODAY.isoformat() for e in E["events"]): FAIL.append("calendar: no upcoming ECB meeting")

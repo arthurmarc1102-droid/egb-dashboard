@@ -371,13 +371,14 @@ input[type=date].inp{color-scheme:dark}
   const HORIZONS = { '1D': 1, '1W': 5, '1M': 21, 'YTD': 'ytd' };
   const HEAT_BP = { '1D': 10, '1W': 20, '1M': 40, 'YTD': 80 };           // change (bp) at which the tint saturates
   const HEAT_RET = { '1D': 0.5, '1W': 1, '1M': 2, 'YTD': 4 };            // same, for approximate returns (%)
-  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', custom: 'Custom' };
+  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', inflation: 'Inflation', custom: 'Custom' };
   // Sections: id -> [label, what the screen is for, filters it uses]
   const TAB = {
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
     monitor: ['Monitor', 'Yields, changes and spreads to Germany at the latest fixing.', ['countries', 'win', 'range']],
     curves: ['Curves', 'Curve snapshots and the history of yields, slopes and spreads.', ['countries', 'range']],
     rates: ['Rates', 'The euro short-term rate and the ECB policy rates.', ['range']],
+    inflation: ['Inflation', 'German inflation-linked bonds: real yields, breakevens and the price index they follow.', ['win', 'range']],
     rv: ['RV screen', 'Every spread, slope, butterfly and box, ranked by z-score.', ['countries', 'win', 'range']],
     builder: ['Builder', 'Build any weighted structure, save it, and chart anything against anything.', ['win', 'range']],
     analysis: ['Analysis', 'Regressions, betas and correlations between any two series.', ['countries', 'win', 'range']],
@@ -390,13 +391,13 @@ input[type=date].inp{color-scheme:dark}
     sources: ['Sources & methods', 'Where every number comes from, how it is computed, and what it cannot tell.', []],
   };
   // Spaces: [id, label, short label for the phone bar, sections]
-  const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates']],
+  const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates', 'inflation']],
     ['relval', 'Relative value', 'RV', ['rv', 'builder', 'analysis', 'curvelab', 'backtest']],
     ['supply', 'Futures & supply', 'Futures', ['futures', 'options', 'auctions']], ['news', 'News & sources', 'News', ['blotter', 'sources']]];
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const COL = {};                                     // resolved colours, filled at start-up
-  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null };
+  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null };
   let U = [];                                         // universe of structures built from the yield series
   let BYID = new Map();
 
@@ -685,7 +686,9 @@ input[type=date].inp{color-scheme:dark}
     if (!series.length) { host.append(h('div', { class: 'empty' }, 'Not enough history to draw this chart.')); return; }
     if (series.length > 1) host.append(h('div', { class: 'legend' }, series.map(s => h('span', null, h('i', { style: 'background:' + s.color }), s.name))));
     const W = Math.max(260, Math.floor(host.clientWidth || 600)), H = fillHeight(host, o.height || 240), dec = o.decimals == null ? 2 : o.decimals;
-    const m = { t: 10, r: o.endLabels === false ? 12 : 62, b: 22, l: 42 };
+    // room for the label at the end of each line: a short name and the last value
+    const endChars = d3.max(series, s => (series.length > 1 && s.short ? s.short.length + 1 : 0) + num(s.values[s.values.length - 1], dec).length);
+    const m = { t: 10, r: o.endLabels === false ? 12 : Math.max(62, 18 + Math.ceil(endChars * 6.6)), b: 22, l: 42 };
     const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label || 'Time series chart');
     const T = series.map(s => s.dates.map(parseD));
     const x = d3.scaleUtc().domain([d3.min(T, t => t[0]), d3.max(T, t => t[t.length - 1])]).range([m.l, W - m.r]);
@@ -1468,6 +1471,62 @@ input[type=date].inp{color-scheme:dark}
         tools: [rankSeg('Expiry of the list'), h('button', { class: 'linkbtn', type: 'button', 'aria-pressed': String(!!S.optAll), onclick: () => set({ optAll: !S.optAll }) }, 'All strikes'), csvButton(`options_${sel.code}_${ce.expiry}`, chainCsv)],
         foot: `Settlement prices in price points. ${S.optAll ? 'All ' + ce.strikes.length + ' strikes' : idx.length + ' of ' + ce.strikes.length + ' strikes: those with a volatility'}. Delta is the call delta; the put delta is that minus one.` }, chain),
       O.note ? panel({ id: 'p-opt-note', span: 's12', title: 'Reading this page' }, h('div', { class: 'prose' }, h('p', null, O.note))) : null);
+  }
+
+  // ===================================================================== 7.7 inflation-linked Federal bonds
+  // Real yields and breakevens come from data/inflation.json (pipeline/inflation.py); they join the universe of structures,
+  // so the RV screen, the builder and the backtests treat a breakeven like any spread.
+  /** One hue (Germany), paler for later maturities. */
+  const inflShade = i => d3.interpolateRgb(COL.DE, COL.ink)([0, .45, .8][i] ?? .9);
+  function inflationStructures(I) {
+    const out = [], be = [];
+    for (const b of (I && I.bonds) || []) {
+      const y = b.maturity.slice(0, 4), src = I.sources || ['bbk_prices'];
+      out.push({ id: `REAL_DE_${b.id}`, cat: 'inflation', level: true, country: 'DE', name: `DE real ${y}`, unit: 'pct', decimals: 3, dates: b.real.dates, values: b.real.values, src, long: `${b.name}: real yield` });
+      const x = { id: `BE_DE_${b.id}`, cat: 'inflation', country: 'DE', year: y, name: `DE breakeven ${y}`, unit: 'bp', dates: b.breakeven.dates, values: b.breakeven.values, src, long: `Breakeven: ${b.comp.name} minus ${b.name}` };
+      out.push(x); be.push(x);
+    }
+    for (let i = 1; i < be.length; i++) {
+      const j = join([be[i], be[i - 1]], (a, b) => a - b);
+      if (j.values.length > 1) out.push({ id: `${be[i].id}-${be[i - 1].year}`, cat: 'inflation', country: 'DE', name: `DE breakeven ${be[i].year}${DASH}${be[i - 1].year}`, unit: 'bp', ...j, src: be[i].src, long: `${be[i].name} minus ${be[i - 1].name}` });
+    }
+    return out;
+  }
+
+  function viewInflation() {
+    const I = DATA.inflation, n = WINDOWS[S.win], asof = parseD(I.asof);
+    const rows = I.bonds.map((b, i) => ({ b, i, r: inst(`REAL_DE_${b.id}`), e: inst(`BE_DE_${b.id}`) })).filter(x => x.r && x.e);
+    const dash = () => h('td', { class: 'muted' }, DASH), chg = (u, k, w) => (u.values.length > k ? heatCell(bp(change(u, k)), change(u, k), HEAT_BP[w]) : dash());
+    const table = h('div', { class: 'scroll' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, ['Bond', 'Real yield', '1D bp', '1W bp', 'Breakeven', '1D bp', '1W bp', '1M bp', 'Z ' + S.win, 'Percentile', 'Nominal bond', 'Nominal yield', 'Years to maturity', 'Index ratio'].map(c => h('th', null, c)))),
+      h('tbody', null, rows.map(({ b, r, e }) => { const st = stats(e, n), late = b.asof !== I.asof;
+        return h('tr', { class: 'click', onclick: () => go('rv', { rvSel: e.id, rvCat: 'all' }) },
+          h('td', null, ctry('DE'), ' ', h('span', { class: 'name' }, b.name), late ? h('span', { class: 'pill warn', style: 'margin-left:8px' }, fShort(parseD(b.asof))) : null),
+          h('td', { class: 'lvl' }, level(r) + ' %'), chg(r, 1, '1D'), chg(r, 5, '1W'),
+          h('td', { class: 'lvl' }, num(e.values[e.values.length - 1] / 100, 3) + ' %'), chg(e, 1, '1D'), chg(e, 5, '1W'), chg(e, 21, '1M'),
+          h('td', null, Number.isFinite(st.z) ? zChip(st.z) : DASH), h('td', null, num(st.pct, 0)),
+          h('td', null, b.comp.name), h('td', null, num(b.breakeven.nominal[b.breakeven.nominal.length - 1], 3) + ' %'),
+          h('td', null, num((parseD(b.maturity) - asof) / 864e5 / 365.25, 1)), h('td', null, num(b.ratio, 5))); }))));
+    const csv = () => { const days = [...new Set(rows.flatMap(x => x.r.dates))].sort();
+      const maps = rows.map(x => ({ r: new Map(x.r.dates.map((d, i) => [d, x.r.values[i]])), e: new Map(x.e.dates.map((d, i) => [d, x.e.values[i]])), n: new Map(x.b.breakeven.dates.map((d, i) => [d, x.b.breakeven.nominal[i]])) }));
+      return { head: ['date', ...rows.flatMap(x => [`real_yield_${x.b.id}_pct`, `nominal_yield_${x.b.id}_pct`, `breakeven_${x.b.id}_bp`])],
+        rows: days.map(d => [d, ...maps.flatMap(m => [m.r.get(d), m.n.get(d), m.e.get(d)].map(v => (v == null ? '' : v)))]) }; };
+    const range = RANGES[S.range], line = (u, i, b) => ({ ...tail(u, range), name: u.name, short: b.maturity.slice(0, 4), color: inflShade(i) });
+    const beS = rows.map(x => line(x.e, x.i, x.b)), realS = rows.map(x => line(x.r, x.i, x.b));
+    const H = I.hicp, hs = H ? [{ name: 'HICP excluding tobacco, annual rate', short: 'HICP', color: COL.ink2, ...tail({ dates: H.dates.filter((d, i) => H.yoy[i] != null), values: H.yoy.filter(v => v != null) }, Number.isFinite(range) ? Math.ceil(range / 21) : range) }] : [];
+    const last = H ? H.dates.length - 1 : -1;
+    return h('div', { class: 'grid' },
+      panel({ id: 'p-infl-table', span: 's12', title: 'Inflation-linked Federal bonds', sub: 'real yields and breakevens, Bundesbank reference prices of ' + day(I.asof), tools: csvButton('inflation_real_yields_breakevens', csv),
+        foot: `Breakeven: yield of the nominal bond named in the row minus the real yield of the linker; z-score and percentile of the breakeven over ${S.win}. A row opens the breakeven in the RV screen. Index ratio: dirty price divided by clean price plus accrued interest. `
+          + sourceLine(I.sources || ['bbk_prices']) }, table),
+      chartPanel({ id: 'p-infl-be', span: 's6', title: 'Breakevens', sub: 'nominal minus real yield, in bp',
+        draw: host => lineChart(host, { series: beS, decimals: 1, unit: 'bp', height: 260, label: 'Breakeven inflation of the three German inflation-linked bonds' }), table: () => seriesTable(beS, 1), csvName: 'inflation_breakevens' }),
+      chartPanel({ id: 'p-infl-real', span: 's6', title: 'Real yields', sub: 'in %',
+        draw: host => lineChart(host, { series: realS, decimals: 3, unit: '%', height: 260, label: 'Real yield of the three German inflation-linked bonds' }), table: () => seriesTable(realS, 3), csvName: 'inflation_real_yields' }),
+      H && hs[0].values.length > 1 ? chartPanel({ id: 'p-infl-hicp', span: 's12', title: 'The index the bonds follow', sub: `euro area HICP excluding tobacco: ${num(H.yoy[last], 1)} % a year in ${fMon(parseD(H.dates[last]))}, index ${num(H.index[last], 2)} (2015 = 100)`,
+        draw: host => lineChart(host, { series: hs, decimals: 1, unit: '%', height: 220, zero: true, label: 'Annual rate of the euro area HICP excluding tobacco, monthly' }), table: () => seriesTable(hs, 1), csvName: 'hicp_excluding_tobacco',
+        foot: 'Monthly, Eurostat. The bonds are indexed on it with a lag of about three months. ' + sourceLine(['eurostat_hicp']) }) : null,
+      I.note ? panel({ id: 'p-infl-note', span: 's12', title: 'Reading this page' }, h('div', { class: 'prose' }, h('p', null, I.note))) : null);
   }
 
   // ---------- 7.6 auctions
@@ -2363,7 +2422,8 @@ input[type=date].inp{color-scheme:dark}
   const root = () => document.getElementById('view');
   function hasGroup(g) { return DATA.market && DATA.market.series.some(s => s.group === g); }
   const tabOK = id => !!TAB[id] && (id === 'rates' ? hasGroup('mm') : id === 'futures' ? !!(DATA.futures && DATA.futures.products && DATA.futures.products.length)
-    : id === 'options' ? !!(DATA.options && Array.isArray(DATA.options.products) && DATA.options.products.some(p => p.expiries && p.expiries.length)) : true);
+    : id === 'options' ? !!(DATA.options && Array.isArray(DATA.options.products) && DATA.options.products.some(p => p.expiries && p.expiries.length))
+    : id === 'inflation' ? !!(DATA.inflation && Array.isArray(DATA.inflation.bonds) && DATA.inflation.bonds.length) : true);
   const spaceOf = tab => SPACES.find(s => s[3].includes(tab)) || SPACES[0];
   let filtersOpen = false;                             // phone only: the filter row folds into one button
 
@@ -2395,7 +2455,7 @@ input[type=date].inp{color-scheme:dark}
   function render() {
     redraws.length = 0; if (!tabOK(S.tab)) S.tab = 'home'; renderShell();
     const v = { home: viewHome, builder: viewBuilder, curvelab: viewCurveLab, backtest: viewBacktest, monitor: viewMonitor, curves: viewCurves, rv: viewRV, analysis: viewAnalysis, auctions: viewAuctions, blotter: viewBlotter, sources: viewSources,
-      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions }[S.tab] || viewHome;
+      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions, inflation: viewInflation }[S.tab] || viewHome;
     let node;
     try { node = v(); } catch (e) {
       // A screen that fails says so and offers the usual cure (settings saved by an older version); the error still reaches the console.
@@ -2427,15 +2487,15 @@ input[type=date].inp{color-scheme:dark}
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
     Object.assign(COL, { up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
-    const [market, auctions, news, events, sources, futures, options] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options'].map(loadJSON));
-    Object.assign(DATA, { market, auctions, news, events, sources, futures, options });
+    const [market, auctions, news, events, sources, futures, options, inflation] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation'].map(loadJSON));
+    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation });
     if (!market || !market.series || !market.series.length) {
       root().replaceChildren(h('div', { class: 'grid' }, panel({ id: 'p-missing', title: 'Market data did not load' },
         h('div', { class: 'empty' }, 'The page could not read its data file, so there is nothing to show yet. Check the connection and reload. If it still fails, the daily update may be running: try again in a few minutes.'),
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];
