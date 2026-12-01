@@ -230,6 +230,54 @@
    "note": "Free reuse with the source named."
   },
   {
+   "id": "ecb_yc",
+   "name": "Euro area yield curves: Svensson parameters (dataset YC)",
+   "short": "European Central Bank",
+   "publisher": "European Central Bank",
+   "covers": "Two curves fitted each day on euro area central government bonds, AAA-rated issuers and all issuers; six parameters per curve, daily since September 2004 (the site reads from 2015)",
+   "frequency": "Daily, around noon for the previous business day",
+   "status": "verified",
+   "used": true,
+   "url": "https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html",
+   "note": "Free reuse with the source named. The site computes par yields and forward rates from the parameters; each run recomputes the ECB's own published spot, forward and par rates of the last five days and stops above 0.05 bp of difference (0.0000 bp on 1 Dec 2026). The ECB quotes with continuous compounding, and its par yield is a continuous coupon stream: found by testing five conventions against the published figures."
+  },
+  {
+   "id": "riksbank_world",
+   "name": "International government bond yields (FI, US, GB, JP, DE), 5 and 10 years",
+   "short": "Sveriges Riksbank (data from LSEG)",
+   "publisher": "Sveriges Riksbank (data from LSEG)",
+   "covers": "Finland 10 years; United States, United Kingdom, Japan and Germany 5 and 10 years; daily since 2015",
+   "frequency": "Daily, next morning",
+   "status": "verified",
+   "used": true,
+   "url": "https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/retrieving-interest-rates-and-exchange-rates-via-api/",
+   "note": "Source: Sveriges Riksbank, SWEA interface; the data originate from LSEG. Benchmark yields, not fitted curves. Spreads to Germany use the German yield of the same source. Each run compares the British and Japanese series with the official ones (next two lines). The US series was compared once by hand with the Federal Reserve's H.15 constant-maturity yields for November 2026: +0.9 bp on average, 3.3 bp at most over 18 days. No official US file answered the download tests (US Treasury: not found; Federal Reserve download: empty), and the St. Louis Fed forbids reading its site by program without its interface and a key."
+  },
+  {
+   "id": "boe_yields",
+   "name": "Nominal par yields of gilts, 5 and 10 years (IUDSNPY, IUDMNPY)",
+   "short": "Bank of England",
+   "publisher": "Bank of England",
+   "covers": "United Kingdom, fitted par yields, daily since 2015",
+   "frequency": "Daily, about two business days late",
+   "status": "verified",
+   "used": true,
+   "url": "https://www.bankofengland.co.uk/statistics/yield-curves",
+   "note": "Used as the yardstick of the Riksbank series for the United Kingdom, not shown as a series. On November 2026 the Riksbank benchmark yield stood 2.9 bp above the Bank's 10-year par yield on average, 4.0 bp at most."
+  },
+  {
+   "id": "mof_jgb",
+   "name": "Interest rates of Japanese government bonds, constant maturity",
+   "short": "Ministry of Finance Japan",
+   "publisher": "Ministry of Finance Japan",
+   "covers": "Japan, 1 to 40 years, daily since 1974",
+   "frequency": "Daily",
+   "status": "verified",
+   "used": true,
+   "url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm",
+   "note": "Used as the yardstick of the Riksbank series for Japan, not shown as a series. On November 2026 the Riksbank benchmark yield stood 5.2 bp below the Ministry's 10-year yield on average, 8.7 bp at most."
+  },
+  {
    "id": "bbk_prices",
    "name": "Prices and yields of listed Federal securities, by ISIN",
    "short": "Deutsche Bundesbank",
@@ -243,15 +291,15 @@
   },
   {
    "id": "ecb_api",
-   "name": "ECB Data Portal API (rates, euro area yield curves)",
+   "name": "ECB Data Portal API",
    "short": "European Central Bank",
    "publisher": "European Central Bank",
-   "covers": "Euro short-term rate with volumes, key rates, AAA and all-issuer curves",
+   "covers": "Entry kept for the record: the interface answers since 1 Dec 2026 and feeds two sources of the list above (euro short-term rate, euro area yield curves)",
    "frequency": "Daily",
-   "status": "blocked",
+   "status": "verified",
    "used": false,
    "url": "https://data.ecb.europa.eu/help/api/data",
-   "note": "Series keys checked on the portal. The download could not be tested here: to be run by the daily script."
+   "note": "First audit of November 2026: the download could not be tested from the working machine. Tested from GitHub on 1 Dec 2026: it answers."
   },
   {
    "id": "eurostat_curve",
