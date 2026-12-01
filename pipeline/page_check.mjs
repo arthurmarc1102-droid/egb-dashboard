@@ -18,7 +18,8 @@ const readData = name => { const f = path.join(root, 'data', name + '.json'); re
 const OPT = readData('options'), hasOpt = !!(OPT && (OPT.products || []).some(p => (p.expiries || []).length));
 const INF = readData('inflation'), hasInf = !!(INF && (INF.bonds || []).length);
 const STIR = readData('stir'), hasStir = !!(STIR && (STIR.strip || []).length && STIR.estr && STIR.history);
-const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0) + (hasStir ? 1 : 0);   // the options, inflation and short-rate sections exist only when their data files carry figures
+const ES = readData('eurosystem'), hasEs = !!(ES && (ES.rows || []).some(r => r.code === 'TOT') && (ES.dates || []).length > 12);
+const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0) + (hasStir ? 1 : 0) + (hasEs ? 1 : 0);   // the options, inflation, short-rate and Eurosystem sections exist only when their data files carry figures
 /** Go to a section the way a person does: the space first, then the section inside it. */
 async function nav(page, id) {
   const sp = await page.$$eval('#spaces button', (bs, id) => { const x = bs.find(e => (e.dataset.tabs || '').split(',').includes(id)); return x ? x.id : null; }, id);
@@ -294,6 +295,34 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   const wide = await sp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
   await sp.close();
+}
+// ---- Eurosystem holdings: the table shows the figures of data/eurosystem.json, the sums are redone here
+if (!hasEs) out.push('Eurosystem holdings: no data file, the section is hidden and its checks are skipped');
+else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const ep = await newPage(vp), w = vp.width + 'px Eurosystem', M = '−';
+  const fx = (x, d, sign) => { const t = Math.abs(x).toFixed(d), zero = Number(t) === 0; return (x < 0 && !zero ? M : (sign && !zero ? '+' : '')) + t; };
+  await ep.goto('http://localhost:8765/'); await ep.waitForSelector('#spaces button', { timeout: 20000 }); await ep.waitForTimeout(500);
+  await nav(ep, 'eurosystem'); await ep.waitForSelector('#p-es-table');
+  const rows = await ep.$$eval('#p-es-table tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
+  const z = a => a.map(v => (v == null ? 0 : v)), bad = [];
+  ES.rows.forEach((r, i) => { const c = rows[i] || [], a = z(r.pspp_net), b = z(r.pepp_net), n = a.map((v, k) => v + b[k]);
+    const want = [[1, fx(((r.pspp || 0) + (r.pepp || 0)) / 1000, 1)], [5, fx(n[n.length - 1] / 1000, 1, true)], [7, fx(n.slice(-12).reduce((s, v) => s + v, 0) / 1000, 1, true)]];
+    for (const [k, v] of want) if (c[k] !== v) bad.push(`${r.code} column ${k}: page ${c[k]}, file ${v}`); });
+  check(rows.length === ES.rows.length && !bad.length, `${w}: ${rows.length} issuers, holdings, last month and twelve months equal to a second calculation from the file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  check((await ep.$$eval('#p-es-chart svg', x => x.length)) === 1, `${w}: holdings drawn`);
+  await ep.click('#p-es-table tbody tr:nth-child(3)'); await ep.waitForTimeout(400);
+  const ttl = await ep.$eval('#p-es-chart h2', e => e.innerText);
+  check(ttl === ES.rows[2].name, `${w}: a click on a row draws that issuer (${ttl})`);
+  await ep.click('#p-es-chart button:has-text("12-month change")'); await ep.waitForTimeout(400);
+  const lbl = await ep.$eval('#p-es-chart svg', e => e.getAttribute('aria-label') || '');
+  check(/^12-month change of the Eurosystem/.test(lbl), `${w}: the chart is redrawn on the twelve-month change (${lbl})`);
+  const [dl] = await Promise.all([ep.waitForEvent('download', { timeout: 5000 }).catch(() => null), ep.click('#p-es-chart button:has-text("CSV")')]);
+  const csv = dl ? fs.readFileSync(await dl.path(), 'utf8').trim().split('\n') : [];
+  check(csv.length === 1 + ES.dates.length && csv[0].startsWith('month_end,pspp_net_eur_mn'), `${w}: CSV of the issuer, ${csv.length - 1} months`);
+  await ep.click('#p-es-chart button:has-text("Holdings")'); await ep.waitForTimeout(200);
+  const wide = await ep.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+  await ep.close();
 }
 // ---- picture shown when the link is shared: the brief at 1200 x 630, redrawn when new daily fixings are published
 if (process.env.PREVIEW) {

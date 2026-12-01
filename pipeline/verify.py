@@ -229,6 +229,25 @@ if SF and (D / "stir.json").exists():
 elif SF: WARN += [f"short-rate futures: {x}" for x in SF[:6]]
 else: OK += SO
 WARN += SW
+# ---------------- other optional sections: each one is withdrawn alone when one of its checks fails, and the rest of the run is published
+def optional(name, label, run_checks):
+    """name: data/<name>.json; run_checks(FAIL, WARN, OK) fills three lists of its own."""
+    Fx, Wx, Ox = [], [], []; f = D / f"{name}.json"
+    try: run_checks(Fx, Wx, Ox)
+    except Exception as e: Fx.append(f"the checks could not run ({e!r})")
+    if Fx and f.exists():
+        import subprocess
+        (D / "raw" / f"{name}_rejected.json").write_text(f.read_text())
+        old = subprocess.run(["git", "show", f"HEAD:data/{name}.json"], capture_output=True, text=True, cwd=ROOT)
+        if old.returncode == 0 and old.stdout.strip(): f.write_text(old.stdout)
+        else: f.unlink()
+        WARN.append(f"{label}: {len(Fx)} checks failed, the file of this run is NOT published (kept in data/raw/{name}_rejected.json). First: {Fx[0]}")
+        WARN.extend(f"{label}, rejected file: {x}" for x in Fx[1:6])
+    elif Fx: WARN.extend(f"{label}: {x}" for x in Fx[:6])
+    else: OK.extend(Ox)
+    WARN.extend(Wx)
+import verify_eurosystem
+optional("eurosystem", "Eurosystem holdings", lambda F_, W_, O_: verify_eurosystem.run(D, F_, W_, O_, TODAY))
 # ---------------- calendar and news
 E = json.load(open(D / "events.json"))
 if not any(e["kind"] == "ECB" and e["date"] >= TODAY.isoformat() for e in E["events"]): FAIL.append("calendar: no upcoming ECB meeting")

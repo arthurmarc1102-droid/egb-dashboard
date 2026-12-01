@@ -36,24 +36,25 @@
     futures: ['Futures', 'Eurex bond futures: settlement, deliverable baskets, basis and cheapest to deliver.', []],
     options: ['Options', 'Options on bond futures: implied volatility at the money, smile and history.', []],
     auctions: ['Auctions', 'Government bond auctions: calendar and results.', ['countries']],
+    eurosystem: ['Eurosystem', 'Public sector bonds held by the Eurosystem: holdings and run-off by country, month by month.', []],
     blotter: ['News & calendar', 'Official headlines and the events that can move rates.', ['countries']],
     sources: ['Sources & methods', 'Where every number comes from, how it is computed, and what it cannot tell.', []],
   };
   // Spaces: [id, label, short label for the phone bar, sections]
   const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates', 'stir', 'inflation']],
     ['relval', 'Relative value', 'RV', ['rv', 'builder', 'analysis', 'curvelab', 'backtest']],
-    ['supply', 'Futures & supply', 'Futures', ['futures', 'options', 'auctions']], ['news', 'News & sources', 'News', ['blotter', 'sources']]];
+    ['supply', 'Futures & supply', 'Futures', ['futures', 'options', 'auctions', 'eurosystem']], ['news', 'News & sources', 'News', ['blotter', 'sources']]];
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const COL = {};                                     // resolved colours, filled at start-up
-  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null };
+  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null, eurosystem: null };
   let U = [];                                         // universe of structures built from the yield series
   let BYID = new Map();
 
   const S = Object.assign({
     tab: 'home', last: {}, countries: null, win: '3M', range: '1Y', horizon: '1D', metric: 'bp', tenor: 10,
     shape: 'level', compare: 'none', slope: '2s10s', rvCat: 'all', rvSort: 'absz', rvDir: -1, rvSel: null,
-    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', futRoll: null, futRollMeas: 'oi', stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
+    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', futRoll: null, futRollMeas: 'oi', esSel: 'TOT', esMeas: 'hold', stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
     from: '', to: '', bDraft: null, bEdit: null, wbIds: null, wbMode: 'level', bt: null, btSel: null, clC: null, clWin: '1Y', clHor: '3M', clFly: null
   }, restore());
 
@@ -1047,6 +1048,7 @@
 /*__OPTIONS__*/
 /*__INFLATION__*/
 /*__STIR__*/
+/*__EUROSYSTEM__*/
   // ---------- 7.6 auctions
   function viewAuctions() {
     const A = DATA.auctions;
@@ -1129,7 +1131,8 @@
   const tabOK = id => !!TAB[id] && (id === 'rates' ? hasGroup('mm') : id === 'futures' ? !!(DATA.futures && DATA.futures.products && DATA.futures.products.length)
     : id === 'options' ? !!(DATA.options && Array.isArray(DATA.options.products) && DATA.options.products.some(p => p.expiries && p.expiries.length))
     : id === 'inflation' ? !!(DATA.inflation && Array.isArray(DATA.inflation.bonds) && DATA.inflation.bonds.length)
-    : id === 'stir' ? !!(DATA.stir && Array.isArray(DATA.stir.strip) && DATA.stir.strip.length && DATA.stir.estr && DATA.stir.history) : true);
+    : id === 'stir' ? !!(DATA.stir && Array.isArray(DATA.stir.strip) && DATA.stir.strip.length && DATA.stir.estr && DATA.stir.history)
+    : id === 'eurosystem' ? !!(DATA.eurosystem && Array.isArray(DATA.eurosystem.rows) && DATA.eurosystem.rows.some(r => r.code === 'TOT') && Array.isArray(DATA.eurosystem.dates) && DATA.eurosystem.dates.length > 12) : true);
   const spaceOf = tab => SPACES.find(s => s[3].includes(tab)) || SPACES[0];
   let filtersOpen = false;                             // phone only: the filter row folds into one button
 
@@ -1161,7 +1164,7 @@
   function render() {
     redraws.length = 0; if (!tabOK(S.tab)) S.tab = 'home'; renderShell();
     const v = { home: viewHome, builder: viewBuilder, curvelab: viewCurveLab, backtest: viewBacktest, monitor: viewMonitor, curves: viewCurves, rv: viewRV, analysis: viewAnalysis, auctions: viewAuctions, blotter: viewBlotter, sources: viewSources,
-      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions, inflation: viewInflation, stir: viewStir }[S.tab] || viewHome;
+      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions, inflation: viewInflation, stir: viewStir, eurosystem: viewEurosystem }[S.tab] || viewHome;
     let node;
     try { node = v(); } catch (e) {
       // A screen that fails says so and offers the usual cure (settings saved by an older version); the error still reaches the console.
@@ -1193,8 +1196,8 @@
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
     Object.assign(COL, { EA: css('--ink-2'), EU: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
-    const [market, auctions, news, events, sources, futures, options, inflation, stir] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir'].map(loadJSON));
-    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir });
+    const [market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir', 'eurosystem'].map(loadJSON));
+    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem });
     if (!market || !market.series || !market.series.length) {
       root().replaceChildren(h('div', { class: 'grid' }, panel({ id: 'p-missing', title: 'Market data did not load' },
         h('div', { class: 'empty' }, 'The page could not read its data file, so there is nothing to show yet. Check the connection and reload. If it still fails, the daily update may be running: try again in a few minutes.'),

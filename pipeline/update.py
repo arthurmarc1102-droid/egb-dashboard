@@ -228,8 +228,9 @@ def basket_archive(new):
 
 
 # ---------------------------------------------------------------- news
-FEEDS = [("ECB", "https://www.ecb.europa.eu/rss/press.html"), ("Bundesbank", "https://www.bundesbank.de/service/rss/en/633306/feed.rss"),
-         ("Banco de Espana", "https://www.bde.es/wbe/en/inicio/rss/rss-noticias/")]
+FEEDS = [("ECB", "https://www.ecb.europa.eu/rss/press.html"), ("ECB statistics", "https://www.ecb.europa.eu/rss/statpress.html"), ("ECB blog", "https://www.ecb.europa.eu/rss/blog.html"),
+         ("Bundesbank", "https://www.bundesbank.de/service/rss/en/633306/feed.rss"), ("Banco de Espana", "https://www.bde.es/wbe/en/inicio/rss/rss-noticias/"),
+         ("Belgian Debt Agency", "https://www.debtagency.be/en/rss.xml"), ("Federal Reserve", "https://www.federalreserve.gov/feeds/press_monetary.xml")]
 
 
 def update_news():
@@ -248,7 +249,7 @@ def update_news():
         log(f"news {src}: {n} items in feed")
     keep = sorted(items.values(), key=lambda i: i["date"], reverse=True)[:400]
     old.update(items=keep, updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-               note="Titles and links from the ECB, Bundesbank and Banco de Espana feeds, read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.")
+               note="Titles and links from the official feeds of the ECB (press, statistics, blog), the Bundesbank, the Banco de Espana, the Belgian Debt Agency and the Federal Reserve (monetary policy), read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.")
     json.dump(old, open(path, "w"), ensure_ascii=False, indent=0)
 
 
@@ -380,6 +381,12 @@ def main():
         st = stir.build(get, log, RAW, meetings, ev.get("key_rates", []), yields=yl, sigma=schatz_vol(opt), prev=prev_s)
         if st: stir.write(st, DATA / "stir.json")
     except Exception as e: log(f"short-rate futures: FAILED ({e!r}); previous file kept")
+    # ---- Eurosystem holdings of public sector bonds (monthly files of the ECB)
+    try:
+        import eurosystem
+        es = eurosystem.build(get, log, RAW)
+        if es: eurosystem.write(es, DATA / "eurosystem.json")
+    except Exception as e: log(f"Eurosystem holdings: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")
 
 
