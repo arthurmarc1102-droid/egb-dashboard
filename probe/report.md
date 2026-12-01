@@ -1,17 +1,153 @@
-# Download test, PT AT NL, 2026-11-26 09:15 UTC
+# Download test, Riksbank DE/NL, German deliverables, OeNB, 2026-12-01 11:04 UTC
 
-## OK BPstat /domains/26/datasets/690b7b36fd36c0dbe249c48cbbc39524/?lang=EN: 1351956 bytes
-  {"version":"2.0","label":"Source; Flows, stocks and prices; Indicators; Metrics; Periodicity; Residual maturity; Reference territory; Unit of measure","id":["18","19","23","29","40","45","63","70","reference_date"],"size":[1,1,1,1,2,6,1,1,8669],"extension":{"num_series":14,"obs_updated_at":"2026-11-23T17:00:00Z","series":[{"id":12099454,"label":"Yield on Treasury bonds with fixed rate and residual maturity of 2 years","dimension_category":[{"dimension_id":70,"category_id":3327},{"dimension_id":63,"category_id":349},{"dimension_id":45,"category_id":2743},{"dimension_id":40,"category_id":4263},{"dimension_id":29,"category_id":3610},{"dimension_id":23,"category_id":3482},{"dimension_id":19,"category_id":14},{"dimension_id":18,"category_id":4314}],"href":"https://bpstat.bportugal.pt/data/v1/series/?series_ids=12099454&lang=EN"},{"id":12099455,"label":"Yield on Treasury bonds with fixed rate and residual maturity of 3 years","dimension_category":[{"dimension_id":70,"category_id":3327},{"dimension_id":63,"category_id":349},{"dimension_id":45,"category_id":2747},{"dimension_id":40,"category_id":4263},{"dimension_id":29,"category_id":3610},{"dimension_id":23,"category_id":3482},{"dimension_id":19,"category_id":14},{"dimension_id":18,"category_id":4314}],"href":"https://bpstat.bportugal.pt/data/v1/series/?series_ids=12099455&lang=EN"},{"id":12099456,"label":"Yield on Treasury bonds with fixed rate and residual maturity of 4 years","dimension_category":[{"dimension_id":70,"category_id":3327},{"dimension_id":63,"category_id":349},{"dimension_id":45,"category_id":2749},{"dimension_id":40,"category_id":4263},{"dimension_id":29,"category_id":3610},{"dimension_id":23,"category_id":3482},{"dimension_id":19,"category_id":14},{"dimension_id":18,"category_id":4314}],"href":"https://bpstat.bportugal.pt/data/v1/series/?series_ids=12099456&lang=EN"},{"id":12099457,"label":"Yield on Treasury bonds with fixed rate and residual maturity of 5 years","dimension_category":[{"dimension_id":70,"category_id":3327},{"dimension_id":63,"category_id":349},{"dimension_id":45,"category_id":2750},{"dimension_id":40,"category_id":4263},{"dimension_id":29,"category_id":3610},{"dimension_id":23,"category_id":3482},{"dimension_id":19,"category_id":14},{"dimension_id":18,"category_id":4314}],"href":"https://bpstat.bportugal.pt/data/v1/series/?series_ids=12099457&lang=EN"},{"id":12099458,"label":"Yield on Treasury bonds with fixed rate and residual maturity of 7 years","dimension_category":[{"dimens
-## FAILED BPstat /datasets/690b7b36fd36c0dbe249c48cbbc39524/?lang=EN: HTTP Error 404: Not Found
-## FAILED BPstat /domains/26/datasets/690b7b36fd36c0dbe249c48cbbc39524/series/?lang=EN: HTTP Error 404: Not Found
-## OK BPstat /domains/26/datasets/93441ab6408be15acced35b8ed98cd97/?lang=EN: 12965 bytes
-  {"version":"2.0","label":"Source; Flows, stocks and prices; Indicators; Metrics; Periodicity; Unit of measure","id":["18","19","23","29","40","70","reference_date"],"size":[1,1,1,1,1,1,479],"extension":{"num_series":1,"obs_updated_at":"2026-11-12T17:00:00Z","series":[{"id":12560132,"label":"Stock market indices Euro Stoxx 50 - monthly","dimension_category":[{"dimension_id":18,"category_id":4312},{"dimension_id":19,"category_id":14},{"dimension_id":23,"category_id":3559},{"dimension_id":29,"category_id":3636},{"dimension_id":40,"category_id":4264},{"dimension_id":70,"category_id":4478}],"href":"https://bpstat.bportugal.pt/data/v1/series/?series_ids=12560132&lang=EN"}]},"value":[900.8,859.1,841.0,869.4,881.5,866.4,905.3,955.8,951.1,930.7,730.8,658.0,648.1,636.0,708.9,701.6,710.5,711.1,760.5,780.0,761.6,809.0,837.8,828.3,861.4,880.8,852.9,883.8,901.7,923.4,953.5,997.9,1038.1,1032.6,970.4,1023.5,1098.5,1069.9,1048.9,1115.4,1087.9,1116.8,1120.3,1116.5,962.1,846.0,889.6,872.8,858.7,871.8,959.2,982.1,1002.1,1045.5,1003.1,1000.9,1016.6,1007.0,1003.1,985.9,1000.0,1045.7,1082.3,1060.8,1085.1,1105.2,1056.9,989.0,951.7,968.6,980.0,1012.4,1033.5,1043.5,1128.4,1140.8,1114.2,1113.7,1157.6,1236.1,1321.9,1285.9,1359.4,1326.3,1433.3,1456.9,1396.1,1365.7,1427.4,1358.7,1284.6,1373.6,1397.1,1302.5,1327.7,1323.3,1320.6,1296.7,1312.8,1300.1,1346.7,1377.7,1362.5,1435.5,1432.9,1419.6,1407.2,1455.1,1506.8,1611.0,1595.6,1612.2,1671.1,1673.8,1665.9,1590.9,1601.4,1694.5,1700.5,1818.0,1850.3,2005.4,2077.2,2137.3,2164.7,2220.9,2398.4,2674.8,2407.6,2581.4,2331.2,2423.7,2532.0,2676.0,2878.0,3153.3,3120.9,3357.8,3406.8,3480.6,2978.1,2671.0,2887.1,3179.1,3342.3,3547.2,3484.2,3559.9,3757.9,3629.5,3788.7,3638.6,3769.1,3669.7,3922.9,4314.4,4904.5,4684.5,5182.6,5249.6,5303.9,5200.9,5145.4,5122.8,5175.1,4915.2,5057.5,4790.1,4772.4,4779.9,4318.9,4185.0,4525.0,4426.2,4243.9,4091.4,3744.0,3296.7,3478.6,3658.3,3806.1,3670.3,3624.7,3784.1,3574.2,3425.8,3133.4,2685.8,2709.3,2204.4,2519.0,2656.8,2386.4,2248.2,2140.7,2036.9,2324.2,2330.1,2419.5,2519.8,2556.7,2395.9,2575.0,2630.5,2760.7,2839.1,2893.2,2787.5,2787.5,2749.6,2811.1,2720.1,2670.8,2726.3,2811.7,2876.4,2951.0,2984.6,3058.3,3055.7,2930.1,3076.7,3181.5,3326.5,3263.8,3428.5,3320.2,3447.1,3578.9,3691.4,3774.5,3853.7,3839.9,3637.2,3648.9,3691.9,3808.7,3899.4,4004.8,3987.2,4119.9,4178.5,4087.1,4181.0,4392.3,4512.6,4489.8,4315.7,4294.6,4381.7,4489.8,4394.9,4399.7,3792.8,3724.5,3628.1,3825.0,3777.8,3352.8,3367.8,3365.6,3038.2,2591.8,2430.3,2447.6,2237.
-## FAILED BPstat /datasets/93441ab6408be15acced35b8ed98cd97/?lang=EN: HTTP Error 404: Not Found
-## FAILED BPstat /domains/26/datasets/93441ab6408be15acced35b8ed98cd97/series/?lang=EN: HTTP Error 404: Not Found
-## FAILED OeNB https://www.oenb.at/isadataservice/hierarchy?lang=EN: HTTP Error 404: Not Found
-## FAILED OeNB https://www.oenb.at/isadataservice/main?lang=EN: HTTP Error 404: Not Found
-## FAILED OeNB https://www.oenb.at/en/Statistics/User-Defined-Tables/interest-rates-and-exchange-rates/austrian-government-bond-yields.html: HTTP Error 404: Not Found
-## FAILED OeNB https://www.oenb.at/en/Statistics/Standardized-Tables/interest-rates-and-exchange-rates/austrian-government-bond-yields.html: HTTP Error 404: Not Found
-## FAILED OeNB https://www.oenb.at/en/Statistics/Data-Service.html: HTTP Error 404: Not Found
-## FAILED DSTA https://english.dsta.nl/documents/2025/04/30/yields-on-dsls-from-2010-onwards: HTTP Error 404: Not Found
-## OK DSTA https://english.dsta.nl/latest/statistical-information/yields-on-dsls: 207510 bytes; candidate links ['/documents/2010/09/01/yields-on-dsls-from-2002-to-2009', '/documents/2026/11/02/yields-on-dsls-from-2010-onwards']
+- Riksbank DEGVB5Y: 2994 values, 2015-01-02 to 2026-11-30; last 6: 2026-11-23 3.1184, 2026-11-24 3.0985, 2026-11-25 3.0499, 2026-11-26 3.0854, 2026-11-27 3.0923, 2026-11-30 3.0786
+- Riksbank DEGVB10Y: 2993 values, 2015-01-02 to 2026-11-30; last 6: 2026-11-23 3.2907, 2026-11-24 3.2694, 2026-11-25 3.2334, 2026-11-26 3.2577, 2026-11-27 3.2718, 2026-11-30 3.2546
+- Riksbank NLGVB5Y: 2995 values, 2015-01-02 to 2026-11-30; last 6: 2026-11-23 3.1888, 2026-11-24 3.1776, 2026-11-25 3.1201, 2026-11-26 3.1525, 2026-11-27 3.1636, 2026-11-30 3.1346
+- Riksbank NLGVB10Y: 2995 values, 2015-01-02 to 2026-11-30; last 6: 2026-11-23 3.4099, 2026-11-24 3.4033, 2026-11-25 3.3638, 2026-11-26 3.3817, 2026-11-27 3.3977, 2026-11-30 3.3744
+- Riksbank FRGVB10Y: 2994 values, 2015-01-02 to 2026-11-30; last 6: 2026-11-23 4.7833, 2026-11-24 4.7947, 2026-11-25 4.7388, 2026-11-26 4.7262, 2026-11-27 4.7068, 2026-11-30 4.6142
+  dates in NLGVB10Y not in DEGVB10Y: 2 (last ['2015-05-25', '2022-03-07']); in DEGVB10Y not in NLGVB10Y: 0 (last [])
+  dates in NLGVB5Y not in DEGVB5Y: 1 (last ['2022-03-07']); in DEGVB5Y not in NLGVB5Y: 0 (last [])
+
+## Bundesbank BBSSY, 22 German deliverable bonds since 2026-09-25
+- DE0001030732 (FGBM 202612): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001030757 (FGBX 202612, FGBX 202703, FGBX 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102465 (FGBS 202612, FGBS 202703): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102473 (FGBS 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102556 (FGBS 202612): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102564 (FGBM 202612): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102572 (FGBX 202612, FGBX 202703, FGBX 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102580 (FGBM 202612, FGBM 202703, FGBM 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102606 (FGBM 202703, FGBM 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE0001102614 (FGBX 202612, FGBX 202703, FGBX 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU22148 (FGBS 202612): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU22155 (FGBS 202703): {'KCP': '39 values 2026-10-07 to 2026-11-30', 'KDP': '39 values 2026-10-07 to 2026-11-30', 'REN': '39 values 2026-10-07 to 2026-11-30'}
+- DE000BU25018 (FGBS 202612): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU25026 (FGBS 202703, FGBS 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU25075 (FGBM 202612, FGBM 202703): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU27014 (FGBM 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU2D004 (FGBX 202612, FGBX 202703, FGBX 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU2D012 (FGBX 202612, FGBX 202703, FGBX 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU2Z056 (FGBL 202612): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU2Z064 (FGBL 202612, FGBL 202703, FGBL 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU2Z072 (FGBL 202612, FGBL 202703, FGBL 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+- DE000BU35025 (FGBS 202703, FGBS 202706): {'KCP': '47 values 2026-09-25 to 2026-11-30', 'KDP': '47 values 2026-09-25 to 2026-11-30', 'REN': '47 values 2026-09-25 to 2026-11-30'}
+
+## OeNB data service
+- OK content?lang=EN: 4142 bytes; start: <?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:43Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:43Z</last_update>
+</header>
+<content>
+<element id="1" parent="0"> <text lang="EN">OeNB, Eurosystem and monetary indicators</text> </element>
+<element id="11" parent="1"> <text lang="EN">Balance sheet items of the Oesterreichische Nationalbank</text> </element>
+<element id="18" parent="1"> <text lang="EN">International reserves and foreign currency liquidity</text> </element>
+<element id="13" parent="1"> <text lang="EN">Monetary aggregates, consolidated MFI balance sheet</text
+    lines about yields or bonds (1): Austrian government bond yields
+- OK content?lang=DE: 4104 bytes; start: <?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:44Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:44Z</last_update>
+</header>
+<content>
+<element id="1" parent="0"> <text lang="DE">OeNB, Eurosystem und Monetärindikatoren</text> </element>
+<element id="11" parent="1"> <text lang="DE">Finanzkennzahlen der OeNB</text> </element>
+<element id="18" parent="1"> <text lang="DE">Fremdwährungsliquidität</text> </element>
+<element id="13" parent="1"> <text lang="DE">Geldmengen, Konsolidierte Bilanz der MFIs</text> </element>
+<element id="14" parent="1"> <text lang="DE">Kredite und Ei
+    lines about yields or bonds (1): Renditen österreichischer Bundesanleihen
+- FAILED hierarchy?lang=EN: HTTP Error 404: Not Found
+- OK content?lang=EN&hierid=11: 5206 bytes; start: <?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:45Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:45Z</last_update>
+</header>
+<groups>
+<group name="all data">
+<position id="VDBFKBSC217000" >
+<text lang="EN">Loans to euro area residents - total</text>
+</position>
+<position id="VDBFKBSC217001" >
+<text lang="EN">Loans to euro area residents - MFIs</text>
+</position>
+<position id="VDBFKBSC217013" >
+<text lang="EN">Loans to euro area residents - general government</text>
+</position>
+<position id="VDBFKBSC217010" >
+<text lang="EN">Loans to other euro area residents</text>
+</pos
+    lines about yields or bonds (0): 
+- OK content?lang=EN&hierid=2: 311 bytes; start: <?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:45Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:45Z</last_update>
+</header>
+<groups>
+<group name="all data">
+</group>
+</groups>
+</content>
+
+    lines about yields or bonds (0): 
+- OK content?lang=EN&hierid=22: 497 bytes; start: <?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:46Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:46Z</last_update>
+</header>
+<groups>
+<group name="all data">
+<position id="VDBESEFAZSPIFAGAB" >
+<text lang="EN">Deposit facility</text>
+</position>
+<position id="VDBESSPITZEREFINZRNG" >
+<text lang="EN">Marginal lending facility</text>
+</position>
+</group>
+</groups>
+</content>
+
+    lines about yields or bonds (0): 
+
+## OeNB standard tables (isawebstat), titles by report number
+- report 2.1: DATA - Base and Reference Rates of the Oesterreichische Nationalbank --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Base and Refer
+- report 2.2: DATA - ECB Interest Rates on the Deposit Facility and the Marginal Lending Facility --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV
+- report 2.3: DATA - Eurosystem Main Refinancing Operations --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Eurosystem Main Refinancing Operation
+- report 2.4: DATA - Eurosystem Longer-Term Refinancing Operations --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Eurosystem Longer-Term Refinan
+- report 2.5: DATA - Other Eurosystem Tender Operations --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Other Eurosystem Tender Operations Maturi
+- report 2.8: DATA - Deposit and lending rates&lt;sup&gt;1&lt;/sup&gt; - outstanding amounts --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Depo
+- report 2.9: DATA - Deposit rates&lt;sup&gt;1&lt;/sup&gt; - new business --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Deposit rates 1 - new b
+- report 2.10: DATA - Lending rates&lt;sup&gt;1&lt;/sup&gt; - new business --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Lending rates 1 - new b
+- report 2.12: DATA - Irrevocable Euro Conversion Rates --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Irrevocable Euro Conversion Rates EUR 1 = 
+- report 2.13: DATA - European Monetary System - Exchange Rate Mechanism II --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV European Monetary Syst
+- report 2.14: DATA - ECB reference rates --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV ECB reference rates Country ISO code Currency 2024 2025 
+- report 2.16: DATA - Effective exchange rate indices of the Euro --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Effective exchange rate indices 
+- report 2.20: DATA - Weights on deposit rates&lt;sup&gt;1&lt;/sup&gt; - new business --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Weights on d
+- report 2.11.1: DATA - Average government bond yields weighted by outstanding amounts (daily averages) --> Toggle navigation DE DE EN EN --> metadata close --> Excel 
+    body: DATA - Average government bond yields weighted by outstanding amounts (daily averages) --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Average government bond yields weighted by outstanding amounts (daily averages) &#160; Average government bond yields weighted by outstanding amounts % per annum Average residual maturity of underlying government bonds in years 28.09.26 3.563 13.99 29.09.26 3.575 13.98 30.09.26 3.583 13.98 01.10.26 3.592 13.98 02.10.26 3.597 13.98 05.10.26 3.602 13.97 06.10.26 3.606 13.96 07.10.26 3.610 13.96 08.10.26 3.614 13.99 09.10.26 3.614 13.99 12.10.26 3.613 13.98 13.10.26 3.611 14.01 14.10.26 3.610 14.01 15.10.26 3.608 14.01 16.10.26 3.605 14.00 19.10.26 3.607 14.00 20.10.26 3.608 13.99 21.10.26 3.608 13.99 22.10.26 3.602 13.99 23.10.26 3.594 13.98 27.10.26 3.585 13.97 28.10.26 3.577 13.97 29.10.26 3.570 13.97 30.10.26 3.562 13.96 02.11.26 3.559 13.96 03.11.26 3.554 13.95 04.11.26 3.550 13.95 05.11.26 3.541 13.91 06.11.26 3.530 13.91 09.11.26 3.520 13.90 10.11.26 3.509 13.90 11.11.26 3.502 13.90 12.11.26 3.495 13.89 13.11.26 3.493 13.89 16.11.26 3.492 13.88 17.11.26 3.488 13.86 18.11.26 3.485 13.85 19.11.26 3.484 13.85 20.11.26 3.482 13.85 &nbsp; Source: OeNB . &nbsp; Edit table: Days from 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 3 4 5 6 7 8 9 10 11 12 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 to 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 3 4 5 6 7 8 9 10 11 12 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 --> Refresh table Original table Last update on 27.11.2026 09:38 --> --> 
+- report 2.11.2: DATA - Average government bond yields weighted by outstanding amounts (period averages) --> Toggle navigation DE DE EN EN --> metadata close --> Excel
+    body: DATA - Average government bond yields weighted by outstanding amounts (period averages) --> Toggle navigation DE DE EN EN --> metadata close --> Excel CSV Average government bond yields weighted by outstanding amounts (period averages) Period average government bond yields averages % per annum May 26 3.166 June 26 3.138 July 26 3.152 Aug. 26 3.292 Sep. 26 3.458 Oct. 26 3.600 Q2 26 3.148 Q3 26 3.298 H2 24 2.694 H1 25 2.715 H2 25 2.796 H1 26 3.028 2023 3.000 2024 2.774 2025 2.756 &nbsp; Source: OeNB . &nbsp; Please also refer to the information on the method of calculation. The 2015 annual UDRB is based on the arithmetic mean of the daily SMR (until 31st March 2015) and UDRB (for the remainder of the year) values. Edit table: Years from 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 to 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 Half years from 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 to 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 Quarters from 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 3 4 to 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 3 4 Months from 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 3 4 5 6 7 8 9 10 11 12 to 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 1 2 3 4 5 6 7 8 9 10 11 12 --> Refresh table Original table Last update on 06.11.2026 09:26 --> --> 

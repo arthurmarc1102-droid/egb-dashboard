@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:46Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:46Z</last_update>
+</header>
+<groups>
+<group name="all data">
+<position id="VDBESEFAZSPIFAGAB" >
+<text lang="EN">Deposit facility</text>
+</position>
+<position id="VDBESSPITZEREFINZRNG" >
+<text lang="EN">Marginal lending facility</text>
+</position>
+</group>
+</groups>
+</content>

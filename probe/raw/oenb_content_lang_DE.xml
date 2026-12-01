@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:04:44Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:04:44Z</last_update>
+</header>
+<content>
+<element id="1" parent="0"> <text lang="DE">OeNB, Eurosystem und Monetärindikatoren</text> </element>
+<element id="11" parent="1"> <text lang="DE">Finanzkennzahlen der OeNB</text> </element>
+<element id="18" parent="1"> <text lang="DE">Fremdwährungsliquidität</text> </element>
+<element id="13" parent="1"> <text lang="DE">Geldmengen, Konsolidierte Bilanz der MFIs</text> </element>
+<element id="14" parent="1"> <text lang="DE">Kredite und Einlagen der MFIs</text> </element>
+<element id="100140001" parent="14"> <text lang="DE">Kreditentwicklung</text> </element>
+<element id="100140002" parent="14"> <text lang="DE">Kredite und Einlagen der MFIs</text> </element>
+<element id="2" parent="0"> <text lang="DE">Zinssätze und Wechselkurse</text> </element>
+<element id="22" parent="2"> <text lang="DE">Eurogeldmarkt- und Eurosystemzinssätze</text> </element>
+<element id="23" parent="2"> <text lang="DE">Zinssätze der Kreditinstitute</text> </element>
+<element id="24" parent="2"> <text lang="DE">Renditen österreichischer Bundesanleihen</text> </element>
+<element id="25" parent="2"> <text lang="DE">Wechselkurse</text> </element>
+<element id="2502" parent="25"> <text lang="DE">Effektive Wechselkursindizes des Euro</text> </element>
+<element id="2503" parent="25"> <text lang="DE">Referenzkurse der EZB</text> </element>
+<element id="2504" parent="25"> <text lang="DE">Währungen und Devisenkurse in anderen Ländern</text> </element>
+<element id="3" parent="0"> <text lang="DE">Finanzinstitutionen</text> </element>
+<element id="31" parent="3"> <text lang="DE">Kreditinstitute</text> </element>
+<element id="3101" parent="31"> <text lang="DE">Ausgewählte Bilanz- und G&amp;V-Daten</text> </element>
+<element id="318" parent="31"> <text lang="DE">Bausparkassen</text> </element>
+<element id="321" parent="31"> <text lang="DE">Strukturdaten</text> </element>
+<element id="3102" parent="31"> <text lang="DE">Betriebliche Vorsorgekassen</text> </element>
+<element id="3103" parent="31"> <text lang="DE">Auslandstochterbanken, die in österreichischen KI-Gruppen bzw. Bilanzkonzernen vollkonsolidiert werden</text> </element>
+<element id="3104" parent="31"> <text lang="DE">Aggregierte Eigenmittel, Vermögens- und Ertragslage</text> </element>
+<element id="32" parent="3"> <text lang="DE">Investmentfonds</text> </element>
+<element id="33" parent="3"> <text lang="DE">Pensionskassen</text> </element>
+<element id="34" parent="3"> <text lang="DE">Versicherungen</text> </element>
+<element id="35" parent="3"> <text lang="DE">Kreditrisikobehaftete Instrumente gemäß FinStab</text> </element>
+<element id="4" parent="0"> <text lang="DE">Wertpapiere</text> </element>
+<element id="41" parent="4"> <text lang="DE">Verzinsliche Wertpapiere</text> </element>
+<element id="6" parent="0"> <text lang="DE">Preise, Wettbewerbsfähigkeit</text> </element>
+<element id="7" parent="0"> <text lang="DE">Unternehmenskennzahlen und realwirtschaftliche Indikatoren</text> </element>
+<element id="74" parent="7"> <text lang="DE">Öffentliche Haushalte</text> </element>
+<element id="75" parent="7"> <text lang="DE">Realwirtschaftliche Indikatoren</text> </element>
+<element id="8" parent="0"> <text lang="DE">Gesamtwirtschaftliche Finanzierungsrechnung</text> </element>
+<element id="9" parent="0"> <text lang="DE">Außenwirtschaft</text> </element>
+<element id="901" parent="9"> <text lang="DE">Zahlungsbilanz und Internationale Vermögensposition</text> </element>
+<element id="902" parent="9"> <text lang="DE">Direktinvestitionen im Detail</text> </element>
+<element id="904" parent="9"> <text lang="DE">Portfolioinvestitionen im Detail</text> </element>
+<element id="905" parent="9"> <text lang="DE">Sonstige Investitionen</text> </element>
+<element id="97" parent="9"> <text lang="DE">Außenhandel und Tourismus</text> </element>
+</content>
+</content>
