@@ -8,7 +8,8 @@
   'use strict';
 
   // ===================================================================== 1. constants and state
-  const COUNTRIES = { DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria', PT: 'Portugal', EA: 'Euro area', EU: 'European Union' };   // EA and EU are not countries of the filter (see ORDER)
+  const COUNTRIES = { DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria', PT: 'Portugal', EA: 'Euro area', EU: 'European Union', FI: 'Finland', US: 'United States', GB: 'United Kingdom', JP: 'Japan' };   // only the eight of ORDER are countries of the filter
+  const ALWAYS = new Set(['EA', 'EU', 'FI', 'US', 'GB', 'JP']);          // items of these are shown whatever the countries selected
   const ORDER = ['DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'PT'];
   const REF = 'DE';                                   // spreads and boxes are quoted against Germany
   const SLOPES = [[2, 10], [5, 30], [2, 5], [5, 10], [10, 30], [2, 30]];
@@ -19,7 +20,7 @@
   const HORIZONS = { '1D': 1, '1W': 5, '1M': 21, 'YTD': 'ytd' };
   const HEAT_BP = { '1D': 10, '1W': 20, '1M': 40, 'YTD': 80 };           // change (bp) at which the tint saturates
   const HEAT_RET = { '1D': 0.5, '1W': 1, '1M': 2, 'YTD': 4 };            // same, for approximate returns (%)
-  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', custom: 'Custom' };
+  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', euro: 'Euro area', world: 'World', custom: 'Custom' };
   // Sections: id -> [label, what the screen is for, filters it uses]
   const TAB = {
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
@@ -47,7 +48,7 @@
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const COL = {};                                     // resolved colours, filled at start-up
-  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null, eurosystem: null };
+  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null, eurosystem: null, world: null, eacurve: null };
   let U = [];                                         // universe of structures built from the yield series
   let BYID = new Map();
 
@@ -266,7 +267,8 @@
   const DC = () => S.countries.filter(hasDaily);       // selected countries that have daily yields
   const andList = n => (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(''));
   const dailyNames = () => andList(ORDER.filter(hasDaily).map(c => COUNTRIES[c]));
-  const visible = () => U.filter(u => u.cat === 'custom' || u.country === 'EA' || u.country === 'EU' || shown(u.country));     // EA, EU: euro area and European Union items, shown whatever the countries selected
+  const visible = () => U.filter(u => u.cat === 'custom' || ALWAYS.has(u.country) || shown(u.country));
+  const ranked = u => u.cat !== 'outright' && u.cat !== 'world' && !u.level;        // what the z-score lists of the brief and the monitor rank: the other markets stay in the RV screen
   const tenorsAvail = () => [...new Set(U.filter(u => u.cat === 'outright').map(u => u.tenor))].sort((a, b) => a - b);
   const level = u => num(u.values[u.values.length - 1], u.unit === 'pct' ? (u.decimals || 3) : 1);
   const unitLabel = u => (u.unit === 'pct' ? '%' : 'bp');
@@ -419,10 +421,10 @@
     const curves = o.curves.filter(c => c.points.length);
     if (!curves.length) { host.append(h('div', { class: 'empty' }, 'No curve points loaded for the selected countries.')); return; }
     const main = curves.filter(c => !c.faded);
-    if (main.length > 1) host.append(h('div', { class: 'legend' }, main.map(c => h('span', null, h('i', { style: 'background:' + c.color }), c.name)),
+    if (main.length > 1) host.append(h('div', { class: 'legend' }, main.map(c => h('span', null, h('i', { style: 'background:' + (c.dash ? `repeating-linear-gradient(90deg, ${c.color} 0 4px, transparent 4px 7px)` : c.color) }), c.name)),
       curves.some(c => c.faded) ? h('span', null, h('i', { style: 'background:' + COL.ink3 + ';opacity:.6' }), o.fadedLabel) : null));
     const W = Math.max(260, Math.floor(host.clientWidth || 600)), H = fillHeight(host, o.height || 260), m = { t: 12, r: 16, b: 34, l: 42 };
-    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Yield curves by maturity');
+    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', o.label || 'Yield curves by maturity');
     const tenors = [...new Set(curves.flatMap(c => c.points.map(p => p.t)))].sort((a, b) => a - b);
     const x = d3.scalePoint().domain(tenors).range([m.l + 14, W - m.r - 14]);
     const vals = curves.flatMap(c => c.points.map(p => p.v)); let lo = d3.min(vals), hi = d3.max(vals); if (lo === hi) { lo -= .1; hi += .1; }
@@ -436,7 +438,7 @@
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b + .5).attr('y2', H - m.b + .5).attr('stroke', COL.axis);
     const line = d3.line().x(p => x(p.t)).y(p => y(p.v));
     for (const c of curves) {
-      svg.append('path').attr('d', line(c.points)).attr('fill', 'none').attr('stroke', c.color).attr('stroke-width', c.faded ? 1.25 : 2).attr('opacity', c.faded ? .45 : 1).attr('stroke-linejoin', 'round');
+      svg.append('path').attr('d', line(c.points)).attr('fill', 'none').attr('stroke', c.color).attr('stroke-width', c.faded ? 1.25 : 2).attr('opacity', c.faded ? .45 : 1).attr('stroke-linejoin', 'round').attr('stroke-dasharray', c.dash ? '5 3' : null);
       if (!c.faded) svg.append('g').selectAll('circle').data(c.points).join('circle').attr('cx', p => x(p.t)).attr('cy', p => y(p.v)).attr('r', 4).attr('fill', c.color).attr('stroke', COL.surface).attr('stroke-width', 2);
     }
     const tip = tooltip(host), hair = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', COL.ink2).attr('opacity', 0);
@@ -615,7 +617,7 @@
   }
   function panelExtremes(span, k) {
     const n = WINDOWS[S.win];
-    const list = visible().filter(u => u.cat !== 'outright' && !u.level).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z)).slice(0, k || 9);
+    const list = visible().filter(ranked).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z)).slice(0, k || 9);
     const body = list.length ? h('div', { class: 'zlist' }, list.map(({ u, st }) => [
       h('a', { class: 'zn', href: '#rv', title: u.long, onclick: e => { e.preventDefault(); go('rv', { rvSel: u.id, rvCat: 'all' }); } }, u.name),
       h('div', { class: 'ztrack' }, h('div', { class: 'zbar ' + (st.z >= 0 ? 'pos' : 'neg'), style: `width:${(50 * Math.min(3, Math.abs(st.z)) / 3).toFixed(1)}%` })),
@@ -670,7 +672,7 @@
       panelByMaturity(focus, 's7'), multi && sp && mo ? panelMonthly('s5') : !multi && mo ? panelMonthly('s5') : panelExtremes('s5'),
       panelShape(), multi && sp && mo || !multi && mo ? panelExtremes('s6') : null,
       sp ? panelSpreadChart() : mo ? panelMonthlyChart('p-monthly-chart', 's6') : null, panelAuctionsMini(), panelBlotterMini(),
-      sp && mo ? panelMonthlyChart('p-monthly-chart', 's12') : null);
+      sp && mo ? panelMonthlyChart('p-monthly-chart', 's12') : null, panelWorld());
   }
 
   // ---------- 7.2 curves
@@ -699,7 +701,7 @@
         draw: host => lineChart(host, { series: slSeries, decimals: 1, unit: 'bp', label: 'Slope history by country' }), table: () => seriesTable(slSeries, 1) })
         : panel({ id: 'p-slope-hist', span: 's6', title: 'Slopes and butterflies' }, h('div', { class: 'empty' }, 'Slopes and butterflies need at least two maturities per country. Only one maturity is loaded so far.')),
       hasSpreads() ? panelSpreadChart('p-spread-hist', 's6') : panelMonthlyChart('p-monthly-chart', 's6'),
-      hasSpreads() && monthly().length ? panelMonthlyChart('p-monthly-chart', 's12') : null);
+      hasSpreads() && monthly().length ? panelMonthlyChart('p-monthly-chart', 's12') : null, panelsEuroCurves());
   }
 
   // ---------- 7.3 RV screen
@@ -1049,6 +1051,7 @@
 /*__INFLATION__*/
 /*__STIR__*/
 /*__EUROSYSTEM__*/
+/*__WORLD__*/
   // ---------- 7.6 auctions
   function viewAuctions() {
     const A = DATA.auctions;
@@ -1195,16 +1198,16 @@
 
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
-    Object.assign(COL, { EA: css('--ink-2'), EU: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
-    const [market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir', 'eurosystem'].map(loadJSON));
-    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem });
+    Object.assign(COL, { EA: css('--ink-2'), EU: css('--ink-2'), FI: css('--ink-2'), US: css('--ink-2'), GB: css('--ink-2'), JP: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
+    const [market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem, world, eacurve] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir', 'eurosystem', 'world', 'eacurve'].map(loadJSON));
+    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir, eurosystem, world, eacurve });
     if (!market || !market.series || !market.series.length) {
       root().replaceChildren(h('div', { class: 'grid' }, panel({ id: 'p-missing', title: 'Market data did not load' },
         h('div', { class: 'empty' }, 'The page could not read its data file, so there is nothing to show yet. Check the connection and reload. If it still fails, the daily update may be running: try again in a few minutes.'),
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), eaStructures(eacurve), worldStructures(world)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];

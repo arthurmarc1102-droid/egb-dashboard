@@ -89,10 +89,35 @@ if os.path.exists(_sp):
     for k, arr in (_H.get("spreads") or {}).items():
         c, t = k.split("_"); pts = [(d, v) for d, v in zip(_H["dates"], arr) if v is not None]
         add(id=f"SS_{c}_{t}Y", name=f"{c} {t}Y swap spread", cat="swap", country=c, unit="bp", dates=[d for d, _ in pts], values=[v for _, v in pts])
+# euro area curves of the ECB, when their file exists: par yields of the two curves (levels), their slopes and the difference all issuers minus AAA
+_ep = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "eacurve.json")
+if os.path.exists(_ep):
+    _E = json.load(open(_ep)); _by = {}; _nm = {"AAA": "AAA", "ALL": "all"}
+    for c in _E.get("curves", []):
+        _by[c["code"]] = {tn: dict(zip(c["dates"], c["par"][str(tn)])) for tn in (2, 5, 10, 30) if str(tn) in c["par"]}
+        for tn, m in _by[c["code"]].items(): add(id=f"EA_{c['code']}_{tn}Y", name=f"EA {_nm[c['code']]} {tn}Y", cat="euro", level=True, country="EA", tenor=tn, unit="pct", dec=3, dates=c["dates"], values=c["par"][str(tn)])
+        for fw in ("1Y1Y", "5Y5Y"):
+            if fw in c["forward"]: add(id=f"EA_{c['code']}_{fw}", name=f"EA {_nm[c['code']]} {fw.lower()}", cat="euro", level=True, country="EA", unit="pct", dec=3, dates=c["dates"], values=c["forward"][fw])
+        for a, b in ((2, 10), (10, 30)):
+            if a in _by[c["code"]] and b in _by[c["code"]]:
+                ds, v = joined([_by[c["code"]][a], _by[c["code"]][b]], lambda p, q: (q - p) * 100); add(id=f"EA_{c['code']}_{a}s{b}s", name=f"EA {_nm[c['code']]} {a}s{b}s", cat="euro", country="EA", legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
+    if "AAA" in _by and "ALL" in _by:
+        for tn in (2, 5, 10, 30):
+            if tn in _by["AAA"] and tn in _by["ALL"]:
+                ds, v = joined([_by["ALL"][tn], _by["AAA"][tn]], lambda p, q: (p - q) * 100); add(id=f"EA_ALL-AAA_{tn}Y", name=f"EA all{DASH}AAA {tn}Y", cat="euro", country="EA", tenor=tn, unit="bp", dates=ds, values=v)
+# other markets (Finland, United States, United Kingdom, Japan), when their file exists: yields (levels) and spreads to the German yield of the same source.
+# They are in the universe but not in the z-score ranking of the brief (category "world").
+_wp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "world.json")
+if os.path.exists(_wp):
+    _W = json.load(open(_wp)); _refs = {r["id"]: dict(zip(r["dates"], r["values"])) for r in _W.get("refs", [])}
+    for s in _W.get("series", []):
+        add(id=s["id"], name=f"{s['country']} {s['tenor']}Y", cat="world", level=True, country=s["country"], tenor=s["tenor"], unit="pct", dec=3, dates=s["dates"], values=s["values"])
+        if s.get("ref") in _refs:
+            ds, v = joined([dict(zip(s["dates"], s["values"])), _refs[s["ref"]]], lambda p, q: (p - q) * 100); add(id=f"{s['country']}-DE_{s['tenor']}Y", name=f"{s['country']}{DASH}DE {s['tenor']}Y", cat="world", country=s["country"], tenor=s["tenor"], unit="bp", dates=ds, values=v)
 BY = {u["id"]: u for u in U}
 CLOSE = max(u["dates"][-1] for u in U if u["cat"] == "outright")
 SEL = [c for c in P["countries"] if any(u["country"] == c and u["cat"] == "outright" for u in U)]
-VIS = [u for u in U if u["country"] in P["countries"] or u["country"] in ("EA", "EU")]     # euro area and European Union items are shown whatever the countries selected
+VIS = [u for u in U if u["country"] in P["countries"] or u["country"] in ("EA", "EU", "FI", "US", "GB", "JP")]     # items of these are shown whatever the countries selected
 N, LABEL = P["win"], P["label"]
 
 def change(u, k=1): return (u["values"][-1] - u["values"][-1 - k]) * (100 if u["unit"] == "pct" else 1)
@@ -134,7 +159,7 @@ def shape_sentence(c):
     if f: d = change(f); parts.append(f"{f['legs']} fly {lv(f['values'][-1])} bp, {'unchanged' if still(d) else 'belly ' + bpw(d) + (' cheaper' if d > 0 else ' richer')}")
     return f"{NAME[c]} {'; '.join(parts)}." if parts else None
 def ranked_z():
-    r = [(u, stats(u)) for u in VIS if u["cat"] != "outright" and not u.get("level")]; r = [(u, s) for u, s in r if s and s["z"] == s["z"]]
+    r = [(u, stats(u)) for u in VIS if u["cat"] not in ("outright", "world") and not u.get("level")]; r = [(u, s) for u, s in r if s and s["z"] == s["z"]]
     return sorted(r, key=lambda x: -abs(x[1]["z"]))
 def future_sentence():
     p = next((x for x in F.get("products", []) if x["code"] == "FGBL"), None)

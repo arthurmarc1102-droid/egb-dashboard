@@ -296,6 +296,42 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
   await sp.close();
 }
+// ---- other markets (monitor) and euro area curves of the ECB (curves): levels as in the data files, differences redone here
+const WLD = readData('world'), hasWorld = !!(WLD && (WLD.series || []).length), EAC = readData('eacurve'), hasEa = !!(EAC && (EAC.curves || []).length === 2);
+if (!hasWorld) out.push('other markets: no data file, the panel is hidden and its checks are skipped');
+if (!hasEa) out.push('euro area curves: no data file, the panels are hidden and their checks are skipped');
+if (hasWorld || hasEa) for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const wp = await newPage(vp), M = '−';
+  const fx = (x, d, sign) => { const s = Math.abs(x).toFixed(d), zero = Number(s) === 0; return (x < 0 && !zero ? M : (sign && !zero ? '+' : '')) + s; };
+  const cells = sel => wp.$$eval(sel + ' tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
+  const lastCommon = (a, b, f) => { const mb = new Map(b.dates.map((d, i) => [d, b.values[i]])); for (let i = a.dates.length - 1; i >= 0; i--) if (mb.has(a.dates[i])) return f(a.values[i], mb.get(a.dates[i])); return NaN; };
+  await wp.goto('http://localhost:8765/'); await wp.waitForSelector('#spaces button', { timeout: 20000 }); await wp.waitForTimeout(500);
+  if (hasWorld) {
+    const w = vp.width + 'px other markets'; await nav(wp, 'monitor'); await wp.waitForSelector('#p-world');
+    const rows = await cells('#p-world'), want = ['FI', 'US', 'GB', 'JP'].map(c => WLD.series.find(s => s.id === c + '_10Y')).filter(Boolean), bad = [];
+    want.forEach((s, i) => { const c = rows[i] || [], ref = WLD.refs.find(r => r.id === s.ref), sp = fx(lastCommon(s, ref, (a, b) => (a - b) * 100), 1) + ' bp';
+      if (!(c[0] || '').startsWith(s.country) || c[1] !== fx(s.values[s.values.length - 1], 3) + ' %' || c[5] !== sp) bad.push(`${s.id}: page ${c[1]} and ${c[5]}, file ${s.values[s.values.length - 1]} and ${sp}`); });
+    check(rows.length === want.length && !bad.length, `${w}: ${rows.length} markets, 10-year yield equal to the data file and spread to Germany equal to a second calculation${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+    const wide = await wp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+    await wp.click('#p-world tbody tr:nth-child(2)'); await wp.waitForTimeout(500);
+    check(await wp.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"]')), `${w}: a row opens its spread in the RV screen`);
+  }
+  if (hasEa) {
+    const w = vp.width + 'px euro area curves'; await nav(wp, 'curves'); await wp.waitForSelector('#p-ea-table');
+    const A = EAC.curves.find(c => c.code === 'AAA'), B = EAC.curves.find(c => c.code === 'ALL'), rows = (await cells('#p-ea-table')).filter(r => /^\d+Y$/.test(r[0])), bad = [];
+    [2, 5, 10, 30].forEach((t, i) => { const c = rows[i] || [], a = { dates: A.dates, values: A.par[t] }, b = { dates: B.dates, values: B.par[t] }, sp = fx(lastCommon(b, a, (x, y) => (x - y) * 100), 1) + ' bp';
+      if (c[0] !== t + 'Y' || c[1] !== fx(a.values[a.values.length - 1], 3) + ' %' || c[3] !== fx(b.values[b.values.length - 1], 3) + ' %' || c[5] !== sp) bad.push(`${t}Y: page ${c[1]} ${c[3]} ${c[5]}, file ${a.values[a.values.length - 1]} ${b.values[b.values.length - 1]} ${sp}`); });
+    check(rows.length === 4 && !bad.length, `${w}: 4 maturities, par yields of the two curves equal to the data file and their difference equal to a second calculation${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+    const charts = await wp.$$eval('#p-ea-curve svg, #p-ea-spread svg', x => x.length);
+    check(charts === 2, `${w}: curve snapshot and history of the difference drawn (${charts} charts)`);
+    const wide = await wp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+    await wp.click('#p-ea-table tbody tr:nth-child(3)'); await wp.waitForTimeout(500);
+    check(await wp.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"]')), `${w}: a row opens the difference in the RV screen`);
+  }
+  await wp.close();
+}
 // ---- Eurosystem holdings: the table shows the figures of data/eurosystem.json, the sums are redone here
 if (!hasEs) out.push('Eurosystem holdings: no data file, the section is hidden and its checks are skipped');
 else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {

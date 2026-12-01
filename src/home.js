@@ -58,7 +58,7 @@
     if (i < text.length) out.push(text.slice(i));
     return out;
   }
-  const stretched = n => visible().filter(u => u.cat !== 'outright' && !u.level).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z));
+  const stretched = n => visible().filter(ranked).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z));
   function futureSentence() {
     const F = DATA.futures, p = F && F.products && F.products.find(x => x.code === 'FGBL'), c0 = p && p.contracts[0]; if (!c0) return null;
     const ctd = (c0.basket || []).find(x => x.ctd);
