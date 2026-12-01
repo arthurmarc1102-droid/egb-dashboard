@@ -60,10 +60,20 @@
   }
   const stretched = n => visible().filter(ranked).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z));
   function futureSentence() {
-    const F = DATA.futures, p = F && F.products && F.products.find(x => x.code === 'FGBL'), c0 = p && p.contracts[0]; if (!c0) return null;
+    const F = DATA.futures, p = F && F.products && F.products.find(x => x.code === 'FGBL'); if (!p || !p.contracts.length) return null;
+    const c0 = (F.active && p.contracts.find(x => x.expiry.startsWith(F.active))) || p.contracts[0];          // the contract month followed: the one with the larger open interest
     const ctd = (c0.basket || []).find(x => x.ctd);
     return `Bund future ${c0.label} settled at ${num(c0.settle, 2)}` + (ctd ? `; cheapest to deliver ${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}, implied repo ${num(ctd.implied_repo, 2)} %` : '') +
       (F.asof && F.asof !== lastDate() ? ` (settlement of ${fShort(parseD(F.asof))})` : '') + '.';
+  }
+
+  /** What the ECB dated futures price: the next decision, and the total to the last period Eurex lists (data/stir.json).
+      A statement of settlement prices, not a view: these contracts have no open interest, and the short-rate screen says so. */
+  function ecbSentence() {
+    const K = DATA.stir, ms = (K && K.meetings) || [], m = ms.find(x => x.meeting); if (!m) return null;
+    const last = ms[ms.length - 1], word = v => (still(v) ? 'no change' : `${bp(v)} bp`);
+    return `Eurex futures price ${word(m.step)} for the ECB decision of ${fShort(parseD(m.meeting))}` + (last !== m ? `, ${word(last.cum)} in total by ${fMonY(parseD(last.start))}` : '')
+      + (K.asof !== lastDate() ? ` (settlement of ${fShort(parseD(K.asof))})` : '') + '.';
   }
 
   // ---------- what comes next: auctions of the selected countries, the next ECB decision, first-tier euro-area data
@@ -183,12 +193,17 @@
   function panelFuturesMini(span) {
     const F = DATA.futures;
     if (!F || !F.products || !F.products.length) return panel({ id: 'p-fut-mini', span, title: 'Bond futures' }, h('div', { class: 'empty' }, 'Futures data is not loaded. It comes back with the next daily update.'));
-    const rows = F.products.filter(p => p.contracts.length).map(p => { const c = p.contracts[0], ctd = (c.basket || []).find(x => x.ctd);
-      return h('tr', { class: 'click', onclick: () => go('futures', { futSel: p.code + ' ' + c.label }) }, h('td', null, h('span', { class: 'name' }, p.name), ' ', h('span', { class: 'muted' }, c.label)), h('td', { class: 'lvl' }, num(c.settle, 2)),
+    // the contract month followed (larger open interest in the Bund), for the futures the market holds: a thin contract is on the futures screen only
+    const pick = p => (F.active && p.contracts.find(x => x.expiry.startsWith(F.active))) || p.contracts[0];
+    const list = F.products.filter(p => p.contracts.length).map(p => ({ p, c: pick(p) })).filter(x => x.c.open_interest >= FIRM_OI);
+    const rows = list.map(({ p, c }) => { const ctd = (c.basket || []).find(x => x.ctd), H = c.implied, L = H ? H.yield.length - 1 : -1, d1 = L > 0 && H.dates[L] === F.asof ? (H.yield[L] - H.yield[L - 1]) * 100 : NaN;
+      return h('tr', { class: 'click', onclick: () => go('futures', { futSel: p.code + ' ' + c.label }) }, h('td', null, h('span', { class: 'name' }, p.name), ' ', h('span', { class: 'muted' }, c.label)),
+        h('td', { class: 'lvl' }, num(c.settle, HALF_TICK.includes(p.code) ? 3 : 2)), h('td', null, L >= 0 && H.dates[L] === F.asof ? num(H.yield[L], 3) + ' %' : DASH),
+        Number.isFinite(d1) ? heatCell(bp(d1), d1, HEAT_BP['1D']) : h('td', { class: 'muted' }, DASH),
         h('td', null, ctd ? `${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}` : DASH), h('td', null, ctd ? num(ctd.implied_repo, 2) + ' %' : DASH), h('td', null, ctd ? num(ctd.net_basis, 3) : DASH)); });
-    return panel({ id: 'p-fut-mini', span, title: 'Bond futures', sub: F.asof ? 'Eurex settlement, ' + day(F.asof) : null, tools: h('a', { href: '#futures' }, 'Baskets and basis'),
-      foot: 'Cheapest to deliver = highest implied repo. Basis is indicative: bond prices are midday reference prices, futures settle at 17:15 CET.' },
-      h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Front contract', 'Settle', 'Cheapest to deliver', 'Implied repo', 'Net basis'].map(x => h('th', null, x)))), h('tbody', null, rows))));
+    return panel({ id: 'p-fut-mini', span, title: 'Bond futures', sub: F.asof ? 'Eurex settlement, ' + day(F.asof) : null, tools: h('a', { href: '#futures' }, 'Baskets, basis and roll'),
+      foot: 'Implied yield = lowest forward yield of the deliverable bonds at the invoice price. Cheapest to deliver = highest implied repo, for the German contracts only (no free price by bond elsewhere). Basis is indicative: bond prices are midday reference prices, futures settle at 17:15 CET.' },
+      h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Contract', 'Settle', 'Implied yield', '1D bp', 'Cheapest to deliver', 'Implied repo', 'Net basis'].map(x => h('th', null, x)))), h('tbody', null, rows))));
   }
   function panelResultsMini(span) {
     const A = DATA.auctions, res = A ? (A.results || []).filter(a => shown(a.country)).slice(0, 4) : [];
@@ -212,6 +227,7 @@
     const top = stretched(n)[0];
     if (top) lines.push(['Stretched', link('Stretched', 'rv', { rvSel: top.u.id, rvCat: 'all' }), `${top.u.name} is the most stretched level on a ${S.win} window: z-score ${num(top.st.z, 2, true)}, percentile ${num(top.st.pct, 0)}.`]);
     const fut = futureSentence(); if (fut) lines.push(['Futures', link('Futures', 'futures'), fut]);
+    const ecb = ecbSentence(); if (ecb) lines.push(['ECB', link('ECB', 'stir'), ecb]);
     const nxt = nextSentence(); if (nxt) lines.push(['Next', link('Next', 'blotter'), nxt]);
     const note = h('section', { class: 'panel note s5', id: 'p-note' },
       h('h2', { class: 'kicker' }, 'Daily note, ' + fDow(parseD(lastDate()))),

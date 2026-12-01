@@ -173,7 +173,8 @@ def ranked_z():
 def future_sentence():
     p = next((x for x in F.get("products", []) if x["code"] == "FGBL"), None)
     if not p or not p["contracts"]: return None
-    c0 = p["contracts"][0]; ctd = next((b for b in c0.get("basket", []) if b.get("ctd")), None)
+    c0 = next((c for c in p["contracts"] if F.get("active") and c["expiry"].startswith(F["active"])), p["contracts"][0])       # the contract month followed
+    ctd = next((b for b in c0.get("basket", []) if b.get("ctd")), None)
     return (f"Bund future {c0['label']} settled at {num(c0['settle'], 2)}"
             + (f"; cheapest to deliver {num(ctd['coupon'], 2)}% {dt.date.fromisoformat(ctd['maturity']).strftime('%b %Y')}, implied repo {num(ctd['implied_repo'], 2)} %" if ctd else "")
             + (f" (settlement of {short(F['asof'])})" if F.get("asof") and F["asof"] != CLOSE else "") + ".")
@@ -203,6 +204,16 @@ lines["Curve"] = shape_sentence(focus)
 rz = ranked_z()
 if rz: lines["Stretched"] = f"{rz[0][0]['name']} is the most stretched level on a {LABEL} window: z-score {num(rz[0][1]['z'], 2, True)}, percentile {num(rz[0][1]['pct'], 0)}."
 lines["Futures"] = future_sentence()
+def ecb_sentence():
+    """What the ECB dated futures price, from the short-rate file next to the market file: the next decision and the total to the last period listed."""
+    if not os.path.exists(_sp): return None
+    K = json.load(open(_sp)); ms = K.get("meetings") or []; m = next((x for x in ms if x.get("meeting")), None)
+    if not m: return None
+    last = ms[-1]; word = lambda v: "no change" if still(v) else f"{bp(v)} bp"
+    return (f"Eurex futures price {word(m['step'])} for the ECB decision of {short(m['meeting'])}"
+            + (f", {word(last['cum'])} in total by {dt.date.fromisoformat(last['start']).strftime('%b %Y')}" if last is not m else "")
+            + (f" (settlement of {short(K['asof'])})" if K["asof"] != CLOSE else "") + ".")
+lines["ECB"] = ecb_sentence()
 tenors = [t for t in LADDER if any(f"{c}_{t}Y" in BY for c in SEL)]
 ladder = []
 for c in SEL:
