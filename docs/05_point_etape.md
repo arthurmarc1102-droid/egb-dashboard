@@ -24,7 +24,7 @@ Soirée et nuit :
 
 1. **Relecture indépendante de tout le site** par un agent qui n'avait pas vu la construction. Aucune formule fausse. 7 points sérieux et 10 points moyens de présentation, tous corrigés sauf ce qui dépend d'Arthur (section 4). Tableau des corrections dans le journal.
 2. **Base et portage au bon taux de financement** : base nette et repo implicite financés jusqu'à la livraison au taux €STR à terme (futures datés BCE), coupon réinvesti ; portage financé au swap €STR de l'horizon.
-3. **Taux allemands à 4 décimales** au lieu de 2, recalculés à partir des paramètres de courbe publiés par la Bundesbank ; chaque valeur est gardée seulement si elle s'arrondit au chiffre publié (45 225 valeurs depuis 2015).
+3. **Taux allemands à 4 décimales** au lieu de 2, recalculés à partir des paramètres de courbe publiés par la Bundesbank ; chaque valeur est gardée seulement si elle s'arrondit au chiffre publié (45 180 valeurs depuis 2015).
 4. **France en clôture** (rendement benchmark, Riksbank) à côté du TEC : spread France–Allemagne clôture contre clôture, une seule source.
 5. **Chaque spread prend la jambe allemande de la même heure** : mesuré, le Portugal est une clôture (corrélation 0,82 avec l'allemand de clôture, 0,49 avec la courbe de midi).
 6. **Écran Bonds** : chaque obligation allemande (67 titres) contre la courbe Bundesbank du même jour. Écart moyen +0,05 pb, écart quadratique 2,8 pb : la méthode est juste sur toute la courbe. Historique de 250 jours, z-score, spread entre deux titres, CTD signalés. Les écarts sont aussi dans l'écran RV et les backtests.

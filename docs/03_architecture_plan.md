@@ -30,7 +30,7 @@ data/options.json     options sur futures : volatilités implicites, smile, hist
 data/inflation.json   obligations allemandes indexées : taux réels, points morts, IPCH hors tabac
 data/stir.json        futures de taux courts : décisions BCE, swaps €STR, swap spreads
 data/bills.json       bons du Trésor belges et espagnols contre les swaps
-data/eacurve.json     courbes zone euro de la BCE (AAA, tous émetteurs)
+data/eacurve.json     courbes zone euro de la BCE (AAA, tous émetteurs) ; taux zéro-coupon et à terme allemands
 data/world.json       rendements benchmark de clôture : France, Finlande, États-Unis, Royaume-Uni, Japon (5 et 10 ans)
 data/bonds.json       obligations allemandes une par une : rendement publié, rendement sur la courbe, écart, historique
 data/eurosystem.json  détentions de l'Eurosystème par pays et par mois
@@ -74,8 +74,8 @@ Groupes : `yield` (quotidien, par pays et maturité), `yield_m` (10 ans mensuel 
 | Régression | moindres carrés sur les variations quotidiennes en pb, sur les jours communs |
 | Rendement approché | −duration modifiée × variation de taux + portage du taux ; duration d'une obligation au pair à coupon annuel ; ni roll-down ni convexité |
 | Base brute | prix pied de coupon − facteur de conversion × cours du future |
-| Repo implicite | ((future × facteur + coupon couru à la livraison) / (prix + coupon couru au règlement) − 1) × 360 / jours |
-| Base nette | base brute − portage, avec un financement à l'€STR (pas un taux de repo) |
+| Repo implicite | taux r tel que (prix + coupon couru) × (1 + r × j1/360) = future × facteur + coupon couru à la livraison + coupon payé en route × (1 + r × j2/360) ; non affiché dans les 17 jours avant la livraison |
+| Base nette | base brute − portage ; portage = revenu de coupon (exact/exact) − financement du prix coupon couru inclus au taux €STR à terme jusqu'à la livraison (futures datés BCE), pas à un taux de repo |
 | CTD | obligation au repo implicite le plus élevé |
 | Taux implicite d'un future | plus bas des taux à terme des obligations du panier au prix de facturation (cours × facteur) à la date de livraison |
 | Roll | part de la position ouverte du mois suivant dans les deux mois ; écart de prix échéance proche moins suivante |
@@ -83,8 +83,13 @@ Groupes : `yield` (quotidien, par pays et maturité), `yield_m` (10 ans mensuel 
 | Point mort d'inflation | taux nominal de l'obligation comparable moins taux réel de l'indexée |
 | Décision BCE dans les prix | niveau au jour le jour de la période de réserves qui suit la réunion moins celui de la période d'avant (futures datés BCE) |
 | Swap €STR | chaîne des futures €STR 3 mois en facteurs d'actualisation, correction de convexité (Ho-Lee), taux au pair annuel ; sous un an, taux simple sur le chemin au jour le jour |
-| Swap spread, spread de bon | taux de l'obligation ou du bon moins taux de swap de même maturité |
+| Yield to swap, spread de bon | taux de l'obligation moins taux de swap de même maturité ramené en base obligataire (× 365/360) ; positif = l'obligation rapporte plus que le swap. Bon : taux du bon moins taux simple du swap |
+| Portage (tableau carry) | (taux − financement) × horizon / duration restante à l'horizon ; financement = swap €STR de l'horizon en base obligataire |
 | Courbes BCE | taux au pair à coupon annuel et taux à terme calculés à partir des 6 paramètres de Svensson publiés |
+| Taux allemand au pair (4 décimales) | (1 − d(T)) / (d(1) + … + d(T)), d(t) = (1 + z(t))^−t, z = taux zéro-coupon de la courbe Bundesbank (6 paramètres, capitalisation annuelle) ; gardé si l'arrondi égale le chiffre publié |
+| Taux à terme allemand | (d(s) / d(s + a))^(1/a) − 1 |
+| Écart d'une obligation à la courbe | rendement publié − rendement du prix obtenu en actualisant ses flux sur la courbe du jour, en pb ; positif = bon marché |
+| Jour de courbe écarté | au moins 8 obligations, et écart moyen au-delà de 3 pb ou écart quadratique au-delà de 7 pb |
 
 Couleurs : rouge = taux plus haut, spread plus large, niveau bon marché (cheap) ; bleu = l'inverse (rich). Une couleur fixe par pays.
 
@@ -111,7 +116,7 @@ Ce chargement initial a été fait à la main, une fois. Depuis le 20/11/2026 to
 ## 5. Hébergement et mise à jour (en place depuis le 20/11/2026)
 
 - Dépôt GitHub public `arthurmarc1102-droid/egb-dashboard`. GitHub Pages sert `index.html` et `data/`. Coût : zéro.
-- GitHub Actions (`.github/workflows/update.yml`) lance le pipeline chaque jour ouvré vers 19 h 17 et 6 h 23 UTC, et à chaque envoi de code : téléchargement, contrôles des données, contrôle de la page dans un navigateur, comparaison avec les calculs Python indépendants, puis publication. Un passage dure 8 à 12 minutes.
+- GitHub Actions (`.github/workflows/update.yml`) lance le pipeline chaque jour ouvré vers 19 h 17 et 6 h 23 UTC, et à chaque envoi de code : téléchargement, contrôles des données, contrôle de la page dans un navigateur, comparaison avec les calculs Python indépendants, puis publication. Un passage dure 7 à 9 minutes.
 - Le dépôt sert aussi d'archive. C'est nécessaire : Eurex ne sert qu'environ 44 séances, les flux d'actualités 10 à 20 éléments, les paniers livrables ne sont pas historisés.
 - `.github/workflows/probe.yml` lance `pipeline/probe.py` : un test de téléchargement, dont le rapport est écrit dans `probe/report.md`. Toute nouvelle source passe par là avant d'être utilisée.
 
@@ -132,7 +137,7 @@ Ce chargement initial a été fait à la main, une fois. Depuis le 20/11/2026 to
 - Carry et roll-down, ACP, backtests, rich/cheap de la courbe : faits le 21/11. Rich/cheap titre par titre pour l'Allemagne (écran Bonds) : fait le 01/12.
 - Inflation : obligations allemandes indexées (taux réels, points morts). Manque : OATi, OAT€i, BTP€i (pas de prix gratuit).
 - Taux courts : décisions BCE dans les prix, swaps €STR calculés (1 mois à 5 ans), swap spreads, bons belges et espagnols contre swaps. Les fixings Euribor ne sont pas affichés (licence EMMI). Pas de swaps cotés.
-- Ajouts hors plan : courbes zone euro de la BCE, autres marchés (Finlande, États-Unis, Royaume-Uni, Japon), détentions de l'Eurosystème.
+- Ajouts hors plan : courbes zone euro de la BCE, taux à terme allemands, rendements de clôture (France, Finlande, États-Unis, Royaume-Uni, Japon), détentions de l'Eurosystème, contrôle quotidien de la courbe allemande par ses obligations.
 
 ## 7. Décisions à prendre (Arthur)
 
@@ -230,7 +235,7 @@ Un agent qui n'avait pas vu la construction a relu tout le site (données, formu
 | F2. Financement au taux €STR du jour au lieu du taux à terme | Base : financement jusqu'à la livraison au chemin du taux au jour le jour dans les prix des futures datés BCE (déc. 2,446 %, mars 2,656 %), coupon réinvesti, revenu de coupon en exact/exact. Portage : financement au taux de swap €STR de l'horizon (1 mois à 1 an), ramené en base obligataire (× 365/360), duration restante à l'horizon |
 | F3. Spreads qui mélangent des heures différentes | Mesuré sur 500 jours (corrélation des variations quotidiennes avec la courbe Bundesbank de midi / avec le rendement allemand de clôture de la Riksbank) : France 0,78 / 0,33, Belgique 0,71 / 0,58, Espagne 0,57 / 0,32, Portugal 0,49 / 0,82, Pays-Bas 0,46 / 0,96. Le Portugal est donc une clôture : son spread à 5 et 10 ans utilise désormais l'allemand de clôture. Une box prend ses deux jambes allemandes à la même source. La France est ajoutée en clôture (ci-dessous) |
 | F4. Backtests : « sans anticipation » trop fort, scan qui classe des artefacts, mauvais points néerlandais | Formulation retirée ; avertissement quand la structure mélange deux fixings ou une source publiée en retard (Espagne 2 jours, Portugal 1 semaine) ; étiquette « two fixings » dans le scan ; 8 valeurs néerlandaises aberrantes écartées par une règle écrite (écart au rendement allemand de la même source qui saute de 12 pb ou plus pendant un ou deux jours puis revient), listées dans le journal du passage |
-| F5. Tableau des sources plus large que son panneau | Remplacé par une liste ; les paires de panneaux trop étroites passent en pleine largeur entre 1181 et 1380 px ; nouveau contrôle : aucun tableau ne dépasse son panneau de plus de 120 px à 1440 px |
+| F5. Tableau des sources plus large que son panneau | Remplacé par une liste ; les paires de panneaux trop étroites passent en pleine largeur entre 1181 et 1380 px ; nouveau contrôle : aucun tableau ne dépasse son panneau de plus de 200 px à 1440 px (la police de secours en ajoute jusqu'à 118) |
 | F6. Textes périmés | Méthodes réécrites (ce qui est calculé par la page, ce qui l'est par le script) ; Italie : la source des adjudications est le Trésor (MEF), pas la Banca d'Italia ; note sur l'inversion 2 ans / 3 ans supprimée (978 jours, ce n'est pas une anomalie) ; décimales du TEC corrigées (3 jusqu'au 03/08/2020, 2 jusqu'au 24/07/2026, 3 depuis) ; chiffres d'octobre retirés du pied du tableau des futures |
 | F7. Autorisations affirmées au-delà de ce qui a été dit | « Selon le propriétaire du site (20/11/2026) » pour les futures et le TEC ; options et futures de taux courts : « à confirmer » ; données d'origine LSEG : « affichées sur cette base, retirées sur demande » |
 | M1. Swap spread : base de calcul et signe | Taux de swap × 365/360 avant la différence ; renommé « yield to swap » ; le signe est expliqué |
