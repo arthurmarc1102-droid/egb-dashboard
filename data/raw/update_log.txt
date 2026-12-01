@@ -1,4 +1,4 @@
-Run 2026-12-01 11:17 UTC
+Run 2026-12-01 11:42 UTC
 Checks:
   DE 1Y: 3024 days 2015-01-02 to 2026-11-30, day moves above 25 bp: [('2022-09-09', 26.0), ('2023-03-13', -26.0), ('2023-03-20', -26.0), ('2024-08-05', -27.0)]
   DE 2Y: 3024 days 2015-01-02 to 2026-11-30, day moves above 25 bp: [('2022-10-04', -29.0), ('2022-12-16', 33.0), ('2023-03-13', -36.0), ('2023-03-20', -33.0), ('2023-03-24', -29.0)]
@@ -89,3 +89,10 @@ Basis history since 2026-09-30: 39 to 44 days of prices per bond; 1 dates financ
   FGBX 20270308: 44 dates 2026-09-30 to 2026-11-30, all 5 bonds priced on 44, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
 Active contract month: 202612 (Bund open interest 202612 1,954,388, 202703 166,189)
 futures.json: FGBS Dec 26 105.03, Mar 27 105.015; FGBM Dec 26 113.55, Mar 27 112.8; FGBL Dec 26 123.06, Mar 27 123.12; FGBX Dec 26 106.22, Mar 27 105.76; FOAT Dec 26 111.28, Mar 27 110.43; FBTP Dec 26 113.83, Mar 27 113.19
+Eurex options on 2026-11-30: 6 products, 246 expiries read, archive 3087 rows over 15 days, 29 earlier days still to archive
+  OGBS (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 105.015 ATM 1.355 % = 80.1 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 105.015 ATM 1.301 % = 76.9 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 105.015 ATM 1.433 % = 84.7 bp/y
+  OGBM (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 112.8 ATM 2.981 % = 70.5 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 112.8 ATM 3.012 % = 71.3 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 112.8 ATM 3.24 % = 76.7 bp/y
+  OGBL (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 123.12 ATM 4.938 % = 63.9 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 123.12 ATM 5.015 % = 64.8 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 123.12 ATM 5.4 % = 69.8 bp/y
+  OGBX (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 105.76 ATM 10.305 % = 55.8 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 105.76 ATM 10.521 % = 56.9 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 105.76 ATM 11.113 % = 60.1 bp/y
+  OOAT (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 110.43 ATM 8.302 % = 114.1 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 110.43 ATM 8.672 % = 119.2 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 110.43 ATM 9.294 % = 127.8 bp/y
+  OBTP (2026-11-30): Jan 27 exp 2026-12-23 on 202703 fwd 113.19 ATM 5.914 % = 83.1 bp/y; Feb 27 exp 2027-01-22 on 202703 fwd 113.19 ATM 6.294 % = 88.5 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 113.19 ATM 7.025 % = 98.8 bp/y
