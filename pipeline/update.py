@@ -154,8 +154,15 @@ def fetch_monthly():
 
 
 # ---------------------------------------------------------------- Eurex
+# code, id of the product in the Eurex statistics, name, issuer, notional coupon in %. Names, coupons and terms: Eurex contract specifications.
 PRODUCTS = [("FGBS", 34678, "Euro-Schatz", "DE", 6), ("FGBM", 34670, "Euro-Bobl", "DE", 6), ("FGBL", 34656, "Euro-Bund", "DE", 6),
-            ("FGBX", 42066, "Euro-Buxl", "DE", 4), ("FOAT", 34684, "Euro-OAT", "FR", 6), ("FBTP", 34680, "Long-Term Euro-BTP", "IT", 6)]
+            ("FGBX", 42066, "Euro-Buxl", "DE", 4), ("FOAT", 34684, "Euro-OAT", "FR", 6), ("FBTS", 42076, "Short-Term Euro-BTP", "IT", 6),
+            ("FBTM", 70008, "Mid-Term Euro-BTP", "IT", 6), ("FBTP", 34680, "Long-Term Euro-BTP", "IT", 6), ("FBON", 34690, "Euro-BONO", "ES", 6),
+            ("FBEU", 4663138, "Euro-EU Bond", "EU", 6)]
+# remaining term of the deliverable bonds on the delivery day, in years
+TERMS = {"FGBS": (1.75, 2.25), "FGBM": (4.5, 5.5), "FGBL": (8.5, 10.5), "FGBX": (24.0, 35.0), "FOAT": (8.5, 10.5), "FBTS": (2.0, 3.25),
+         "FBTM": (4.5, 6.0), "FBTP": (8.5, 11.0), "FBON": (8.5, 10.5), "FBEU": (8.0, 12.0)}
+HALF_TICK = {"FGBS", "FBTS"}        # quoted in steps of 0.005: three decimals. Every other contract moves by 0.01 or 0.02
 EUREX_CSV = RAW / "eurex_settle.csv"
 EUREX_COLS = ["busdate", "product", "expiry", "settle", "volume", "open_interest"]
 
@@ -166,16 +173,16 @@ def eurex_archive():
         for r in csv.DictReader(open(EUREX_CSV)): arch[(r["busdate"], r["product"], r["expiry"])] = r
     first = json.loads(get(f"https://www.eurex.com/api/v1/overallstatistics/34656?busdate={dt.date.today():%Y%m%d}"))
     days = sorted(dt.datetime.strptime(x[:10], "%d-%m-%Y").date().isoformat() for x in first["header"]["tradingDates"])
-    have = {k[0] for k in arch}
+    have = {(k[0], k[1]) for k in arch}       # by day and product: a product added later gets the days Eurex still offers
     new = 0
     for d in days:
-        if d in have and d != days[-1]: continue
         for code, pid, *_ in PRODUCTS:
+            if (d, code) in have and d != days[-1]: continue
             try: js = json.loads(get(f"https://www.eurex.com/api/v1/overallstatistics/{pid}?busdate={d.replace('-', '')}"))
             except RuntimeError: continue
             for row in js.get("dataRows", []):
                 if row.get("contractType") != "M" or not row.get("dSettle"): continue
-                prec = 3 if code == "FGBS" else 2
+                prec = 3 if code in HALF_TICK else 2
                 arch[(d, code, row["date"])] = dict(busdate=d, product=code, expiry=row["date"], settle=f"{round(row['dSettle'], prec)}",
                                                     volume=f"{int(row['volume'])}", open_interest=f"{int(row['openInt'])}"); new += 1
             time.sleep(0.2)
@@ -463,7 +470,7 @@ def _months_back(d, k):
 
 
 def coupons_per_year(isin):
-    """Italian BTPs pay twice a year; Bunds and OATs once."""
+    """Italian BTPs pay twice a year; Bunds, OATs, Spanish Bonos and European Union bonds once."""
     return 2 if isin.startswith("IT") else 1
 
 
@@ -561,12 +568,26 @@ def bond_prices(isin, start, end):
     return dict(out)
 
 
+def roll_history(arch, code, front, nxt):
+    """Calendar roll of one product: on every archived date on which both contract months have a settlement price, the price of the front month
+    minus the price of the next one, and the open interest and the volume of each month. Nothing is computed beyond that difference.
+    arch: {(busdate, product, expiry): row of the settlement archive}; front, nxt: expiry dates (yyyymmdd, the last trading day of each month)."""
+    R = dict(front=front, next=nxt, dates=[], spread=[], front_oi=[], next_oi=[], front_volume=[], next_volume=[])
+    for d in sorted({k[0] for k in arch if k[1] == code}):
+        a, b = arch.get((d, code, front)), arch.get((d, code, nxt))
+        if not a or not b: continue
+        R["dates"].append(d); R["spread"].append(round(float(a["settle"]) - float(b["settle"]), 3))
+        for key, row, col in (("front_oi", a, "open_interest"), ("next_oi", b, "open_interest"), ("front_volume", a, "volume"), ("next_volume", b, "volume")): R[key].append(int(row[col]))
+    return R
+
+
 def write_futures(obj, path):
     """Same layout as before (indent=1), except that each array of a history stays on one line: a new day adds one value to it, not one line."""
     held = []
     def hold(v): held.append(json.dumps(v, separators=(",", ":"))); return f"@@history-array-{len(held) - 1}@@"
     flat = lambda c: dict(c, **{key: {k: hold(v) if isinstance(v, list) else v for k, v in c[key].items()} for key in ("history", "implied") if key in c})
-    slim = dict(obj, products=[dict(p, contracts=[flat(c) for c in p["contracts"]]) for p in obj["products"]])
+    roll = lambda p: {"roll": {k: hold(v) if isinstance(v, list) else v for k, v in p["roll"].items()}} if "roll" in p else {}
+    slim = dict(obj, products=[dict(p, contracts=[flat(c) for c in p["contracts"]], **roll(p)) for p in obj["products"]])
     txt = json.dumps(slim, indent=1)
     for i, a in enumerate(held): txt = txt.replace(f'"@@history-array-{i}@@"', a)
     pathlib.Path(path).write_text(txt)
@@ -634,15 +655,17 @@ def build_futures(now_by):
             contracts.append(dict(expiry=expiry, label=dt.date(int(expiry[:4]), int(expiry[4:6]), 1).strftime("%b %y"), delivery=delivery_day(expiry).isoformat(),
                                   settle=F, volume=int(r["volume"]), open_interest=int(r["open_interest"]), basket=rows,
                                   **({"history": hist[(code, expiry)]} if (code, expiry) in hist else {}), **({"implied": imp} if imp.get("dates") else {})))
-        products.append(dict(code=code, name=name, country=country, notional_coupon=notional, contracts=contracts))
+        roll = roll_history(arch, code, exps[0], exps[1]) if len(exps) > 1 else None
+        products.append(dict(code=code, name=name, country=country, notional_coupon=notional, term=list(TERMS[code]), contracts=contracts, **({"roll": roll} if roll and roll["dates"] else {})))
     bd = dt.date.fromisoformat(busdate); bond_settle = value_date(busdate)
     note = ("Settlement prices and deliverable baskets: Eurex, shown with the written consent of Deutsche Boerse. "
             f"Basis, implied repo and cheapest-to-deliver are shown for the first two German contracts of each product. Bond prices are the Bundesbank reference prices of {bd:%d %b %Y}, "
             "set around midday in Frankfurt, while futures settle at 17:15 CET, so the basis is indicative. "
             f"Bond value date {bond_settle:%d %b %Y}, delivery on the 10th of the delivery month. "
             f"Net basis finances the bond at the euro short-term rate ({estr:.3f} % on {dt.date.fromisoformat(estr_d):%d %b %Y}), not at a repo rate. "
-            "No free price by bond is verified for French and Italian bonds: their baskets show conversion factors and the forward yield each bond would have at the invoice price "
-            "(settlement price x conversion factor on the delivery day, annual compounding).")
+            "No free price by bond is verified for the French, Italian, Spanish and European Union bonds: their baskets show conversion factors and the forward yield each bond "
+            "would have at the invoice price (settlement price x conversion factor on the delivery day, annual compounding). "
+            "A contract without open interest has a settlement price all the same: Eurex sets it, no trade made it.")
     # the contract month the page follows for futures-implied yields and spreads: the Bund contract with the larger open interest, for every product
     oi = lambda e: int(arch[(busdate, "FGBL", e)]["open_interest"])
     active = max(listed["FGBL"], key=oi)[:6] if listed.get("FGBL") else None

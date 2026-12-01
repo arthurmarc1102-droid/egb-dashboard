@@ -360,7 +360,7 @@ input[type=date].inp{color-scheme:dark}
   'use strict';
 
   // ===================================================================== 1. constants and state
-  const COUNTRIES = { DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria', PT: 'Portugal', EA: 'Euro area' };   // EA is not a country of the filter (see ORDER)
+  const COUNTRIES = { DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria', PT: 'Portugal', EA: 'Euro area', EU: 'European Union' };   // EA and EU are not countries of the filter (see ORDER)
   const ORDER = ['DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'PT'];
   const REF = 'DE';                                   // spreads and boxes are quoted against Germany
   const SLOPES = [[2, 10], [5, 30], [2, 5], [5, 10], [10, 30], [2, 30]];
@@ -405,7 +405,7 @@ input[type=date].inp{color-scheme:dark}
   const S = Object.assign({
     tab: 'home', last: {}, countries: null, win: '3M', range: '1Y', horizon: '1D', metric: 'bp', tenor: 10,
     shape: 'level', compare: 'none', slope: '2s10s', rvCat: 'all', rvSort: 'absz', rvDir: -1, rvSel: null,
-    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
+    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', futRoll: null, futRollMeas: 'oi', stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
     from: '', to: '', bDraft: null, bEdit: null, wbIds: null, wbMode: 'level', bt: null, btSel: null, clC: null, clWin: '1Y', clHor: '3M', clFly: null
   }, restore());
 
@@ -573,28 +573,40 @@ input[type=date].inp{color-scheme:dark}
     }
     return out;
   }
-  /** Forward yields implied by the 10-year futures, and their spreads, for the contract month the data file names as active.
-      A level is a yield (level: true, kept out of the z-score rankings like the other yields); a spread is the difference of two of them, in bp.
-      The series is the history of that one contract month: no splice of two contracts, so no jump at a roll. */
-  const FUT10 = [['FGBL', 'DE', 'Bund'], ['FOAT', 'FR', 'OAT'], ['FBTP', 'IT', 'BTP']];
+  /** Forward yields implied by the bond futures, and their spreads, for the contract month the data file names as active.
+      FUTY: code, issuer, short name, German future of comparable maturity. A level is a yield (level: true, kept out of the z-score rankings like the other yields);
+      a spread is the difference of two of them, in bp. The series is the history of that one contract month: no splice of two contracts, so no jump at a roll.
+      Only a future held by the market gives structures to the other screens: FIRM_OI contracts of open interest in the followed month. Below that, the settlement price
+      is mostly set by the exchange, and the future is shown on the futures screen alone, marked as such. */
+  const FUTY = [['FGBS', 'DE', 'Schatz', null], ['FGBM', 'DE', 'Bobl', null], ['FGBL', 'DE', 'Bund', null], ['FGBX', 'DE', 'Buxl', null], ['FOAT', 'FR', 'OAT', 'FGBL'],
+    ['FBTS', 'IT', 'Short BTP', 'FGBS'], ['FBTM', 'IT', 'Mid BTP', 'FGBM'], ['FBTP', 'IT', 'BTP', 'FGBL'], ['FBON', 'ES', 'Bono', 'FGBL'], ['FBEU', 'EU', 'EU bond', 'FGBL']];
+  const FUT_MORE = [['FBTP', 'FOAT'], ['FBTP', 'FBTS'], ['FGBL', 'FGBS']];       // besides each spread to the German future: Italy against France, and the 2s10s of the Italian and German futures
+  const FIRM_OI = 10000;
+  const HALF_TICK = ['FGBS', 'FBTS'];         // quoted in steps of 0.005: three decimals
   function futuresContract(F, code) {
     const p = F && F.active && (F.products || []).find(x => x.code === code);
     const c = p && p.contracts.find(x => x.expiry.startsWith(F.active) && x.implied && x.implied.dates.length > 1);
     return c ? { p, c, H: c.implied, bond: (c.basket || []).find(x => x.isin === c.implied.bond[c.implied.bond.length - 1]) } : null;
   }
-  function futuresStructures(F) {
-    const out = [], by = {};
-    for (const [code, country, short] of FUT10) {
+  /** One entry per future of FUTY that has an implied yield: its level series, whether the market holds it, and pair(a, b), the spread of two of them. */
+  function futuresRows(F) {
+    const by = {};
+    for (const [code, country, short, ref] of FUTY) {
       const k = futuresContract(F, code); if (!k) continue;
-      by[code] = { id: `FUT_${code}`, cat: 'futures', level: true, country, short, contract: k.c.label, name: `${short} fut`, unit: 'pct', decimals: 3, dates: k.H.dates, values: k.H.yield, src: ['eurex'],
-        long: `${k.p.name} future ${k.c.label}: forward yield implied by the settlement price` + (k.bond ? `, bond ${num(k.bond.coupon, 2)}% ${fMon(parseD(k.bond.maturity))}` : '') };
-      out.push(by[code]);
+      by[code] = { code, country, short, ref, k, firm: k.c.open_interest >= FIRM_OI,
+        u: { id: `FUT_${code}`, cat: 'futures', level: true, country, short, contract: k.c.label, name: `${short} fut`, unit: 'pct', decimals: 3, dates: k.H.dates, values: k.H.yield, src: ['eurex'],
+          long: `${k.p.name} future ${k.c.label}: forward yield implied by the settlement price` + (k.bond ? `, bond ${num(k.bond.coupon, 2)}% ${fMon(parseD(k.bond.maturity))}` : '') } };
     }
-    for (const [a, b] of [['FOAT', 'FGBL'], ['FBTP', 'FGBL'], ['FBTP', 'FOAT']]) if (by[a] && by[b]) {
-      const j = join([by[a], by[b]], (x, y) => (x - y) * 100);
-      if (j.values.length > 1) out.push({ id: `FUT_${a}-${b}`, cat: 'futures', country: by[a].country, contract: by[a].contract, name: `${by[a].short}${DASH}${by[b].short} fut`, unit: 'bp', ...j, src: ['eurex'],
-        long: `${by[a].short} minus ${by[b].short}: forward yields implied by the ${by[a].contract} futures` });
-    }
+    const pair = (a, b) => { if (!by[a] || !by[b]) return null;
+      const j = join([by[a].u, by[b].u], (x, y) => (x - y) * 100);
+      return j.values.length > 1 ? { id: `FUT_${a}-${b}`, cat: 'futures', country: by[a].country, contract: by[a].u.contract, name: `${by[a].short}${DASH}${by[b].short} fut`, unit: 'bp', ...j, src: ['eurex'],
+        long: `${by[a].short} minus ${by[b].short}: forward yields implied by the ${by[a].u.contract} futures` } : null; };
+    return { by, pair };
+  }
+  function futuresStructures(F) {
+    const { by, pair } = futuresRows(F), firm = c => by[c] && by[c].firm, out = [];
+    for (const [code] of FUTY) if (firm(code)) out.push(by[code].u);
+    for (const [a, b] of FUTY.filter(x => x[3]).map(x => [x[0], x[3]]).concat(FUT_MORE)) if (firm(a) && firm(b)) { const s = pair(a, b); if (s) out.push(s); }
     return out;
   }
   const inst = id => BYID.get(id);
@@ -603,8 +615,9 @@ input[type=date].inp{color-scheme:dark}
   const monthly = () => DATA.market.series.filter(x => x.group === 'yield_m');
   const availCountries = () => ORDER.filter(c => hasDaily(c) || monthly().some(x => x.country === c));
   const DC = () => S.countries.filter(hasDaily);       // selected countries that have daily yields
-  const dailyNames = () => { const n = ORDER.filter(hasDaily).map(c => COUNTRIES[c]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(''); };
-  const visible = () => U.filter(u => u.cat === 'custom' || u.country === 'EA' || shown(u.country));     // EA: euro area items, shown whatever the countries selected
+  const andList = n => (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(''));
+  const dailyNames = () => andList(ORDER.filter(hasDaily).map(c => COUNTRIES[c]));
+  const visible = () => U.filter(u => u.cat === 'custom' || u.country === 'EA' || u.country === 'EU' || shown(u.country));     // EA, EU: euro area and European Union items, shown whatever the countries selected
   const tenorsAvail = () => [...new Set(U.filter(u => u.cat === 'outright').map(u => u.tenor))].sort((a, b) => a - b);
   const level = u => num(u.values[u.values.length - 1], u.unit === 'pct' ? (u.decimals || 3) : 1);
   const unitLabel = u => (u.unit === 'pct' ? '%' : 'bp');
@@ -685,7 +698,7 @@ input[type=date].inp{color-scheme:dark}
     host.replaceChildren(); host.classList.add('chart');
     const series = o.series.filter(s => s.values.length > 1);
     if (!series.length) { host.append(h('div', { class: 'empty' }, 'Not enough history to draw this chart.')); return; }
-    if (series.length > 1) host.append(h('div', { class: 'legend' }, series.map(s => h('span', null, h('i', { style: 'background:' + s.color }), s.name))));
+    if (series.length > 1) host.append(h('div', { class: 'legend' }, series.map(s => h('span', null, h('i', { style: 'background:' + (s.dash ? `repeating-linear-gradient(90deg, ${s.color} 0 4px, transparent 4px 7px)` : s.color) }), s.name))));
     const W = Math.max(260, Math.floor(host.clientWidth || 600)), H = fillHeight(host, o.height || 240), dec = o.decimals == null ? 2 : o.decimals;
     // room for the label at the end of each line: a short name and the last value
     const endChars = d3.max(series, s => (series.length > 1 && s.short ? s.short.length + 1 : 0) + num(s.values[s.values.length - 1], dec).length);
@@ -717,7 +730,7 @@ input[type=date].inp{color-scheme:dark}
       svg.append('path').attr('d', d3.line().defined(ok).x(d => x(d.t)).y(d => y(d.mu))(pts)).attr('fill', 'none').attr('stroke', COL.ink3).attr('stroke-width', 1);
     }
     series.forEach((s, k) => {
-      svg.append('path').attr('d', d3.line().x((d, i) => x(T[k][i])).y(d => y(d))(s.values)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round');
+      svg.append('path').attr('d', d3.line().x((d, i) => x(T[k][i])).y(d => y(d))(s.values)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', s.dash ? 'butt' : 'round').attr('stroke-dasharray', s.dash ? '5 3' : null);
     });
     // end dots and direct labels, pushed apart with leader lines when they would collide
     const ends = series.map((s, k) => ({ s, x: x(T[k][T[k].length - 1]), y: y(s.values[s.values.length - 1]), v: s.values[s.values.length - 1] }));
@@ -1175,7 +1188,7 @@ input[type=date].inp{color-scheme:dark}
     const contracts = h('table', { class: 't' },
       h('thead', null, h('tr', null, ['Contract', 'Expiry', 'Settle', 'Volume', 'Open interest'].map(c => h('th', null, c)))),
       h('tbody', null, all.map(({ p, c, key }) => h('tr', { class: 'click', 'aria-selected': String(key === S.futSel), onclick: () => set({ futSel: key }) },
-        h('td', null, h('span', { class: 'name' }, p.name), ' ', h('span', { class: 'muted' }, p.code)), h('td', null, c.label), h('td', { class: 'lvl' }, num(c.settle, 2)),
+        h('td', null, h('span', { class: 'name' }, p.name), ' ', h('span', { class: 'muted' }, p.code)), h('td', null, c.label), h('td', { class: 'lvl' }, num(c.settle, HALF_TICK.includes(p.code) ? 3 : 2)),
         h('td', null, Number.isFinite(c.volume) ? int(c.volume) : DASH), h('td', null, Number.isFinite(c.open_interest) ? int(c.open_interest) : DASH)))));
     const b = (sel.c.basket || []).slice().sort((x, y) => x.maturity.localeCompare(y.maturity)), priced = b.some(x => Number.isFinite(x.price));
     const fwd = b.some(x => Number.isFinite(x.fwd_yield)), lowFwd = fwd ? d3.min(b, x => x.fwd_yield) : null, pct = v => (Number.isFinite(v) ? num(v, 3) + ' %' : DASH);
@@ -1188,40 +1201,86 @@ input[type=date].inp{color-scheme:dark}
       : h('div', { class: 'empty' }, 'No deliverable basket loaded for this contract.');
     return h('div', { class: 'grid' },
       panel({ id: 'p-fut', span: 's5', title: 'Eurex bond futures', sub: F.asof ? 'daily settlement, ' + day(F.asof) : null, foot: sourceLine(F.sources || []) }, h('div', { class: 'scroll' }, contracts)),
-      panel({ id: 'p-basket', span: 's7', title: `${sel.p.name} ${sel.c.label}: deliverable basket`, sub: `notional coupon ${sel.p.notional_coupon} %`,
+      panel({ id: 'p-basket', span: 's7', title: `${sel.p.name} ${sel.c.label}: deliverable basket`, sub: `notional coupon ${sel.p.notional_coupon} %` + (sel.p.term ? `, bonds of ${sel.p.term[0]} to ${sel.p.term[1]} years at delivery` : ''),
         foot: (priced ? 'Basis in price points. CTD = highest implied repo.' : 'Basis, implied repo and cheapest-to-deliver need a clean price per bond: no free price source is verified for this issuer.')
           + (fwd ? ' Invoice price = settlement price x conversion factor. Forward yield = yield of the bond at that clean price on the delivery day, annual compounding; the lowest one is the yield the future implies.' : '') + ' See the note below for the method and its limits.' }, basket),
       panelFuturesYields(F),
+      panelRoll(F),
       panelBasisHistory(all),
       F.note ? panel({ id: 'p-fut-note', span: 's12', title: 'Reading this page' }, h('div', { class: 'prose' }, h('p', null, F.note))) : null);
   }
 
-  // ---------- 7.5b2 futures: yields implied by the 10-year contracts, and their spreads
+  // ---------- 7.5b2 futures: yields implied by the contracts, and their spreads to the German future of comparable maturity
   function panelFuturesYields(F) {
-    const rows = FUT10.map(([code, country, short]) => ({ code, country, short, k: futuresContract(F, code), u: inst(`FUT_${code}`), sp: inst(`FUT_${code}-FGBL`) })).filter(r => r.k && r.u);
+    const { by, pair } = futuresRows(F), rows = FUTY.map(x => by[x[0]]).filter(Boolean);
     if (!rows.length) return null;
-    const label = rows[0].k.c.label, n = WINDOWS['1M'];
+    for (const r of rows) r.sp = r.ref ? pair(r.code, r.ref) : null;
+    const label = rows[0].k.c.label, n = WINDOWS['1M'], none = () => h('td', { class: 'muted' }, DASH), int = d3.format(',');
     const yrs = r => (r.k.bond ? (parseD(r.k.bond.maturity) - parseD(r.k.c.delivery)) / (365.25 * 864e5) : NaN);
+    const held = r => (r.firm ? null : h('span', { class: 'pill warn', style: 'margin-left:8px', title: 'Fewer than ' + int(FIRM_OI) + ' contracts of open interest: the settlement price is mostly set by the exchange' }, r.k.c.open_interest ? 'thin' : 'no open interest'));
     const table = h('div', { class: 'scroll' }, h('table', { class: 't' },
-      h('thead', null, h('tr', null, ['Future', 'Settle', 'Bond with the lowest forward yield', 'Years at delivery', 'Forward yield', '1D bp', 'Spread to Bund', '1D bp', '1W bp', '1M z-score'].map(c => h('th', null, c)))),
-      h('tbody', null, rows.map(r => { const st = r.sp ? stats(r.sp, n) : null;
-        return h('tr', { class: 'click', onclick: () => go('rv', { rvSel: (r.sp || r.u).id, rvCat: 'all' }) },
-          h('td', null, ctry(r.country), ' ', h('span', { class: 'name' }, r.k.p.name), ' ', h('span', { class: 'muted' }, r.k.c.label)), h('td', null, num(r.k.c.settle, 2)),
-          h('td', null, r.k.bond ? `${num(r.k.bond.coupon, 2)}% ${fMon(parseD(r.k.bond.maturity))}` : DASH), h('td', null, num(yrs(r), 1)),
+      h('thead', null, h('tr', null, ['Future', 'Forward yield', '1D bp', 'Spread to German future', '1D bp', '1W bp', '1M z-score', 'Settle', 'Open interest', 'Bond with the lowest forward yield', 'Years at delivery'].map(c => h('th', null, c)))),
+      h('tbody', null, rows.map(r => { const st = r.sp ? stats(r.sp, n) : null, target = [r.sp, r.u].find(x => x && inst(x.id));
+        return h('tr', target ? { class: 'click', onclick: () => go('rv', { rvSel: target.id, rvCat: 'all' }) } : null,
+          h('td', null, ctry(r.country), ' ', h('span', { class: 'name' }, r.k.p.name), ' ', h('span', { class: 'muted' }, r.k.c.label), held(r)),
           h('td', { class: 'lvl' }, level(r.u) + ' %'), heatCell(bp(change(r.u, 1)), change(r.u, 1), HEAT_BP['1D']),
-          h('td', { class: 'lvl' }, r.sp ? level(r.sp) + ' bp' : DASH), r.sp ? heatCell(bp(change(r.sp, 1)), change(r.sp, 1), HEAT_BP['1D']) : h('td', { class: 'muted' }, DASH),
-          r.sp ? heatCell(bp(change(r.sp, 5)), change(r.sp, 5), HEAT_BP['1W']) : h('td', { class: 'muted' }, DASH), h('td', null, st && Number.isFinite(st.z) ? zChip(st.z) : DASH)); }))));
-    const spreads = rows.filter(r => r.sp).map(r => ({ ...r.sp, color: COL[r.country], short: r.short }));
-    const first = rows[0].u.dates[0];
-    return [panel({ id: 'p-fut-yield', span: 's12', title: 'Yields implied by the 10-year futures', sub: `${label} contracts, settlement of ${day(F.asof)}`,
-        tools: csvButton('futures_implied_yields', () => ({ head: ['date', ...rows.map(r => r.code + '_forward_yield_pct'), ...rows.filter(r => r.sp).map(r => r.code + '_minus_FGBL_bp')],
+          r.sp ? h('td', { class: 'lvl' }, level(r.sp) + ' bp ', h('span', { class: 'muted' }, 'to ' + by[r.ref].short)) : none(), r.sp ? heatCell(bp(change(r.sp, 1)), change(r.sp, 1), HEAT_BP['1D']) : none(),
+          r.sp ? heatCell(bp(change(r.sp, 5)), change(r.sp, 5), HEAT_BP['1W']) : none(), h('td', null, st && Number.isFinite(st.z) ? zChip(st.z) : DASH),
+          h('td', null, num(r.k.c.settle, HALF_TICK.includes(r.code) ? 3 : 2)), h('td', null, Number.isFinite(r.k.c.open_interest) ? int(r.k.c.open_interest) : DASH),
+          h('td', null, r.k.bond ? `${num(r.k.bond.coupon, 2)}% ${fMon(parseD(r.k.bond.maturity))}` : DASH), h('td', null, num(yrs(r), 1))); }))));
+    // one colour per issuer; the spread to the Bund keeps the solid line, a spread at another maturity is dashed
+    const spreads = rows.filter(r => r.sp && r.firm && by[r.ref].firm).map(r => ({ ...r.sp, color: COL[r.country], short: r.short, dash: r.ref !== 'FGBL' }));
+    const first = rows[0].u.dates[0], thin = rows.filter(r => !r.firm);
+    return [panel({ id: 'p-fut-yield', span: 's12', title: 'Yields implied by the futures', sub: `${label} contracts, settlement of ${day(F.asof)}`,
+        tools: csvButton('futures_implied_yields', () => ({ head: ['date', ...rows.map(r => r.code + '_forward_yield_pct'), ...rows.filter(r => r.sp).map(r => `${r.code}_minus_${r.ref}_bp`)],
           rows: rows[0].u.dates.map(d => [d, ...rows.map(r => { const i = r.u.dates.indexOf(d); return i < 0 ? '' : r.u.values[i]; }), ...rows.filter(r => r.sp).map(r => { const i = r.sp.dates.indexOf(d); return i < 0 ? '' : +r.sp.values[i].toFixed(1); })]) })),
         foot: `At delivery a bond is invoiced at settlement price x conversion factor, so each deliverable bond has a forward yield at that price. The lowest one is kept: its bond is the cheapest to deliver when the basket trades at about one yield. `
-          + `It is a forward yield of a bond of about nine years, not a 10-year benchmark: on October 2026 averages the method gave 3.40 % for the Bund future against 3.41 % for the Bundesbank 9-year par yield, 4.87 % for the OAT future against a TEC 10 of 4.89 %, and 4.52 % for the BTP future against a Eurostat 10-year average of 4.68 % for Italy. `
-          + `The series follow one contract month, the one with the larger open interest in the Bund future, since ${day(first)}; the next month's own history replaces them when it takes over. This is the only daily Italian series on this site.` }, table),
-      spreads.length ? chartPanel({ id: 'p-fut-spread', span: 's12', title: 'Futures-implied spreads to the Bund', sub: `${label} contracts, in bp`,
-        draw: host => lineChart(host, { series: spreads, decimals: 1, unit: 'bp', height: 240, label: `Spread of the OAT and BTP futures-implied yields to the Bund future, ${label} contracts` }),
+          + `It is the forward yield of that bond, not a benchmark of a round maturity, and the two legs of a spread are not bonds of the same maturity: the last column gives the years each one has left at delivery. `
+          + `On October 2026 averages the method gave 3.40 % for the Bund future against 3.41 % for the Bundesbank 9-year par yield, 4.87 % for the OAT future against a TEC 10 of 4.89 %, and 4.52 % for the BTP future against a Eurostat 10-year average of 4.68 % for Italy. `
+          + `The series follow one contract month, the one with the larger open interest in the Bund future, since ${day(first)}; the next month's own history replaces them when it takes over. These are the only daily Italian series on this site.`
+          + (thin.length ? ` ${andList(thin.map(r => r.k.p.name))} ${thin.length > 1 ? 'have' : 'has'} fewer than ${int(FIRM_OI)} contracts of open interest: the settlement price is mostly set by Eurex, so the row is shown here and kept out of the other screens.` : '') }, table),
+      spreads.length ? chartPanel({ id: 'p-fut-spread', span: 's12', title: 'Futures-implied spreads to the German futures', sub: `${label} contracts, in bp`,
+        draw: host => lineChart(host, { series: spreads, decimals: 1, unit: 'bp', height: 240, label: `Spreads of the futures-implied yields to the German future of comparable maturity, ${label} contracts` }),
         table: () => seriesTable(spreads, 1), foot: sourceLine(['eurex']) + ' Both legs settle at 17:15 CET: unlike the cash spreads of this site, the two yields are taken at the same time.' }) : null];
+  }
+
+  // ---------- 7.5b3 futures: the calendar roll. Every figure but two ratios is stored by the pipeline; the page divides one open interest (or volume) by the sum of the two months.
+  const ROLL = { oi: ['Open interest', 'thousands of contracts'], share: ['Rolled', '% of the open interest of the two months held in the next one'], spread: ['Front minus next', 'price points'] };
+  const share = (a, b) => (a + b > 0 ? 100 * b / (a + b) : NaN);
+  function panelRoll(F) {
+    const list = (F.products || []).filter(p => p.roll && p.roll.dates.length > 1 && p.contracts.length > 1);
+    if (!list.length) return null;
+    const int = d3.format(','), iso = e => `${e.slice(0, 4)}-${e.slice(4, 6)}-${e.slice(6, 8)}`;
+    const lab = e => { for (const p of list) { const c = p.contracts.find(x => x.expiry === e); if (c) return c.label; } return e; };      // 'Dec 26', the label the pipeline gives a contract month
+    const bdaysTo = e => { let n = 0; for (let d = parseD(F.asof); d < parseD(iso(e)); ) { d = new Date(+d + 864e5); if (d.getUTCDay() % 6) n++; } return n; };
+    const row = p => { const R = p.roll, L = R.dates.length - 1, sh = R.dates.map((d, i) => share(R.front_oi[i], R.next_oi[i]));
+      return { p, R, L, sh, dp: HALF_TICK.includes(p.code) ? 3 : 2, vol: share(R.front_volume[L], R.next_volume[L]) }; };
+    const rows = list.map(row), f0 = rows[0].R;
+    if (!list.some(p => p.code === S.futRoll)) S.futRoll = (list.find(p => p.code === 'FGBL') || list[0]).code;
+    if (!ROLL[S.futRollMeas]) S.futRollMeas = 'oi';
+    const table = h('div', { class: 'scroll' }, h('table', { class: 't' },
+      h('thead', null, h('tr', null, ['Future', 'Rolled', '1D', 'Next month in the volume', `Open interest ${lab(f0.front)}`, `Open interest ${lab(f0.next)}`, 'Front minus next', '1D', 'Last trading day', 'Trading days left'].map(c => h('th', null, c)))),
+      h('tbody', null, rows.map(({ p, R, L, sh, dp, vol }) => h('tr', { class: 'click', 'aria-selected': String(p.code === S.futRoll), onclick: () => set({ futRoll: p.code }) },
+        h('td', null, ctry(p.country), ' ', h('span', { class: 'name' }, p.name), R.front === f0.front && R.next === f0.next ? null : h('span', { class: 'muted' }, ` ${lab(R.front)} into ${lab(R.next)}`)),
+        h('td', { class: 'lvl' }, Number.isFinite(sh[L]) ? num(sh[L], 1) + ' %' : DASH), h('td', null, Number.isFinite(sh[L] - sh[L - 1]) ? num(sh[L] - sh[L - 1], 1, true) + ' pt' : DASH),
+        h('td', null, Number.isFinite(vol) ? num(vol, 1) + ' %' : DASH), h('td', null, int(R.front_oi[L])), h('td', null, int(R.next_oi[L])),
+        h('td', { class: 'lvl' }, num(R.spread[L], dp, true)), h('td', null, num(R.spread[L] - R.spread[L - 1], dp, true)),
+        h('td', null, day(iso(R.front))), h('td', null, String(bdaysTo(R.front))))))));
+    const sel = rows.find(r => r.p.code === S.futRoll), { p, R } = sel, col = COL[p.country], [measure, unit] = ROLL[S.futRollMeas];
+    const series = S.futRollMeas === 'oi' ? [{ name: lab(R.front), short: lab(R.front), color: col, dates: R.dates, values: R.front_oi.map(v => v / 1000) }, { name: lab(R.next), short: lab(R.next), color: col, dash: true, dates: R.dates, values: R.next_oi.map(v => v / 1000) }]
+      : S.futRollMeas === 'share' ? [{ name: 'Rolled', color: col, ...join([{ dates: R.dates, values: sel.sh }], v => v) }] : [{ name: 'Front minus next', color: col, dates: R.dates, values: R.spread }];
+    const dec = S.futRollMeas === 'oi' ? 0 : S.futRollMeas === 'share' ? 1 : sel.dp, newest = R.dates.map((d, i) => i).reverse();
+    const tools = [select([['', list.map(x => [x.code, x.name])]], S.futRoll, v => set({ futRoll: v }), 'Future'), seg(Object.entries(ROLL).map(([k, v]) => [k, v[0]]), S.futRollMeas, v => set({ futRollMeas: v }), 'Measure')];
+    return [panel({ id: 'p-fut-roll', span: 's12', title: 'Calendar roll', sub: `${lab(f0.front)} into ${lab(f0.next)}, settlement of ${day(F.asof)}`,
+        foot: `Rolled = open interest of the next month as a share of the two months together. Next month in the volume = the same share for the contracts traded that day. Front minus next = settlement price of ${lab(f0.front)} minus settlement price of ${lab(f0.next)}: `
+          + `the two months do not have the same cheapest to deliver, so this is not a carry figure. The last trading day is two exchange days before the delivery day. ` + sourceLine(['eurex']) }, table),
+      chartPanel({ id: 'p-fut-rollchart', span: 's12', title: `Roll of the ${p.name} future`, sub: `${measure.toLowerCase()}, ${unit}`, tools,
+        draw: host => lineChart(host, { series, decimals: dec, height: 240, zero: S.futRollMeas === 'share', label: `${measure} of the ${p.name} future, ${lab(R.front)} and ${lab(R.next)}, ${day(R.dates[0])} to ${day(R.dates[R.dates.length - 1])}` }),
+        table: () => ({ head: ['Date', `Open interest ${lab(R.front)}`, `Open interest ${lab(R.next)}`, 'Rolled', `Volume ${lab(R.front)}`, `Volume ${lab(R.next)}`, 'Front minus next'],
+          rows: newest.map(i => [day(R.dates[i]), int(R.front_oi[i]), int(R.next_oi[i]), Number.isFinite(sel.sh[i]) ? num(sel.sh[i], 1) + ' %' : DASH, int(R.front_volume[i]), int(R.next_volume[i]), num(R.spread[i], sel.dp, true)]) }),
+        csvName: `roll_${p.code}`,
+        csv: () => ({ head: ['date', 'front', 'next', 'front_open_interest', 'next_open_interest', 'rolled_pct', 'front_volume', 'next_volume', 'front_minus_next'],
+          rows: newest.map(i => [R.dates[i], R.front, R.next, R.front_oi[i], R.next_oi[i], Number.isFinite(sel.sh[i]) ? +sel.sh[i].toFixed(2) : '', R.front_volume[i], R.next_volume[i], R.spread[i]]) }) })];
   }
 
   // ---------- 7.5c futures: history of the basis of the cheapest to deliver (German contracts)
@@ -2593,7 +2652,7 @@ input[type=date].inp{color-scheme:dark}
 
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
-    Object.assign(COL, { EA: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
+    Object.assign(COL, { EA: css('--ink-2'), EU: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
     const [market, auctions, news, events, sources, futures, options, inflation, stir] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir'].map(loadJSON));
     Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir });
     if (!market || !market.series || !market.series.length) {

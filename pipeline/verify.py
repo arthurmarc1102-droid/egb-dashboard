@@ -152,6 +152,22 @@ for p in F["products"]:
                 dl = dt.date.fromisoformat(c["delivery"]); d2 = (clean_check(y2 - 0.01, b["coupon"], b["maturity"], dl, freq(b["isin"])) - clean_check(y2 + 0.01, b["coupon"], b["maturity"], dl, freq(b["isin"]))) / 2 / b["cf"]
                 worst_dv = max(worst_dv, abs(d2 / H["dv01"][-1] - 1)); nd += 1
                 if len(H["dv01"]) != len(ds) or abs(d2 - H["dv01"][-1]) > 3e-5: FAIL.append(f"{tag}: dv01 {H['dv01'][-1]} in the file, {d2:.5f} by the independent calculation")
+# ---------------- calendar roll: one spread and four counts per date, the last date equal to the two contracts of the snapshot
+nr = 0; before_r = len(FAIL)
+for p in F["products"]:
+    R = p.get("roll")
+    if R is None: continue
+    tag = f"futures roll {p['code']}"; ds = R.get("dates") or []; cols = ("spread", "front_oi", "next_oi", "front_volume", "next_volume")
+    if not ds or any(len(R.get(k, [])) != len(ds) for k in cols): FAIL.append(f"{tag}: empty, or columns of different lengths"); continue
+    if ds != sorted(set(ds)): FAIL.append(f"{tag}: dates not sorted or duplicated")
+    if any(v < 0 for k in cols[1:] for v in R[k]): FAIL.append(f"{tag}: a negative open interest or volume")
+    c0, c1 = (next((c for c in p["contracts"] if c["expiry"] == R.get(k)), None) for k in ("front", "next"))
+    if c0 is None or c1 is None or not c0["expiry"] < c1["expiry"]: FAIL.append(f"{tag}: its two contract months are not the two listed ones, front first"); continue
+    if ds[-1] == F["asof"]:
+        want = (round(c0["settle"] - c1["settle"], 3), c0["open_interest"], c1["open_interest"], c0["volume"], c1["volume"]); got = tuple(R[k][-1] for k in cols)
+        if abs(got[0] - want[0]) > 1e-9 or got[1:] != want[1:]: FAIL.append(f"{tag}: last point {got} is not the snapshot {want}")
+    nr += 1
+if nr and len(FAIL) == before_r: OK.append(f"futures roll: {nr} products, front month minus next month and the open interest of both, last point equal to the snapshot")
 if F.get("active") and not any(c["expiry"].startswith(F["active"]) for p in F["products"] for c in p["contracts"]): FAIL.append(f"futures: active contract month {F['active']} is not listed")
 if ren:
     m = max(ren)

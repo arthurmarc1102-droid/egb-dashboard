@@ -136,8 +136,9 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   check(trs === pick.dates && await wide() <= 2, `${w}: table twin of the basis history, ${trs} rows inside its scroll container`);
   await fp.close();
 }
-// ---- futures: yields implied by the 10-year contracts, the Italian line of the brief that rests on them
-const tens = (FUT.products || []).filter(p => ['FGBL', 'FOAT', 'FBTP'].includes(p.code) && p.contracts.some(c => FUT.active && c.expiry.startsWith(FUT.active) && c.implied && c.implied.dates.length > 1)).map(p => p.code);
+// ---- futures: yields implied by the contracts and their spreads to the German future, the Italian line of the brief that rests on them
+const FUTY = ['FGBS', 'FGBM', 'FGBL', 'FGBX', 'FOAT', 'FBTS', 'FBTM', 'FBTP', 'FBON', 'FBEU'];
+const tens = (FUT.products || []).filter(p => FUTY.includes(p.code) && p.contracts.some(c => FUT.active && c.expiry.startsWith(FUT.active) && c.implied && c.implied.dates.length > 1)).map(p => p.code);
 if (!tens.includes('FGBL')) out.push('futures: no implied yield for the Bund future in the data file, its checks are skipped');
 else {
   const fy = await newPage({ width: 1440, height: 900 });
@@ -145,11 +146,42 @@ else {
   if (tens.includes('FBTP')) { const it = await fy.$eval('#p-note dd[data-k="Italy"]', e => e.innerText).catch(() => '');
     check(/^futures-implied spread to Germany [\d.−]+ bp on the \w+ \d+ contracts, /.test(it), `brief, Italy: ${it}`); }
   await nav(fy, 'futures'); await fy.waitForSelector('#p-fut-yield');
-  const rows = await fy.$$eval('#p-fut-yield tbody tr', r => r.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim())));
-  check(rows.length === tens.length && rows.every(r => /^[\d.]+ %$/.test(r[4])), `futures-implied yields: ${rows.map(r => r[0].replace(/\s+/g, ' ') + ' ' + r[4]).join('; ')}`);
-  check(tens.length < 2 || (await fy.$$eval('#p-fut-spread svg', x => x.length)) === 1, 'futures-implied spreads: one chart');
-  await fy.click('#p-fut-yield tbody tr:last-child'); await fy.waitForTimeout(500);
+  const rows = await fy.$$eval('#p-fut-yield tbody tr', r => r.map(tr => ({ cells: [...tr.querySelectorAll('td')].map(td => td.innerText.trim().replace(/\s+/g, ' ')), click: tr.classList.contains('click') })));
+  const act = code => FUT.products.find(p => p.code === code).contracts.find(c => c.expiry.startsWith(FUT.active)), last = a => a[a.length - 1];
+  const want = tens.map(code => last(act(code).implied.yield).toFixed(3) + ' %');
+  check(rows.length === tens.length && rows.every((r, i) => r.cells[1] === want[i]), `futures-implied yields, ${rows.length} rows equal to the data file: ${rows.map((r, i) => tens[i] + ' ' + r.cells[1]).join('; ')}`);
+  // a spread to the German future: recomputed here from the two series of the file, on their last common date
+  const GER = { FOAT: 'FGBL', FBTS: 'FGBS', FBTM: 'FGBM', FBTP: 'FGBL', FBON: 'FGBL', FBEU: 'FGBL' }, sp = [];
+  tens.forEach((code, i) => { const g = GER[code]; if (!g || !tens.includes(g)) return;
+    const A = act(code).implied, B = act(g).implied, d = A.dates.filter(x => B.dates.includes(x)).pop();
+    const v = (A.yield[A.dates.indexOf(d)] - B.yield[B.dates.indexOf(d)]) * 100, txt = (v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + ' bp';
+    sp.push({ code, ok: rows[i].cells[3].startsWith(txt), page: rows[i].cells[3], txt }); });
+  check(sp.length > 0 && sp.every(x => x.ok), `futures-implied spreads to the German future, ${sp.length} equal to a second calculation: ${sp.map(x => x.code + ' ' + x.page + (x.ok ? '' : ' (expected ' + x.txt + ')')).join('; ')}`);
+  const firm = tens.filter(code => act(code).open_interest >= 10000), thin = tens.filter(code => !firm.includes(code));
+  check(rows.every((r, i) => r.click === firm.includes(tens[i]) && (firm.includes(tens[i]) || /thin|no open interest/.test(r.cells[0]))),
+    `futures: ${firm.length} rows open the RV screen; ${thin.length ? thin.join(', ') + ' marked as held by nobody or thin and kept out of it' : 'no thin contract'}`);
+  check(firm.length < 2 || (await fy.$$eval('#p-fut-spread svg', x => x.length)) === 1, 'futures-implied spreads: one chart');
+  check(await fy.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'futures: no horizontal overflow at 1440px');
+  const clk = await fy.$$('#p-fut-yield tbody tr.click'); await clk[clk.length - 1].click(); await fy.waitForTimeout(500);
   check(await fy.evaluate(() => location.hash === '#rv' && !!document.querySelector('#p-rv tr[aria-selected="true"], #p-rv-detail, #p-detail')), 'a futures row opens the RV screen on that structure');
+  // calendar roll: the share of open interest in the next month, recomputed from the file
+  const rolls = (FUT.products || []).filter(p => p.roll && p.roll.dates.length > 1 && p.contracts.length > 1);
+  if (!rolls.length) out.push('futures: no roll history in the data file, its checks are skipped');
+  else {
+    await nav(fy, 'futures'); await fy.waitForSelector('#p-fut-roll');
+    const rr = await fy.$$eval('#p-fut-roll tbody tr', r => r.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.trim().replace(/\s+/g, ' '))));
+    const wantR = rolls.map(p => { const R = p.roll, L = R.dates.length - 1, s = R.front_oi[L] + R.next_oi[L]; return s > 0 ? (100 * R.next_oi[L] / s).toFixed(1) + ' %' : '–'; });
+    check(rr.length === rolls.length && rr.every((r, i) => r[1] === wantR[i]), `futures roll, ${rr.length} rows equal to a second calculation: ${rr.map((r, i) => rolls[i].code + ' ' + r[1]).join('; ')}`);
+    check((await fy.$$eval('#p-fut-rollchart svg', x => x.length)) === 1, 'futures roll: one chart');
+    await fy.click('#p-fut-rollchart button:has-text("Rolled")'); await fy.waitForTimeout(400);
+    const lbl = await fy.$eval('#p-fut-rollchart svg', e => e.getAttribute('aria-label') || '');
+    check(/^Rolled of the /.test(lbl), `futures roll: the chart is redrawn on the share rolled (${lbl})`);
+    await fy.click('#p-fut-roll tbody tr:nth-child(2)'); await fy.waitForTimeout(400);
+    const ttl = await fy.$eval('#p-fut-rollchart h2', e => e.innerText).catch(() => '');
+    check(ttl.includes(rolls[1].name), `futures roll: a click on a row draws that future (${ttl})`);
+    await fy.click('#p-fut-rollchart button:has-text("Open interest")'); await fy.waitForTimeout(300);
+    check(await fy.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'futures roll: no horizontal overflow at 1440px');
+  }
   await fy.close();
 }
 // ---- options: every figure on the screen is the one of data/options.json (the page computes none of them)

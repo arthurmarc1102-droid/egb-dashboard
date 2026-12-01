@@ -55,18 +55,21 @@ for c in ORDER:
         for a, b in SLOPES:
             if all(k in Y.get(c, {}) for k in (a, b)) and de(c, a) is not None and de(c, b) is not None:
                 ds, v = joined([y(c, a), y(c, b), de(c, a), de(c, b)], lambda ca, cb, ra, rb: ((cb - ca) - (rb - ra)) * 100); add(id=f"{c}-DE_{a}s{b}s", name=f"{c}{DASH}DE {a}s{b}s box", cat="box", country=c, legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
-# ---- forward yields implied by the 10-year futures and their spreads, for the contract month the data file names as active
+# ---- forward yields implied by the bond futures and their spreads, for the contract month the data file names as active.
+# Only a future with at least 10,000 contracts of open interest in that month gives structures; a spread needs both of its legs.
+FUTY = (("FGBS", "DE", "Schatz", None), ("FGBM", "DE", "Bobl", None), ("FGBL", "DE", "Bund", None), ("FGBX", "DE", "Buxl", None), ("FOAT", "FR", "OAT", "FGBL"),
+        ("FBTS", "IT", "Short BTP", "FGBS"), ("FBTM", "IT", "Mid BTP", "FGBM"), ("FBTP", "IT", "BTP", "FGBL"), ("FBON", "ES", "Bono", "FGBL"), ("FBEU", "EU", "EU bond", "FGBL"))
 fby = {}
-for code, c, nm in (("FGBL", "DE", "Bund"), ("FOAT", "FR", "OAT"), ("FBTP", "IT", "BTP")):
+for code, c, nm, ref in FUTY:
     p = next((x for x in F.get("products", []) if x["code"] == code), None)
     k = next((x for x in p["contracts"] if F.get("active") and x["expiry"].startswith(F["active"]) and len(x.get("implied", {}).get("dates", [])) > 1), None) if p else None
-    if k:
+    if k and k.get("open_interest", 0) >= 10000:
         fby[code] = (dict(zip(k["implied"]["dates"], k["implied"]["yield"])), c, nm, k["label"])
         add(id=f"FUT_{code}", name=f"{nm} fut", cat="futures", level=True, country=c, unit="pct", dec=3, dates=k["implied"]["dates"], values=k["implied"]["yield"])
-for a, b in (("FOAT", "FGBL"), ("FBTP", "FGBL"), ("FBTP", "FOAT")):
+for a, b in [(x[0], x[3]) for x in FUTY if x[3]] + [("FBTP", "FOAT"), ("FBTP", "FBTS"), ("FGBL", "FGBS")]:
     if a in fby and b in fby:
         ds, v = joined([fby[a][0], fby[b][0]], lambda x, y: (x - y) * 100)
-        add(id=f"FUT_{a}-{b}", name=f"{fby[a][2]}{DASH}{fby[b][2]} fut", cat="futures", country=fby[a][1], unit="bp", dates=ds, values=v, contract=fby[a][3])
+        if len(v) > 1: add(id=f"FUT_{a}-{b}", name=f"{fby[a][2]}{DASH}{fby[b][2]} fut", cat="futures", country=fby[a][1], unit="bp", dates=ds, values=v, contract=fby[a][3])
 # inflation-linked bonds, when their file exists next to the market file: a breakeven (and the difference of two) is a structure like any spread, a real yield is a level
 import os
 _ip = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "inflation.json")
@@ -89,7 +92,7 @@ if os.path.exists(_sp):
 BY = {u["id"]: u for u in U}
 CLOSE = max(u["dates"][-1] for u in U if u["cat"] == "outright")
 SEL = [c for c in P["countries"] if any(u["country"] == c and u["cat"] == "outright" for u in U)]
-VIS = [u for u in U if u["country"] in P["countries"]]
+VIS = [u for u in U if u["country"] in P["countries"] or u["country"] in ("EA", "EU")]     # euro area and European Union items are shown whatever the countries selected
 N, LABEL = P["win"], P["label"]
 
 def change(u, k=1): return (u["values"][-1] - u["values"][-1 - k]) * (100 if u["unit"] == "pct" else 1)
