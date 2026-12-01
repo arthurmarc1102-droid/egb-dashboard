@@ -260,5 +260,13 @@ Un agent qui n'avait pas vu la construction a relu tout le site (données, formu
 - Piège rencontré : l'interface de la Bundesbank renvoie une série sans observations quand une des séries demandées n'a pas de valeur sur la période ; le lecteur du script le prenait pour une erreur. Corrigé.
 - La note du 27 août (« 2 ans au-dessus du 3 ans »), supprimée dans la journée parce que cette inversion existe 978 jours, était donc bien le signe d'une anomalie, mais pour une autre raison.
 
-**Non fait, et pourquoi.** Résultats d'adjudications français : la lecture de la page AFT demande une approbation qui n'a pas été donnée pendant la session. Courbe allemande des taux zéro-coupon et à terme : possible avec les paramètres, pas encore affichée.
+**Taux à terme allemands.** Avec les mêmes paramètres : taux zéro-coupon et taux à terme 1y1y, 2y1y, 5y5y, 10y10y de la courbe Bundesbank (écran Curves), à côté des mêmes taux de la courbe AAA de la BCE. Le 01/12/2026 : 1y1y 3,169 %, 5y5y 3,618 %, 10y10y 3,998 % ; le zéro-coupon 10 ans recalculé (3,357 %) s'arrondit au 3,36 % que publie la Bundesbank. Second calcul dans le contrôle (160 chiffres à 0,005 pb près).
+
+**Brief.** Nouvelle ligne « Bonds » : l'obligation allemande la plus chère, la moins chère et la plus inhabituelle par rapport à son historique. La version Python indépendante écrit la même phrase ; 795 éléments comparés, 0 écart.
+
+**BCE, rendements quotidiens par pays.** Cherchés dans le jeu de données `FM` (toutes combinaisons de pays, fréquence, fournisseur) : rien de public. Pas de taux italien ou autrichien quotidien à la BCE.
+
+**Non fait, et pourquoi.** Résultats d'adjudications français : la lecture de la page AFT demande une approbation qui n'a pas été donnée pendant la session.
+
+**État en fin de nuit (passage de 22 h 49 UTC).** 18 écrans. 19 contrôles de données et 142 contrôles de la page au vert, 795 chiffres de la page identiques au calcul Python indépendant, aucun avertissement.
 

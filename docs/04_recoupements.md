@@ -1,6 +1,6 @@
 # EGB Dashboard — Recoupements avec des sources extérieures
 
-Mis à jour le 1er décembre 2026.
+Mis à jour le 1er décembre 2026 (nuit).
 
 But : vérifier que les chiffres du site sont ceux que le marché a vus, en les comparant à des sources que le site n'utilise pas (presse, autres banques centrales, sites tiers). Ces sources servent à contrôler, pas à alimenter le site. Chaque ligne dit ce qui a été comparé, l'écart, et son explication quand il y en a une.
 
@@ -8,7 +8,11 @@ But : vérifier que les chiffres du site sont ceux que le marché a vus, en les 
 
 | Chiffre du site | Comparé à | Résultat au 1er décembre 2026 |
 |---|---|---|
-| Rendements allemands (calcul du site à partir du prix) | Rendement publié par la Bundesbank, obligation par obligation | à 0,8 pb près sur 1 026 points |
+| Rendements allemands (calcul du site à partir du prix) | Rendement publié par la Bundesbank, obligation par obligation | à 0,8 pb près sur 1 026 points (paniers) ; à 0,29 pb près au pire sur 16 000 titres-jours une fois le premier coupon long lu dans le coupon couru (écran Bonds) |
+| Taux au pair allemands recalculés à 4 décimales (paramètres de la Bundesbank) | Taux au pair publiés à 2 décimales | 45 180 valeurs depuis 2015, toutes à 0,5 pb près du chiffre publié ; 13 valeurs exactement à mi-chemin gardent le chiffre publié |
+| Courbe allemande du jour | Les obligations allemandes du même jour (même éditeur, même heure) | moyenne +0,05 pb et écart quadratique 2,8 pb sur 67 titres le 01/12 ; 13 jours sur 2 821 depuis 2015 hors limites, retirés |
+| Rendement benchmark français de clôture (Riksbank, données LSEG) | Indice TEC (11 h) | 10 ans : −0,3 pb en moyenne, 20,4 pb au plus sur 250 jours (écart d'heure) |
+| Taux à terme allemands | Second calcul à partir de l'archive des paramètres | 160 chiffres à 0,005 pb près ; le 10 ans zéro-coupon recalculé (3,357 %) s'arrondit au 3,36 % publié par la Bundesbank le 01/12 |
 | Courbes zone euro BCE (taux calculés à partir des 6 paramètres) | Taux spot, forward et au pair publiés par la BCE, 5 derniers jours | 120 taux, écart 0,0000 pb |
 | Taux au pair AAA 10 ans (BCE) | Taux au pair allemand 10 ans (Bundesbank) | +2,6 pb en moyenne sur 250 jours (la courbe AAA contient plus que l'Allemagne) |
 | Royaume-Uni 5 et 10 ans (Riksbank, données LSEG) | Taux au pair de la Bank of England | 10 ans : +2,7 pb en moyenne, 19,2 pb au plus sur 250 jours |
@@ -59,12 +63,27 @@ Le fichier de la Banco de España donne aussi les fixings Euribor (non affichés
 | Euribor 3 mois moins swap €STR 3 mois calculé | 2,79 % − 2,63 % = 16 pb | écart des futures Euribor et €STR du même trimestre : 19 à 21 pb | cohérent (les futures portent sur des trimestres à venir) |
 | Euribor 12 mois moins swap €STR 12 mois calculé | 3,34 % − 2,89 % = 45 pb | — | ordre de grandeur plausible, non recoupé ailleurs |
 
+### Les trois jours d'août et septembre 2026
+
+Les 27 et 28 août et le 1er septembre 2026, la courbe publiée par la Bundesbank est à 8,5 pb de ses propres obligations en moyenne (67 titres), contre 0,1 pb un jour normal. Trois indices concordants, tous tirés de données déjà chargées :
+
+| Indice | 26/08 | 27/08 | 28/08 | 31/08 |
+|---|---|---|---|---|
+| Taux au pair 10 ans de la courbe | 3,224 % | 3,179 % | 3,199 % | 3,331 % |
+| Rendement benchmark de clôture (Riksbank) | 3,238 % | 3,251 % | 3,282 % | 3,321 % |
+| Spread France–Allemagne 10 ans du site | 80,6 pb | 88,9 pb | 89,1 pb | 78,3 pb |
+| Papillon allemand 2-5-10 ans | −22,5 pb | −34,6 pb | −34,2 pb | −20,0 pb |
+
+La courbe baisse quand l'obligation benchmark monte, et tout revient le jour suivant : c'est la courbe de ces jours-là qui est fausse, pas le marché. Ces jours sont retirés des taux allemands.
+
 ## 3. Ce que ces recoupements apprennent
 
 1. **Les spreads du site sont environ 5 pb plus serrés que ceux de la presse.** La jambe allemande est le taux au pair à 10,0 ans de la courbe Bundesbank, qui était 5 à 6 pb au-dessus du Bund benchmark fin novembre 2026. Les deux sont justes ; ce n'est pas la même mesure. C'est écrit dans Sources & methods.
 2. **Les taux implicites des futures sont 8 à 10 pb sous le 10 ans benchmark** pour l'Italie : l'obligation la moins chère à livrer a 8,6 ans, et c'est un taux à terme. Les variations, elles, se suivent.
 3. **Les fixings de midi manquent les mouvements de l'après-midi** (1er décembre : +2 pb au fixing, +7 pb à la clôture). Les futures Eurex (17 h 15) et les rendements Riksbank (clôture) n'ont pas ce défaut.
 4. Les rendements redistribués par la Riksbank (données LSEG) sont à quelques points de base des séries officielles britannique, japonaise et américaine.
+5. **Une courbe publiée peut être fausse un jour donné.** La comparer aux obligations sur lesquelles elle est estimée le montre sans source extérieure : 13 jours sur 2 821 depuis 2015. Sans ce contrôle, trois jours d'août 2026 donnaient un spread France–Allemagne faux de 9 pb et des z-scores faussés pendant des mois.
+6. **Chaque source a son heure.** Mesuré par la corrélation des variations quotidiennes : le Portugal et les Pays-Bas sont des clôtures, la France (TEC) et la Belgique sont proches de midi, l'Espagne est une moyenne de la journée. Un spread doit prendre la jambe allemande de la même heure.
 
 ## 4. Pas encore recoupé
 
