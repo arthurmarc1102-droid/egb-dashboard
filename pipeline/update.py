@@ -387,6 +387,18 @@ def main():
         es = eurosystem.build(get, log, RAW)
         if es: eurosystem.write(es, DATA / "eurosystem.json")
     except Exception as e: log(f"Eurosystem holdings: FAILED ({e!r}); previous file kept")
+    # ---- Finland, United States, United Kingdom, Japan: benchmark yields from the Riksbank, with two official comparisons
+    try:
+        import world
+        wd = world.build(get, log, RAW)
+        if wd: world.write(wd, DATA / "world.json")
+    except Exception as e: log(f"other markets: FAILED ({e!r}); previous file kept")
+    # ---- euro area yield curves of the ECB (AAA-rated issuers, all issuers), from the parameters the ECB publishes
+    try:
+        import eacurve
+        ec = eacurve.build(get, log)
+        if ec: eacurve.write(ec, DATA / "eacurve.json")
+    except Exception as e: log(f"euro area curves: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")
 
 
