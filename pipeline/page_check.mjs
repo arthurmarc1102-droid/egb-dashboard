@@ -83,9 +83,11 @@ await nav(page, 'rv'); await page.waitForTimeout(500); await page.click('#p-rv b
 const rvRows = await page.$$eval('#p-rv tbody tr', r => r.map(x => x.innerText)); check(rvRows.length === 1 && rvRows[0].includes('Test fly'), 'RV screen: custom structure in category Custom');
 await nav(page, 'builder'); await page.waitForTimeout(400); await page.click('#p-saved button:has-text("Backtest")'); await page.waitForTimeout(1200);
 const btName = await page.$eval('#p-bt-ctl select', s => s.options[s.selectedIndex].text); check(btName === 'Test fly', `backtest opened on the custom structure (${btName})`);
-const before = await page.$eval('#p-bt-stats .stat .v', e => e.innerText);
+// every figure of the results is read: two sets of rules can give the same total to the tenth of a basis point (seen on 1 Dec 2026: +86.3 bp with 59 trades and with 151)
+const btStats = () => page.$$eval('#p-bt-stats .stat', es => es.map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | '));
+const before = await btStats();
 await page.fill('#p-bt-ctl input[aria-label="Entry level of |z|"]', '1'); await page.press('#p-bt-ctl input[aria-label="Entry level of |z|"]', 'Tab'); await page.waitForTimeout(800);
-const after = await page.$eval('#p-bt-stats .stat .v', e => e.innerText); check(before !== after, `backtest reruns when a rule changes (${before} -> ${after})`);
+const after = await btStats(); check(before !== after, `backtest reruns when a rule changes (${before.slice(0, 60)} -> ${after.slice(0, 60)})`);
 await page.click('#p-bt-scan button:has-text("Run")'); await page.waitForTimeout(2500);
 const scan = await page.$$eval('#p-bt-scan tbody tr', r => r.length); check(scan > 10, `backtest scan lists ${scan} structures`);
 // carry in the P&L, then the walk-forward test

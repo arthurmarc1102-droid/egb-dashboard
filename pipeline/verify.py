@@ -64,7 +64,18 @@ def de_curve():
                 if d not in par: FAIL.append(f"DE_{t}Y {d}: {v} differs from the published {pub[d][t]} and the day has no curve parameters"); return
                 x = par_yield(par[d], t); fine += 1; worst2 = max(worst2, abs(x - v))
                 if abs(x - v) > 6e-5: FAIL.append(f"DE_{t}Y {d}: {v} in the file, {x:.5f} by the second calculation from the curve parameters"); return
-    OK.append(f"German par yields: {n} values within {worst * 100:.2f} bp of the published two decimals; {fine} of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap {worst2 * 100:.3f} bp)")
+    # days on which the curve is a poor fit of the German bonds of the day (data/raw/bbk_curve_fit.csv, limits repeated here on purpose): none of them may be in the series
+    ff = D / "raw" / "bbk_curve_fit.csv"; poor = set(); judged = 0
+    if ff.exists():
+        for ln in open(ff):
+            q = ln.strip().split(";")
+            if len(q) == 5 and q[0][:1].isdigit():
+                judged += 1
+                if int(q[1]) >= 8 and (abs(float(q[2])) > 3.0 or float(q[3]) > 7.0): poor.add(q[0])
+        held = sorted(d for d in poor if d in S["DE_10Y"]["dates"])
+        if held: FAIL.append(f"German yields hold {len(held)} days whose curve is a poor fit of the bonds of the day: {held[:5]}"); return
+    OK.append(f"German par yields: {n} values within {worst * 100:.2f} bp of the published two decimals; {fine} of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap {worst2 * 100:.3f} bp)"
+              + (f"; {judged} days judged against the German bonds of the day, {len(poor)} left out as poor fits of the curve ({', '.join(sorted(poor)[-4:])})" if judged else ""))
 try: de_curve()
 except Exception as e: FAIL.append(f"German par yields: the check could not run ({e!r})")
 # curve sanity: 30Y minus 1Y within -300 / +400 bp, DE minus FR 10Y never above 100 bp on the last day

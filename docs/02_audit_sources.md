@@ -210,11 +210,21 @@ Depuis le 20/11, chaque source est testée par un vrai téléchargement lancé s
 | FRED (Fed de Saint-Louis) | répond, mais ses conditions interdisent la lecture par programme hors de son interface avec clé | utilisé une seule fois à la main pour un contrôle ; non automatisé |
 | Banque de Finlande, Trésor finlandais, NTMA et banque centrale d'Irlande, PDMA (Grèce), IGCP (Portugal), OeBFA | pages introuvables ou sans fichier | rien retenu |
 | Banque de Grèce | 403 | non contourné |
+| BCE, jeu de données `FM` (marchés financiers) : rendements benchmark quotidiens par pays | test du 01/12 (soir) : aucune série « obligation benchmark » publique, quels que soient le pays, la fréquence et le fournisseur (404) ; le jeu `IRS` ne donne que la moyenne mensuelle (Italie 4,68 % en octobre 2026, le chiffre Eurostat) ; le jeu `YC` ne contient que la zone euro | pas de taux italien ou autrichien quotidien à la BCE |
 | Bundesbank, liste des séries `BBSSY` (pour les bons allemands) | 400 | bons allemands non couverts |
 | Eurex, future OAT moyen terme (FOAM) | identifiant de statistiques introuvable | non chargé |
 | Flux RSS : AFT, Banque de France (403), MEF, Tesoro, DSTA, OeBFA, IGCP, Commission européenne, ESM, Finanzagentur (404) | absents ou fermés | non retenus |
 | Flux RSS : opérations de marché BCE, Bank of England, Bank of Japan, BRI, Eurostat | répondent, mais trop d'éléments sans rapport | non retenus |
 | TradingView, Trading Economics, Investing, Stooq, Borsa Italiana, BME | conditions : reprise interdite | jamais utilisés comme source ; la presse sert seulement à recouper (voir `04_recoupements.md`) |
+
+### 6.2 bis Ce que les tests du 1er décembre (soir) ont apporté
+
+| Source | Ce qui a été testé sur GitHub | Résultat |
+|---|---|---|
+| Bundesbank, `BBSIS`, poste `ZST` : paramètres de Svensson de la courbe du jour (B0 à B3, T1, T2) | 211 jours × 5 maturités : le taux au pair recalculé (coupon annuel, taux zéro-coupon capitalisés annuellement) s'arrondit au taux publié sur les 1 055 valeurs | utilisé : taux allemands à 4 décimales depuis 2015 (45 362 valeurs sur 45 375) |
+| Riksbank, `FRGVB5Y` et `FRGVB10Y` | rendement benchmark français de clôture depuis 2015 | utilisé : spread France–Allemagne clôture contre clôture, une seule source |
+| Bundesbank, `BBSSY` par ISIN, pour les 67 obligations allemandes non échues | prix, prix coupon couru inclus, rendement, 250 jours | utilisé : écran Bonds ; le rendement recalculé égale le rendement publié à 0,29 pb près au pire sur 16 000 titres-jours |
+| Même comparaison, jour par jour | courbe publiée contre les obligations du jour | les 27 et 28 août et le 1er septembre 2026, la courbe est à 9 pb de ses obligations en moyenne (0,1 pb un jour normal) : ces jours sont retirés des taux allemands |
 
 ### 6.3 Ce qui reste sans source gratuite réutilisable
 

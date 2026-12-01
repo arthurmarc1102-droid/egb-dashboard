@@ -73,6 +73,8 @@ def run(D, FAIL, WARN, OK, today, bdays):
     B = json.load(open(f)); rows = B.get("bonds") or []; days = B.get("dates") or []
     if len(rows) < 10: FAIL.append(f"{len(rows)} bonds"); return
     if days != sorted(set(days)): FAIL.append("dates not sorted or duplicated"); return
+    in_dates = [p["date"] for p in B.get("poor") or [] if p["date"] in days]
+    if in_dates: FAIL.append(f"days marked as poor fits of the curve are in the history: {in_dates[:4]}"); return
     age = bdays(dt.date.fromisoformat(B["asof"]), today)
     if age > 6: FAIL.append(f"latest day {B['asof']} is {age} business days old")
     live = [r for r in rows if r["date"] == B["asof"]]
@@ -108,5 +110,5 @@ def run(D, FAIL, WARN, OK, today, bdays):
     if rms > 6 or abs(mean) > 4: WARN.append(f"German bonds against the curve: residuals of {mean:+.1f} bp on average and {rms:.1f} bp root mean square on {B['asof']}, more than a curve fitted on these bonds should leave")
     if not FAIL:
         top = sorted(live, key=lambda r: r["resid"])
-        OK.append(f"German bonds against the curve on {B['asof']}: {len(live)} bonds, {len(days)} days; {n} figures recomputed by a second calculation, residual within {worst_res:.3f} bp and fitted yield within {worst_fit:.3f} bp; "
+        OK.append(f"German bonds against the curve on {B['asof']}: {len(live)} bonds, {len(days)} days ({len(B.get('poor') or [])} more left out for a poor fit of the curve); {n} figures recomputed by a second calculation, residual within {worst_res:.3f} bp and fitted yield within {worst_fit:.3f} bp; "
                   f"yield of the dirty price within {worst_gap:.3f} bp of the published yield; residual {mean:+.2f} bp on average, {rms:.2f} bp root mean square; richest {top[0]['name']} {top[0]['resid']:+.1f} bp, cheapest {top[-1]['name']} {top[-1]['resid']:+.1f} bp")

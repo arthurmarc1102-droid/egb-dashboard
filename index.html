@@ -386,7 +386,7 @@ input[type=date].inp{color-scheme:dark}
   const HORIZONS = { '1D': 1, '1W': 5, '1M': 21, 'YTD': 'ytd' };
   const HEAT_BP = { '1D': 10, '1W': 20, '1M': 40, 'YTD': 80 };           // change (bp) at which the tint saturates
   const HEAT_RET = { '1D': 0.5, '1W': 1, '1M': 2, 'YTD': 4 };            // same, for approximate returns (%)
-  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', euro: 'Euro area', world: 'World', custom: 'Custom' };
+  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', euro: 'Euro area', world: 'World', bond: 'Bonds', custom: 'Custom' };
   // Sections: id -> [label, what the screen is for, filters it uses]
   const TAB = {
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
@@ -639,7 +639,7 @@ input[type=date].inp{color-scheme:dark}
   const andList = n => (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(''));
   const dailyNames = () => andList(ORDER.filter(hasDaily).map(c => COUNTRIES[c]));
   const visible = () => U.filter(u => u.cat === 'custom' || ALWAYS.has(u.country) || shown(u.country));
-  const ranked = u => u.cat !== 'outright' && u.cat !== 'world' && !u.level;        // what the z-score lists of the brief and the monitor rank: the other markets stay in the RV screen
+  const ranked = u => u.cat !== 'outright' && u.cat !== 'world' && u.cat !== 'bond' && !u.level;        // what the z-score lists of the brief and the monitor rank: the other markets and the single bonds stay in the RV screen
   const tenorsAvail = () => [...new Set(U.filter(u => u.cat === 'outright').map(u => u.tenor))].sort((a, b) => a - b);
   const level = u => num(u.values[u.values.length - 1], u.unit === 'pct' ? (u.decimals || 3) : 1);
   const unitLabel = u => (u.unit === 'pct' ? '%' : 'bp');
@@ -1936,6 +1936,13 @@ input[type=date].inp{color-scheme:dark}
   const bondShort = b => `${num(b.coupon, 2)}% ${fMonY(parseD(b.maturity))}`;
   const bondHist = (B, b, key) => { const dates = [], values = []; b[key].forEach((v, i) => { if (v != null) { dates.push(B.dates[i]); values.push(v); } }); return { dates, values }; };
 
+  /** Each bond's difference to the curve joins the universe (category 'bond'): the RV screen, the builder and the backtests treat it like any other structure in bp.
+      Only bonds with a figure on the latest day; the brief does not rank them. */
+  function bondStructures(B) {
+    if (!B || !Array.isArray(B.bonds) || !Array.isArray(B.dates) || !B.stats) return [];
+    return B.bonds.filter(b => b.date === B.asof).map(b => ({ id: 'BOND_' + b.isin, cat: 'bond', country: 'DE', name: `DE ${bondShort(b)} to curve`, unit: 'bp', ...bondHist(B, b, 'resid_hist'), src: B.sources || ['bbk_prices', 'bbk_curve'],
+      long: `${b.name} (${b.isin}): published yield minus the yield the Bundesbank curve of the same day gives the bond, in bp; positive is cheap` })).filter(u => u.values.length > 1);
+  }
   /** One dot per bond: years to maturity across (square-root scale, so the short end is not crushed), yield minus curve up. A click picks the bond. */
   function bondDots(host, o) {
     host.replaceChildren(); host.classList.add('chart');
@@ -2024,7 +2031,10 @@ input[type=date].inp{color-scheme:dark}
           stat('Z-score', sel.z == null ? DASH : num(sel.z, 2, true), sel.z == null ? null : `${sel.n} days`), stat('1 day', sel.d1 == null ? DASH : num(sel.d1, 1, true), 'bp'), stat('1 week', sel.d5 == null ? DASH : num(sel.d5, 1, true), 'bp')),
         (() => { const hh = h('div'); mount(hh, el => lineChart(el, { series: [serSel], decimals: 1, unit: 'bp', zero: true, gapDays: 10, height: 220, label: `Yield minus curve of ${sel.name}, ${day(hs.dates[0])} to ${day(hs.dates[hs.dates.length - 1])}` })); return hh; })(),
         h('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0' }, `Yield minus curve since ${day(hs.dates[0])}, in bp. The z-score reads today against this history` + (sel.z == null ? `: it needs 20 days and this bond has ${sel.n}.` : '.')
-          + (sel.shape !== 'regular' ? ' New bond with a long first coupon: its first period is read from the published accrued interest.' : ''))),
+          + (sel.shape !== 'regular' ? ' New bond with a long first coupon: its first period is read from the published accrued interest.' : '')),
+        BYID.has('BOND_' + sel.isin) ? h('div', { class: 'row-actions' },
+          h('button', { class: 'btn', type: 'button', onclick: () => go('rv', { rvSel: 'BOND_' + sel.isin, rvCat: 'bond' }) }, 'Open in RV screen'),
+          h('button', { class: 'btn', type: 'button', onclick: () => go('backtest', { btSel: 'BOND_' + sel.isin }) }, 'Backtest its z-score')) : null),
       panel({ id: 'p-bonds-table', span: 's12', title: 'Bond by bond', sub: `${rows.length} bonds${S.bondZone === 'all' ? '' : ', ' + BOND_ZONES[S.bondZone][0].toLowerCase()}, by maturity`, tools: csvButton('german_bonds_rich_cheap', csvAll),
         foot: 'Price: clean reference price of the Bundesbank, set around midday. Yield: as published. On the curve: yield of the price the curve of the same day gives the bond. 1D and 1W: change of the difference over 1 and 5 days of data. Range: lowest to highest difference of the history, the mark at its mean, the band one standard deviation either side.'
           + (old.length ? ` Not listed: ${old.length} bond${old.length > 1 ? 's' : ''} without a price on ${day(B.asof)} (${old.slice(0, 3).map(b => `${b.name}, last ${fShort(parseD(b.date))}`).join('; ')}${old.length > 3 ? '; ...' : ''}).` : '') }, table),
@@ -2037,7 +2047,12 @@ input[type=date].inp{color-scheme:dark}
           + (pairSt.sd > 0 ? `, so today stands ${num((pairSt.last - pairSt.mean) / pairSt.sd, 2, true)} standard deviations from the mean. ` : '. ')
           + `Against the curve the two bonds stand at ${num(sel.resid, 1, true)} and ${num(other.resid, 1, true)} bp: the part of the spread the curve does not explain is ${num(sel.resid - other.resid, 1, true)} bp. Two yields of one publisher and one time of day.` }) : null,
       B.note ? panel({ id: 'p-bonds-note', span: 's12', title: 'Reading this page' }, h('div', { class: 'prose' }, h('p', null, B.note),
-        h('p', null, `${B.stats.skipped} bond-day${B.stats.skipped === 1 ? '' : 's'} of the window ${B.stats.skipped === 1 ? 'is' : 'are'} left out because the yield computed here is not the published one within ${num(B.tolerance_bp, 1)} bp; on the days kept the two agree within ${num(B.stats.worst_yield_gap_bp, 2)} bp. History since ${day(B.first)}; a bond issued since then starts later.`))) : null);
+        h('p', null, `${B.stats.skipped} bond-day${B.stats.skipped === 1 ? '' : 's'} of the window ${B.stats.skipped === 1 ? 'is' : 'are'} left out because the yield computed here is not the published one within ${num(B.tolerance_bp, 1)} bp; on the days kept the two agree within ${num(B.stats.worst_yield_gap_bp, 2)} bp. History since ${day(B.first)}; a bond issued since then starts later.`),
+        // the same comparison judges the curve itself: a day on which the bonds stand far from it, all on one side, is a day on which the published curve went wrong
+        (B.poor || []).length ? h('p', null, `The curve of ${B.poor.length} day${B.poor.length > 1 ? 's' : ''} of the window is not used, here or in the German yields of the other screens: `
+          + B.poor.map(p => `${day(p.date)} (${p.bonds} bonds ${num(Math.abs(p.mean_bp), 1)} bp ${p.mean_bp > 0 ? 'above' : 'below'} the curve on average, ${num(p.rms_bp, 1)} bp root mean square)`).join('; ')
+          + `. A usual day stands at ${num(B.stats.mean_bp, 1, true)} bp on average and ${num(B.stats.rms_bp, 1)} bp root mean square. The limits are ${num(B.limits.mean_bp, 0)} bp on average or ${num(B.limits.rms_bp, 0)} bp root mean square, with at least ${B.limits.bonds} bonds.`)
+          : (B.limits ? h('p', null, `The same comparison judges the curve of each day: a day on which the bonds stand more than ${num(B.limits.mean_bp, 0)} bp from it on average, or ${num(B.limits.rms_bp, 0)} bp in root mean square, would not be used. None in this window.`) : null))) : null);
   }
 
   // ---------- 7.6 auctions
@@ -2875,7 +2890,10 @@ input[type=date].inp{color-scheme:dark}
   /** What limits a test on this structure, from its sources: two fixings taken at different times of day, and sources published late.
       A structure built on one source (a slope or a butterfly of one curve, a futures spread, a Dutch spread) returns nothing. */
   const LATE_SRC = { bde_yields: 'Spanish yields are published two business days after the day they describe', bdp_yields: 'Portuguese yields reach the public file once a week' };
-  const mixed = u => u.cat !== 'custom' && new Set(u.src || []).size > 1;
+  // when each source takes its figure: two sources of one time of day (two Bundesbank files, two closing levels of LSEG) are one fixing
+  const FIX_TIME = { bbk_curve: 'midday, Frankfurt', bbk_prices: 'midday, Frankfurt', bdf_tec: '11:00, Paris', bde_yields: 'average of the day', nbb_olo: 'Brussels', nbb_tc: 'Brussels', bdp_yields: 'close', riksbank_nl: 'close', riksbank_world: 'close',
+    eurex: '17:15', eurex_stir: '17:15', eurex_options: '17:15' };
+  const mixed = u => u.cat !== 'custom' && new Set((u.src || []).map(s => FIX_TIME[s] || s)).size > 1;
   function caveats(u) {
     const out = [];
     if (mixed(u)) out.push('This structure mixes sources fixed at different times of day and built in different ways: part of its day-to-day move is the gap between the fixings, which comes back by itself and cannot be traded. A mean-reversion rule looks better on it than it is.');
@@ -3065,7 +3083,7 @@ input[type=date].inp{color-scheme:dark}
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), billStructures(bills), eaStructures(eacurve), worldStructures(world)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), billStructures(bills), eaStructures(eacurve), worldStructures(world), bondStructures(bonds)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];

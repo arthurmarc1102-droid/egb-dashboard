@@ -20,7 +20,7 @@
   const HORIZONS = { '1D': 1, '1W': 5, '1M': 21, 'YTD': 'ytd' };
   const HEAT_BP = { '1D': 10, '1W': 20, '1M': 40, 'YTD': 80 };           // change (bp) at which the tint saturates
   const HEAT_RET = { '1D': 0.5, '1W': 1, '1M': 2, 'YTD': 4 };            // same, for approximate returns (%)
-  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', euro: 'Euro area', world: 'World', custom: 'Custom' };
+  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', euro: 'Euro area', world: 'World', bond: 'Bonds', custom: 'Custom' };
   // Sections: id -> [label, what the screen is for, filters it uses]
   const TAB = {
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
@@ -273,7 +273,7 @@
   const andList = n => (n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(''));
   const dailyNames = () => andList(ORDER.filter(hasDaily).map(c => COUNTRIES[c]));
   const visible = () => U.filter(u => u.cat === 'custom' || ALWAYS.has(u.country) || shown(u.country));
-  const ranked = u => u.cat !== 'outright' && u.cat !== 'world' && !u.level;        // what the z-score lists of the brief and the monitor rank: the other markets stay in the RV screen
+  const ranked = u => u.cat !== 'outright' && u.cat !== 'world' && u.cat !== 'bond' && !u.level;        // what the z-score lists of the brief and the monitor rank: the other markets and the single bonds stay in the RV screen
   const tenorsAvail = () => [...new Set(U.filter(u => u.cat === 'outright').map(u => u.tenor))].sort((a, b) => a - b);
   const level = u => num(u.values[u.values.length - 1], u.unit === 'pct' ? (u.decimals || 3) : 1);
   const unitLabel = u => (u.unit === 'pct' ? '%' : 'bp');
@@ -1247,7 +1247,7 @@
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), billStructures(bills), eaStructures(eacurve), worldStructures(world)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir), billStructures(bills), eaStructures(eacurve), worldStructures(world), bondStructures(bonds)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];

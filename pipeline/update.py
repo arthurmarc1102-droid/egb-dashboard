@@ -360,11 +360,27 @@ def main():
         elif id_ in prev_by: out.append(prev_by[id_])
 
     log("Checks:")
+    # Germany, first: is the curve of each day a fair picture of the German bonds of that day? The prices of every bond and the curve parameters come from
+    # the same publisher at the same time of day, so the yield the curve gives a bond can be set against its published yield (pipeline/bonds.py). On a usual
+    # day the bonds stand 0.1 bp from the curve on average; a day on which they stand several basis points away, all on one side, is a day on which the
+    # published curve went wrong (27 and 28 Aug and 1 Sep 2026: 9 bp). Such a day is left out of the German yields: nothing is put in its place.
+    bstate, poor = None, set()
+    if de and dp:
+        import bonds
+        try: bstate = bonds.curve_fit(bond_prices, dp, value_date, log, RAW); poor = bstate["poor"]
+        except Exception as e:
+            log(f"  German curve against its bonds: FAILED ({e!r}); the days judged by earlier runs are used")
+            try: poor = bonds.poor_days(bonds.read_fit(RAW / bonds.FIT_FILE))
+            except Exception: poor = set()
     # Germany: the published par yields have two decimals. The curve parameters of the same day give them back with four: a value is taken from the
     # parameters only when it rounds to the published figure, so the published figure stays the reference. Both are archived for the checks.
     de_pub = {t: dict(v) for t, v in (de or {}).items()}; fine = bool(de and dp); n_fine = n_all = 0; off_all = []
+    if de and poor:
+        gone = sorted(d for d in poor if d in de.get(10, {}))
+        log(f"  Germany: {len(gone)} days left out of the curve, the published curve stands far from the bonds of the day: {gone[-12:]}")
     for t in DE_TENORS:
         if de and de.get(t):
+            de[t] = {d: v for d, v in de[t].items() if d not in poor}
             de[t] = drop_spikes(f"DE {t}Y", de[t]); checks(f"DE {t}Y", de[t], 25)
             if fine:
                 de[t], n, off = refine_de(de[t], dp, t); n_fine += n; n_all += len(de[t]); off_all += [(t,) + o for o in off]
@@ -504,13 +520,13 @@ def main():
     # ---- German bonds one by one against the Bundesbank curve: the prices by ISIN and the curve parameters of the same day
     try:
         import bonds
-        if not dp: raise RuntimeError("no curve parameters in this run")
+        if not bstate: raise RuntimeError("the fit of the curve on its bonds was not computed in this run")
         fj = json.load(open(DATA / "futures.json")); ctd = {}
         for p in fj.get("products", []):
             for c in p.get("contracts", []):
                 for b in c.get("basket", []):
                     if b.get("ctd") and b["isin"] not in ctd: ctd[b["isin"]] = f"{p['name'].replace('Euro-', '')} {c['label']}"
-        bd = bonds.build(bond_prices, dp, value_date, log, RAW, ctd=ctd)
+        bd = bonds.build(bstate, log, ctd=ctd)
         if bd: bonds.write(bd, DATA / "bonds.json")
     except Exception as e: log(f"German bonds against the curve: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")

@@ -6,6 +6,13 @@
   const bondShort = b => `${num(b.coupon, 2)}% ${fMonY(parseD(b.maturity))}`;
   const bondHist = (B, b, key) => { const dates = [], values = []; b[key].forEach((v, i) => { if (v != null) { dates.push(B.dates[i]); values.push(v); } }); return { dates, values }; };
 
+  /** Each bond's difference to the curve joins the universe (category 'bond'): the RV screen, the builder and the backtests treat it like any other structure in bp.
+      Only bonds with a figure on the latest day; the brief does not rank them. */
+  function bondStructures(B) {
+    if (!B || !Array.isArray(B.bonds) || !Array.isArray(B.dates) || !B.stats) return [];
+    return B.bonds.filter(b => b.date === B.asof).map(b => ({ id: 'BOND_' + b.isin, cat: 'bond', country: 'DE', name: `DE ${bondShort(b)} to curve`, unit: 'bp', ...bondHist(B, b, 'resid_hist'), src: B.sources || ['bbk_prices', 'bbk_curve'],
+      long: `${b.name} (${b.isin}): published yield minus the yield the Bundesbank curve of the same day gives the bond, in bp; positive is cheap` })).filter(u => u.values.length > 1);
+  }
   /** One dot per bond: years to maturity across (square-root scale, so the short end is not crushed), yield minus curve up. A click picks the bond. */
   function bondDots(host, o) {
     host.replaceChildren(); host.classList.add('chart');
@@ -94,7 +101,10 @@
           stat('Z-score', sel.z == null ? DASH : num(sel.z, 2, true), sel.z == null ? null : `${sel.n} days`), stat('1 day', sel.d1 == null ? DASH : num(sel.d1, 1, true), 'bp'), stat('1 week', sel.d5 == null ? DASH : num(sel.d5, 1, true), 'bp')),
         (() => { const hh = h('div'); mount(hh, el => lineChart(el, { series: [serSel], decimals: 1, unit: 'bp', zero: true, gapDays: 10, height: 220, label: `Yield minus curve of ${sel.name}, ${day(hs.dates[0])} to ${day(hs.dates[hs.dates.length - 1])}` })); return hh; })(),
         h('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0' }, `Yield minus curve since ${day(hs.dates[0])}, in bp. The z-score reads today against this history` + (sel.z == null ? `: it needs 20 days and this bond has ${sel.n}.` : '.')
-          + (sel.shape !== 'regular' ? ' New bond with a long first coupon: its first period is read from the published accrued interest.' : ''))),
+          + (sel.shape !== 'regular' ? ' New bond with a long first coupon: its first period is read from the published accrued interest.' : '')),
+        BYID.has('BOND_' + sel.isin) ? h('div', { class: 'row-actions' },
+          h('button', { class: 'btn', type: 'button', onclick: () => go('rv', { rvSel: 'BOND_' + sel.isin, rvCat: 'bond' }) }, 'Open in RV screen'),
+          h('button', { class: 'btn', type: 'button', onclick: () => go('backtest', { btSel: 'BOND_' + sel.isin }) }, 'Backtest its z-score')) : null),
       panel({ id: 'p-bonds-table', span: 's12', title: 'Bond by bond', sub: `${rows.length} bonds${S.bondZone === 'all' ? '' : ', ' + BOND_ZONES[S.bondZone][0].toLowerCase()}, by maturity`, tools: csvButton('german_bonds_rich_cheap', csvAll),
         foot: 'Price: clean reference price of the Bundesbank, set around midday. Yield: as published. On the curve: yield of the price the curve of the same day gives the bond. 1D and 1W: change of the difference over 1 and 5 days of data. Range: lowest to highest difference of the history, the mark at its mean, the band one standard deviation either side.'
           + (old.length ? ` Not listed: ${old.length} bond${old.length > 1 ? 's' : ''} without a price on ${day(B.asof)} (${old.slice(0, 3).map(b => `${b.name}, last ${fShort(parseD(b.date))}`).join('; ')}${old.length > 3 ? '; ...' : ''}).` : '') }, table),
@@ -107,5 +117,10 @@
           + (pairSt.sd > 0 ? `, so today stands ${num((pairSt.last - pairSt.mean) / pairSt.sd, 2, true)} standard deviations from the mean. ` : '. ')
           + `Against the curve the two bonds stand at ${num(sel.resid, 1, true)} and ${num(other.resid, 1, true)} bp: the part of the spread the curve does not explain is ${num(sel.resid - other.resid, 1, true)} bp. Two yields of one publisher and one time of day.` }) : null,
       B.note ? panel({ id: 'p-bonds-note', span: 's12', title: 'Reading this page' }, h('div', { class: 'prose' }, h('p', null, B.note),
-        h('p', null, `${B.stats.skipped} bond-day${B.stats.skipped === 1 ? '' : 's'} of the window ${B.stats.skipped === 1 ? 'is' : 'are'} left out because the yield computed here is not the published one within ${num(B.tolerance_bp, 1)} bp; on the days kept the two agree within ${num(B.stats.worst_yield_gap_bp, 2)} bp. History since ${day(B.first)}; a bond issued since then starts later.`))) : null);
+        h('p', null, `${B.stats.skipped} bond-day${B.stats.skipped === 1 ? '' : 's'} of the window ${B.stats.skipped === 1 ? 'is' : 'are'} left out because the yield computed here is not the published one within ${num(B.tolerance_bp, 1)} bp; on the days kept the two agree within ${num(B.stats.worst_yield_gap_bp, 2)} bp. History since ${day(B.first)}; a bond issued since then starts later.`),
+        // the same comparison judges the curve itself: a day on which the bonds stand far from it, all on one side, is a day on which the published curve went wrong
+        (B.poor || []).length ? h('p', null, `The curve of ${B.poor.length} day${B.poor.length > 1 ? 's' : ''} of the window is not used, here or in the German yields of the other screens: `
+          + B.poor.map(p => `${day(p.date)} (${p.bonds} bonds ${num(Math.abs(p.mean_bp), 1)} bp ${p.mean_bp > 0 ? 'above' : 'below'} the curve on average, ${num(p.rms_bp, 1)} bp root mean square)`).join('; ')
+          + `. A usual day stands at ${num(B.stats.mean_bp, 1, true)} bp on average and ${num(B.stats.rms_bp, 1)} bp root mean square. The limits are ${num(B.limits.mean_bp, 0)} bp on average or ${num(B.limits.rms_bp, 0)} bp root mean square, with at least ${B.limits.bonds} bonds.`)
+          : (B.limits ? h('p', null, `The same comparison judges the curve of each day: a day on which the bonds stand more than ${num(B.limits.mean_bp, 0)} bp from it on average, or ${num(B.limits.rms_bp, 0)} bp in root mean square, would not be used. None in this window.`) : null))) : null);
   }
