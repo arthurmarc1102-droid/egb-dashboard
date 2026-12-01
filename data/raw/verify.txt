@@ -1,4 +1,4 @@
-Checks of 2026-12-01 21:19 UTC
+Checks of 2026-12-01 21:38 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted and in range; 41 of the daily series fresh
 OK    German par yields: 45375 values within 0.50 bp of the published two decimals; 44902 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp)
 OK    market against the double-read snapshot of 19 Nov 2026: 6723 values, 0 differences
@@ -15,10 +15,11 @@ OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods,
 OK    Eurosystem holdings to 2026-10-31: 19 countries over 140 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,137.9 bn, last month -28.8 bn
 OK    other markets to 2026-12-01: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.7 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.0 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.5 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
 OK    euro area curves to 2026-11-30: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.6 bp from the Bundesbank German one on average over 250 days (+2.7 bp on 2026-11-30)
+OK    German bonds against the curve on 2026-12-01: 67 bonds, 250 days; 1632 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.010 bp of the published yield; residual +0.05 bp on average, 2.76 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.4 bp, cheapest Bund 3.25% 04 Jul 2042 +6.1 bp
 OK    bills against the swap curve to 2026-11-30: 5 bills, 193 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +7.9 bp, BE_6M +17.2 bp, BE_12M +28.7 bp, ES_6M +9.5 bp, ES_12M +17.1 bp
 OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 164 items
 PAGE  ok   1440px: the page opens on the brief
-PAGE  ok   1440px: 5 spaces, 17 sections (1+5+5+4+2)
+PAGE  ok   1440px: 5 spaces, 18 sections (1+5+6+4+2)
 PAGE  1440px home: 8 panels
 PAGE  1440px monitor: 11 panels
 PAGE  1440px curves: 9 panels
@@ -26,12 +27,13 @@ PAGE  1440px rates: 3 panels
 PAGE  1440px stir: 10 panels
 PAGE  1440px inflation: 5 panels
 PAGE  1440px rv: 3 panels
+PAGE  1440px bonds: 5 panels
 PAGE  1440px builder: 4 panels, empty: Build a structure above and save it: it will be listed here with its z-score and changes.
 PAGE  1440px analysis: 3 panels
 PAGE  1440px curvelab: 8 panels
 PAGE  1440px backtest: 8 panels, empty: The scan runs the current rules on every structure: about one second. | Click Run walk-forward. Before each block, the 25 pairs of z window and entry level are 
 PAGE  1440px futures: 8 panels
-PAGE  1440px futures: table wider than its panel: #p-fut by 5px
+PAGE  1440px futures: table wider than its panel: #p-fut by 5px, #p-basket by 40px
 PAGE  1440px options: 5 panels
 PAGE  1440px auctions: 2 panels
 PAGE  1440px eurosystem: 3 panels
@@ -40,7 +42,7 @@ PAGE  1440px sources: 3 panels
 PAGE  ok   1440px: spaces in the masthead
 PAGE  1440px header: Fixings of Tue 01 Dec 2026
 PAGE  ok   390px: the page opens on the brief
-PAGE  ok   390px: 5 spaces, 17 sections (1+5+5+4+2)
+PAGE  ok   390px: 5 spaces, 18 sections (1+5+6+4+2)
 PAGE  390px home: 8 panels
 PAGE  390px monitor: 11 panels
 PAGE  390px curves: 9 panels
@@ -48,6 +50,7 @@ PAGE  390px rates: 3 panels
 PAGE  390px stir: 10 panels
 PAGE  390px inflation: 5 panels
 PAGE  390px rv: 3 panels
+PAGE  390px bonds: 5 panels
 PAGE  390px builder: 4 panels, empty: Build a structure above and save it: it will be listed here with its z-score and changes.
 PAGE  390px analysis: 3 panels
 PAGE  390px curvelab: 8 panels
@@ -165,6 +168,22 @@ PAGE  ok   390px euro area curves: 4 maturities, par yields of the two curves eq
 PAGE  ok   390px euro area curves: curve snapshot and history of the difference drawn (2 charts)
 PAGE  ok   390px euro area curves: no sideways overflow (0px)
 PAGE  ok   390px euro area curves: a row opens the difference in the RV screen
+PAGE  ok   1440px bonds: 67 bonds, yield, yield on the curve and their difference equal to the data file
+PAGE  ok   1440px bonds: one dot per bond drawn (68 marks for 67 bonds)
+PAGE  ok   1440px bonds: a click on a row follows that bond (Green 1.30% 15 Oct 2027)
+PAGE  ok   1440px bonds: history of its difference to the curve drawn
+PAGE  ok   1440px bonds: spread between two bonds equal to a second calculation (Latest −70.6 bp; over , expected −70.6 bp)
+PAGE  ok   1440px bonds: spread between two bonds drawn
+PAGE  ok   1440px bonds: CSV of the bonds, 67 rows
+PAGE  ok   1440px bonds: no sideways overflow (0px)
+PAGE  ok   390px bonds: 67 bonds, yield, yield on the curve and their difference equal to the data file
+PAGE  ok   390px bonds: one dot per bond drawn (68 marks for 67 bonds)
+PAGE  ok   390px bonds: a click on a row follows that bond (Green 1.30% 15 Oct 2027)
+PAGE  ok   390px bonds: history of its difference to the curve drawn
+PAGE  ok   390px bonds: spread between two bonds equal to a second calculation (Latest −70.6 bp; over , expected −70.6 bp)
+PAGE  ok   390px bonds: spread between two bonds drawn
+PAGE  ok   390px bonds: CSV of the bonds, 67 rows
+PAGE  ok   390px bonds: no sideways overflow (0px)
 PAGE  ok   1440px Eurosystem: 21 issuers, holdings, last month and twelve months equal to a second calculation from the file
 PAGE  ok   1440px Eurosystem: holdings drawn
 PAGE  ok   1440px Eurosystem: a click on a row draws that issuer (Italy)
