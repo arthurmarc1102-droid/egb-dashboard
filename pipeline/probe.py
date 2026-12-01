@@ -1,15 +1,17 @@
 """Download test run on GitHub (the working machine cannot reach the data hosts). Writes probe/report.md and samples under probe/raw/.
-Round 8 of 1 Dec 2026: how well does the Bundesbank curve of each day since 2015 fit the German bonds of that day?
-On 27 and 28 August and 1 September 2026 the published curve stands 9 bp below the yields of 65 bonds on average, against 0.1 bp on a usual day
-(seen on the Bonds screen, whose history is 250 days). This run measures every day since 2015: prices of every German bond auctioned since 2015
-(matured ones included) and of the Eurex baskets, against the curve parameters archived in data/raw/bbk_svensson.csv, with the code of pipeline/bonds.py."""
+Round 9 of 1 Dec 2026: the fit of the Bundesbank curve on German bonds for the days before 1 June 2022.
+Round 8 measured every day since 1 June 2022, the first day the Bundesbank publishes a dirty price by bond. Before that date only the clean price and
+the yield exist: the regular coupon schedule is tried alone, with its own accrued interest, and a bond-day is kept when the yield computed here is the
+published one within 0.3 bp (pipeline/bonds.py, point). Bonds in their first coupon period are therefore left out on those days.
+The days of round 8 are kept as they are; this run adds the earlier ones to probe/raw/bbk_curve_fit.csv."""
 import csv, datetime as dt, math, pathlib, re, statistics, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]; raw = ROOT / "probe" / "raw"; raw.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(ROOT / "pipeline"))
 import bonds as B, update as U
 
-out = [f"# Download test, round 8, {dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC", "", "## Fit of the Bundesbank curve on German bonds, day by day since 2015", ""]
+out = [f"# Download test, round 9, {dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC", "", "## Fit of the Bundesbank curve on German bonds, days before 1 June 2022 (clean price and yield only)", ""]
+CUT = "2022-06-01"; kept = B.read_fit(raw / "bbk_curve_fit.csv")
 t0 = time.time()
 params = {r[0]: dict(zip(B.SV, map(float, r[1:]))) for r in (ln.strip().split(";") for ln in open(ROOT / "data" / "raw" / "bbk_svensson.csv") if ln[:1].isdigit())}
 terms = {}
@@ -24,10 +26,11 @@ for line in open(ROOT / "data" / "raw" / "eurex_deliverables.csv"):
 out.append(f"- {len(terms)} German bonds in the auction archive and the Eurex baskets, {len(params)} days of curve parameters from {min(params)} to {max(params)}")
 by_day = {}; failed = []; npts = skipped = 0; today = dt.date.today().isoformat(); vd_of = {}
 for i, b in enumerate(sorted(terms.values(), key=lambda b: b["maturity"])):
-    try: px = U.bond_prices(b["isin"], "2015-01-01", today)
+    try: px = U.bond_prices(b["isin"], "2015-01-01", "2022-05-31")
     except Exception as e: failed.append(f"{b['isin']} ({e!r})"[:80]); continue
     for d, v in px.items():
-        if d not in params or not all(k in v for k in ("KCP", "KDP", "REN")): continue
+        if d not in params or d >= CUT or not all(k in v for k in ("KCP", "REN")): continue
+        v = {k: v[k] for k in ("KCP", "REN")}          # the dirty price is not used here, even on the few days that have one
         vd = vd_of.get(d) or vd_of.setdefault(d, U.value_date(d))
         if (b["maturity"] - vd).days <= B.MIN_YEARS * 365.25: continue
         p = B.point(b, v, params[d], vd)
@@ -39,9 +42,9 @@ rows = []
 for d in sorted(by_day):
     v = by_day[d]
     if len(v) >= 5: rows.append((d, len(v), statistics.mean(v), math.sqrt(sum(x * x for x in v) / len(v)), statistics.median(abs(x) for x in v)))
-with open(raw / "bbk_curve_fit.csv", "w") as f:
-    f.write("# Fit of the Bundesbank curve on German bonds, by day: bonds, mean and root mean square of (published yield - yield on the curve) in bp, median absolute value\ndate;bonds;mean_bp;rms_bp;median_abs_bp\n")
-    for d, n, mu, rms, med in rows: f.write(f"{d};{n};{mu:.3f};{rms:.3f};{med:.3f}\n")
+allfit = dict(kept); allfit.update({d: (n, mu, rms, med) for d, n, mu, rms, med in rows})
+B.write_fit(raw / "bbk_curve_fit.csv", allfit)
+out.append(f"- {len(kept)} days kept from round 8, {len(rows)} earlier days added: {len(allfit)} days in the file")
 if rows:
     q = lambda xs, p: sorted(xs)[min(len(xs) - 1, int(p * len(xs)))]
     rm = [r[3] for r in rows]; am = [abs(r[2]) for r in rows]; nb = [r[1] for r in rows]
