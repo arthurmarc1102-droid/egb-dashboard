@@ -148,14 +148,14 @@
   {
    "id": "feeds",
    "name": "Official news feeds",
-   "short": "ECB, Deutsche Bundesbank, Banco de Espana",
-   "publisher": "ECB, Deutsche Bundesbank, Banco de Espana",
-   "covers": "Press releases, speeches, auction notices",
+   "short": "ECB, Deutsche Bundesbank, Banco de Espana, Belgian Debt Agency, Federal Reserve",
+   "publisher": "ECB, Deutsche Bundesbank, Banco de Espana, Belgian Debt Agency, Federal Reserve",
+   "covers": "Press releases, speeches, accounts of the ECB meetings, statistics releases, auction notices",
    "frequency": "Continuous, 10 to 20 items per feed",
    "status": "verified",
    "used": true,
    "url": "https://www.ecb.europa.eu/home/html/rss.en.html",
-   "note": "The ECB copy read was three days old: freshness to be confirmed by the daily script."
+   "note": "Seven feeds, read each day: ECB press, ECB statistics releases, ECB blog, Bundesbank (with the auction notices of the Federal government), Banco de Espana, Belgian Debt Agency, Federal Reserve monetary policy. All answered from GitHub on 1 Dec 2026. Tested and left out: the feeds of the French, Italian, Spanish, Dutch, Austrian and Portuguese debt agencies do not exist or refuse the request; the ECB feed of market operations and the feeds of the Bank of England, the Bank of Japan and the BIS carry too many items of no use here."
   },
   {
    "id": "calendars",
@@ -180,6 +180,18 @@
    "used": true,
    "url": "https://www.eurex.com/ex-en/data/clearing-files/notified-deliverable-bonds-conversion-factors",
    "note": "Shown with the written consent of Deutsche Boerse."
+  },
+  {
+   "id": "ecb_holdings",
+   "name": "Holdings under the PSPP and the PEPP (public sector), history by country",
+   "short": "European Central Bank",
+   "publisher": "European Central Bank",
+   "covers": "Monthly net purchases, cumulative holdings and average maturity, 19 countries and supranationals, since March 2015",
+   "frequency": "Monthly, a few weeks after month end",
+   "status": "verified",
+   "used": true,
+   "url": "https://www.ecb.europa.eu/mopo/implement/app/html/index.en.html",
+   "note": "Two history files of the ECB, read as they are (EUR millions). Each run checks that the months add up to the cumulative figure and the issuers to the Total, and reads the files a second time with another reader. Downloaded from GitHub on 1 Dec 2026."
   },
   {
    "id": "eurex_options",

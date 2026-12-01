@@ -1,5 +1,5 @@
 {
-"note": "Titles and links from the ECB, Bundesbank and Banco de Espana feeds, read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.",
+"note": "Titles and links from the official feeds of the ECB (press, statistics, blog), the Bundesbank, the Banco de Espana, the Belgian Debt Agency and the Federal Reserve (monetary policy), read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.",
 "items": [
 {
 "date": "2026-12-01",
@@ -42,6 +42,12 @@
 "source": "Banco de Espana",
 "title": "The 12-month EURIBOR (official mortgage market reference rate) stood at 3.314% in November, 1.097 percentage points higher than a year ago",
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/notas-banco-espana/el-euribor-se-situa-en-el-3314-en-noviembre-1097-puntos-mas-que-hace-un-ano.html"
+},
+{
+"date": "2026-12-01",
+"source": "ECB blog",
+"title": "Itchy feet, tighter budget? How households are adapting their summer holiday plans",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261201~7701d71c22.en.html"
 },
 {
 "date": "2026-11-30",
@@ -152,6 +158,12 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/avance-de-la-balanza-de-pagos-octubre-de-2026.html"
 },
 {
+"date": "2026-11-27",
+"source": "ECB blog",
+"title": "AI, jobs and prices: what euro area consumers expect",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261127~81118f8ec0.en.html"
+},
+{
 "date": "2026-11-26",
 "source": "Banco de Espana",
 "title": "Climate change indicators: November 2026",
@@ -180,6 +192,18 @@
 "source": "Banco de Espana",
 "title": "Climate change indicators: November 2026",
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/notas-banco-espana/indicadores-riesgo-climatico-2026.html"
+},
+{
+"date": "2026-11-26",
+"source": "ECB statistics",
+"title": "Monetary developments in the euro area: October 2026",
+"url": "https://www.ecb.europa.eu//press/stats/md/html/ecb.md2610~4bad1d63b5.en.html"
+},
+{
+"date": "2026-11-26",
+"source": "ECB statistics",
+"title": "Climate change indicators: November 2026",
+"url": "https://www.ecb.europa.eu//press/stats/cci/html/ecb.cci261126~bd9267f05a.en.html"
 },
 {
 "date": "2026-11-25",
@@ -314,6 +338,18 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/estado-financiero-consolidado-del-eurosistema-a-20-de-noviembre-de-2026.html"
 },
 {
+"date": "2026-11-24",
+"source": "ECB blog",
+"title": "Looking beyond the baseline: how scenario synthesis helps assess risks",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261124~6486644873.en.html"
+},
+{
+"date": "2026-11-24",
+"source": "Federal Reserve",
+"title": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm"
+},
+{
 "date": "2026-11-23",
 "source": "ECB",
 "title": "Philip R. Lane: Climate change and monetary policy",
@@ -386,6 +422,12 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/euro-area-monthly-balance-of-payments-september-2026.html"
 },
 {
+"date": "2026-11-19",
+"source": "ECB statistics",
+"title": "Euro area monthly balance of payments: September 2026",
+"url": "https://www.ecb.europa.eu//press/stats/bop/2026/html/ecb.bp261119~9319ec6fea.en.html"
+},
+{
 "date": "2026-11-18",
 "source": "Bundesbank",
 "title": "Reopening Federal bond issue: auction result",
@@ -426,6 +468,12 @@
 "source": "Banco de Espana",
 "title": "Governor. Singapore Fintech Festival. “The Next Chapter in Financial Innovation\"",
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/gobernador-singapore-fintech-festival-the-next-chapter-in-financial-innovation.html"
+},
+{
+"date": "2026-11-18",
+"source": "Federal Reserve",
+"title": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm"
 },
 {
 "date": "2026-11-17",
@@ -512,6 +560,12 @@
 "url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/invitation-to-bid-by-auction-reopening-of-federal-treasury-notes-1016080"
 },
 {
+"date": "2026-11-16",
+"source": "Belgian Debt Agency",
+"title": "DOWNLOAD_TC_OUTSTANDING",
+"url": "https://www.debtagency.be/en/downloads/downloadtcoutstanding"
+},
+{
 "date": "2026-11-13",
 "source": "ECB",
 "title": "Isabel Schnabel: Made in Europe",
@@ -530,6 +584,18 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/notas-banco-espana/el-banco-de-espana-y-la-catedra-nebrija-celebran-un-encuentro-en-el-que-se-analiza-la-nueva-fase-exportadora-e-industrial-de-china.html"
 },
 {
+"date": "2026-11-12",
+"source": "ECB blog",
+"title": "Reading the room: what Reddit tells us about retail investor sentiment",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261112~a4c8b903d9.en.html"
+},
+{
+"date": "2026-11-12",
+"source": "Federal Reserve",
+"title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+},
+{
 "date": "2026-11-11",
 "source": "Banco de Espana",
 "title": "Soledad Núñez. IX Foro Banca de elEconomista",
@@ -540,6 +606,12 @@
 "source": "Banco de Espana",
 "title": "José Luis Escrivá. Singapore Fintech Festival",
 "url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/jose-luis-escriva-singapore-fintech-festival_26.html"
+},
+{
+"date": "2026-11-11",
+"source": "ECB blog",
+"title": "How the sovereign debt crisis shaped wealth inequality in the euro area",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261111~ee77dcd0d0.en.html"
 },
 {
 "date": "2026-11-10",
@@ -632,10 +704,34 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/el-indicador-del-bce-de-seguimiento-de-los-salarios-apunta-a-un-crecimiento-salarial-en-los-tres-primeros-trimestres-de-2027-ligeramente-superior-al-del-conjunto-de-2026-.html"
 },
 {
+"date": "2026-11-04",
+"source": "ECB blog",
+"title": "Christine Lagarde: A warning from Europe's hot summer",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261104~78299c3eaf.en.html"
+},
+{
+"date": "2026-11-03",
+"source": "ECB blog",
+"title": "SEPA: Europe’s unsung hero",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261103~b8d18d23bf.en.html"
+},
+{
 "date": "2026-11-02",
 "source": "ECB",
 "title": "Boris Vujčić: Integrated, open and resilient: Europe’s strengths in a fragmenting world",
 "url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp.261102~70003226e9.en.html"
+},
+{
+"date": "2026-11-02",
+"source": "ECB statistics",
+"title": "Euro area bank interest rate statistics: September 2026",
+"url": "https://www.ecb.europa.eu//press/stats/mfi/html/ecb.mir2611~2502265512.en.html"
+},
+{
+"date": "2026-11-02",
+"source": "ECB blog",
+"title": "Catching the repricing wave: insights from daily online supermarket prices",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261102~871cc494e2.en.html"
 },
 {
 "date": "2026-10-29",
@@ -644,10 +740,166 @@
 "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261029~9a493adf17.en.html"
 },
 {
+"date": "2026-10-28",
+"source": "ECB statistics",
+"title": "Euro area economic and financial developments by institutional sector: second quarter of 2026",
+"url": "https://www.ecb.europa.eu//press/stats/ffi/html/ecb.eaefd_full2026q2~b2bd701420.en.html"
+},
+{
+"date": "2026-10-28",
+"source": "Federal Reserve",
+"title": "Federal Reserve issues FOMC statement",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+},
+{
+"date": "2026-10-27",
+"source": "ECB statistics",
+"title": "Monetary developments in the euro area: September 2026",
+"url": "https://www.ecb.europa.eu//press/stats/md/html/ecb.md2609~dd1bf1b2e4.en.html"
+},
+{
+"date": "2026-10-21",
+"source": "ECB blog",
+"title": "Resilience of the euro area economy – weathering one shock, preparing for the next",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261021~1c5ec8f223.en.html"
+},
+{
+"date": "2026-10-20",
+"source": "ECB statistics",
+"title": "Euro area monthly balance of payments: August 2026",
+"url": "https://www.ecb.europa.eu//press/stats/bop/2026/html/ecb.bp261020~679813bbc5.en.html"
+},
+{
+"date": "2026-10-20",
+"source": "ECB blog",
+"title": "Has food inflation lost its bite?",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261020~b21516b402.en.html"
+},
+{
+"date": "2026-10-19",
+"source": "ECB blog",
+"title": "A Nobel Prize for microeconomic foundations of macroeconomic stabilisation",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261019~b833d15fce.en.html"
+},
+{
+"date": "2026-10-13",
+"source": "Federal Reserve",
+"title": "Minutes of the Board's discount rate meetings on August 17, September 9, and September 16, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm"
+},
+{
+"date": "2026-10-08",
+"source": "ECB statistics",
+"title": "Meeting of 9-10 September 2026",
+"url": "https://www.ecb.europa.eu//press/accounts/2026/html/ecb.mg261008~a10153d090.en.html"
+},
+{
+"date": "2026-10-08",
+"source": "ECB blog",
+"title": "Why should the ECB care about the unequal effects of climate change?",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261008~dbf4f59782.en.html"
+},
+{
+"date": "2026-10-07",
+"source": "Federal Reserve",
+"title": "Minutes of the Federal Open Market Committee, September 15-16, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm"
+},
+{
+"date": "2026-10-06",
+"source": "ECB blog",
+"title": "Funding the AI revolution: evidence from euro area sectors",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261006~35bf3c24cb.en.html"
+},
+{
+"date": "2026-10-02",
+"source": "ECB statistics",
+"title": "Households and non-financial corporations in the euro area: second quarter of 2026",
+"url": "https://www.ecb.europa.eu//press/stats/ffi/html/ecb.eaefd_early2026q2~444dc6a8ee.en.html"
+},
+{
+"date": "2026-10-02",
+"source": "ECB statistics",
+"title": "Euro area quarterly balance of payments and international investment position: second quarter of 2026",
+"url": "https://www.ecb.europa.eu//press/stats/bop/2026/html/ecb.bq261002~5e0dd6a1f4.en.html"
+},
+{
+"date": "2026-10-02",
+"source": "ECB blog",
+"title": "How firms are planning to finance AI adoption",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261002~7e82912ad5.en.html"
+},
+{
+"date": "2026-10-01",
+"source": "ECB statistics",
+"title": "Euro area bank interest rate statistics: August 2026",
+"url": "https://www.ecb.europa.eu//press/stats/mfi/html/ecb.mir2610~8e4898ad10.en.html"
+},
+{
+"date": "2026-09-25",
+"source": "ECB statistics",
+"title": "Monetary developments in the euro area: August 2026",
+"url": "https://www.ecb.europa.eu//press/stats/md/html/ecb.md2608~406f8d243d.en.html"
+},
+{
+"date": "2026-09-24",
+"source": "ECB blog",
+"title": "How policymakers’ speeches and interviews move markets",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20260924~3240af33dc.en.html"
+},
+{
+"date": "2026-09-18",
+"source": "ECB statistics",
+"title": "Euro area monthly balance of payments: July 2026",
+"url": "https://www.ecb.europa.eu//press/stats/bop/2026/html/ecb.bp260918~ef4843e4f5.en.html"
+},
+{
+"date": "2026-09-16",
+"source": "Federal Reserve",
+"title": "Federal Reserve issues FOMC statement",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
+},
+{
+"date": "2026-09-16",
+"source": "Federal Reserve",
+"title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the September 15-16 FOMC meeting",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916b.htm"
+},
+{
 "date": "2026-09-10",
 "source": "ECB",
 "title": "Monetary policy decisions",
 "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260910~314e508016.en.html"
+},
+{
+"date": "2026-09-02",
+"source": "ECB statistics",
+"title": "Euro area bank interest rate statistics: July 2026",
+"url": "https://www.ecb.europa.eu//press/stats/mfi/html/ecb.mir260902~d54675e442.en.html"
+},
+{
+"date": "2026-08-25",
+"source": "Federal Reserve",
+"title": "Minutes of the Board's discount rate meetings on July 20 and July 29, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260825a.htm"
+},
+{
+"date": "2026-08-19",
+"source": "Federal Reserve",
+"title": "Minutes of the Federal Open Market Committee, July 28–29, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260819a.htm"
+},
+{
+"date": "2026-08-06",
+"source": "Belgian Debt Agency",
+"title": "Monthly Bulletin 2",
+"url": "https://www.debtagency.be/en/downloads/monthly-bulletin-2"
+},
+{
+"date": "2026-07-29",
+"source": "Federal Reserve",
+"title": "Federal Reserve issues FOMC statement",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm"
 },
 {
 "date": "2026-07-23",
@@ -656,11 +908,83 @@
 "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260723~29f24d99bc.en.html"
 },
 {
+"date": "2026-07-14",
+"source": "Federal Reserve",
+"title": "Minutes of the Board's discount rate meetings on June 8 and June 17, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260714a.htm"
+},
+{
+"date": "2026-07-13",
+"source": "Belgian Debt Agency",
+"title": "Monthly Bulletin 1",
+"url": "https://www.debtagency.be/en/downloads/monthly-bulletin-1"
+},
+{
+"date": "2026-07-09",
+"source": "Belgian Debt Agency",
+"title": "Green OLO - Allocation & Impact Report 2025",
+"url": "https://www.debtagency.be/en/downloads/green-olo-allocation-impact-report-2025"
+},
+{
+"date": "2026-07-09",
+"source": "Belgian Debt Agency",
+"title": "Green OLO - 2025 Impact Reporting Methodology",
+"url": "https://www.debtagency.be/en/downloads/green-olo-2025-impact-reporting-methodology"
+},
+{
+"date": "2026-07-09",
+"source": "Federal Reserve",
+"title": "Federal Reserve announces the leadership and objectives of its task forces to advance the conduct of monetary policy",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260709a.htm"
+},
+{
+"date": "2026-07-08",
+"source": "Federal Reserve",
+"title": "Minutes of the Federal Open Market Committee, June 16-17, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260708a.htm"
+},
+{
+"date": "2026-07-06",
+"source": "Belgian Debt Agency",
+"title": "Download_BPN_112",
+"url": "https://www.debtagency.be/en/downloads/downloadbpn112"
+},
+{
+"date": "2026-06-17",
+"source": "Federal Reserve",
+"title": "Federal Reserve issues FOMC statement",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm"
+},
+{
 "date": "2026-06-11",
 "source": "ECB",
 "title": "Monetary policy decisions",
 "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260611~4d41bd5e83.en.html"
+},
+{
+"date": "2026-03-18",
+"source": "Belgian Debt Agency",
+"title": "Download_BPN_111",
+"url": "https://www.debtagency.be/en/downloads/downloadbpn111"
+},
+{
+"date": "2026-02-09",
+"source": "Belgian Debt Agency",
+"title": "DATA_DOWN_INDICATORS",
+"url": "https://www.debtagency.be/en/downloads/datadownindicators"
+},
+{
+"date": "2026-02-02",
+"source": "Belgian Debt Agency",
+"title": "Info memorandum",
+"url": "https://www.debtagency.be/en/downloads/info-memorandum"
+},
+{
+"date": "2026-01-26",
+"source": "Belgian Debt Agency",
+"title": "reviewoutlook20252026sml",
+"url": "https://www.debtagency.be/en/downloads/reviewoutlook20252026sml"
 }
 ],
-"updated": "2026-12-01T19:15:45+00:00"
+"updated": "2026-12-01T19:25:42+00:00"
 }

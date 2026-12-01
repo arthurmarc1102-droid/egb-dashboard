@@ -1,4 +1,4 @@
-Checks of 2026-12-01 19:20 UTC
+Checks of 2026-12-01 19:27 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted, in range and fresh
 OK    market against the double-read snapshot of 19 Nov 2026: 6723 values, 0 differences
 OK    futures: 92 basket bonds checked against the Eurex file, gross basis and CTD recomputed
@@ -10,9 +10,10 @@ OK    futures-implied yields: 20 contracts, last point equal to the lowest forwa
 OK    options: 18 expiries of 6 products on 2026-11-30, 617 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 740 history points recomputed from the archive
 OK    inflation: 3 linkers on 2026-12-01, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
 OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.14 bp; 15 swap spreads, 44 history dates recomputed
-OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 110 items
+OK    Eurosystem holdings to 2026-10-31: 19 countries over 140 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,137.9 bn, last month -28.8 bn
+OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 164 items
 PAGE  ok   1440px: the page opens on the brief
-PAGE  ok   1440px: 5 spaces, 16 sections (1+5+5+3+2)
+PAGE  ok   1440px: 5 spaces, 17 sections (1+5+5+4+2)
 PAGE  1440px home: 8 panels
 PAGE  1440px monitor: 10 panels
 PAGE  1440px curves: 5 panels
@@ -27,12 +28,13 @@ PAGE  1440px backtest: 8 panels, empty: The scan runs the current rules on every
 PAGE  1440px futures: 8 panels
 PAGE  1440px options: 5 panels
 PAGE  1440px auctions: 2 panels
+PAGE  1440px eurosystem: 3 panels
 PAGE  1440px blotter: 3 panels
 PAGE  1440px sources: 3 panels
 PAGE  ok   1440px: spaces in the masthead
 PAGE  1440px header: Fixings of Tue 01 Dec 2026
 PAGE  ok   390px: the page opens on the brief
-PAGE  ok   390px: 5 spaces, 16 sections (1+5+5+3+2)
+PAGE  ok   390px: 5 spaces, 17 sections (1+5+5+4+2)
 PAGE  390px home: 8 panels
 PAGE  390px monitor: 10 panels
 PAGE  390px curves: 5 panels
@@ -47,6 +49,7 @@ PAGE  390px backtest: 8 panels, empty: The scan runs the current rules on every 
 PAGE  390px futures: 8 panels
 PAGE  390px options: 5 panels
 PAGE  390px auctions: 2 panels
+PAGE  390px eurosystem: 3 panels
 PAGE  390px blotter: 3 panels
 PAGE  390px sources: 3 panels
 PAGE  ok   390px: spaces in a bar at the bottom of the screen
@@ -138,5 +141,17 @@ PAGE  ok   390px short rates: path of the overnight rate drawn
 PAGE  ok   390px short rates: history panel answers to its three views
 PAGE  ok   390px short rates: CSV of the futures, 31 contracts
 PAGE  ok   390px short rates: no sideways overflow (0px)
+PAGE  ok   1440px Eurosystem: 21 issuers, holdings, last month and twelve months equal to a second calculation from the file
+PAGE  ok   1440px Eurosystem: holdings drawn
+PAGE  ok   1440px Eurosystem: a click on a row draws that issuer (Italy)
+PAGE  ok   1440px Eurosystem: the chart is redrawn on the twelve-month change (12-month change of the Eurosystem in the public sector bonds of Italy, Mar 2015 to Oct 2026)
+PAGE  ok   1440px Eurosystem: CSV of the issuer, 140 months
+PAGE  ok   1440px Eurosystem: no sideways overflow (0px)
+PAGE  ok   390px Eurosystem: 21 issuers, holdings, last month and twelve months equal to a second calculation from the file
+PAGE  ok   390px Eurosystem: holdings drawn
+PAGE  ok   390px Eurosystem: a click on a row draws that issuer (Italy)
+PAGE  ok   390px Eurosystem: the chart is redrawn on the twelve-month change (12-month change of the Eurosystem in the public sector bonds of Italy, Mar 2015 to Oct 2026)
+PAGE  ok   390px Eurosystem: CSV of the issuer, 140 months
+PAGE  ok   390px Eurosystem: no sideways overflow (0px)
 PAGE  share picture kept: already drawn for "Fixings of Tue 01 Dec 2026"
 OK    brief and lab: 791 figures compared, 0 differences
