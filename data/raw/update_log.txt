@@ -1,4 +1,4 @@
-Run 2026-12-01 20:21 UTC
+Run 2026-12-01 21:16 UTC
 Checks:
   DE 1Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2022-09-09', 26.0), ('2023-03-13', -26.0), ('2023-03-20', -26.0), ('2024-08-05', -27.0)]
   DE 2Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2022-10-04', -29.0), ('2022-12-16', 33.0), ('2023-03-13', -36.0), ('2023-03-20', -33.0), ('2023-03-24', -29.0)]
@@ -15,6 +15,7 @@ Checks:
   DE 20Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2015-05-07', 34.0), ('2015-06-04', 26.0), ('2022-10-04', -25.0)]
   DE 25Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2015-05-07', 31.0), ('2022-09-28', 25.0)]
   DE 30Y: 3025 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2015-05-07', 28.0)]
+  Germany, par yields from the curve parameters: 45362 of 45375 values refined to four decimals, 3025 days of parameters; 13 recomputed values do not round to the published figure and keep it: [(1, '2024-01-16', 3.12, 3.115), (3, '2022-11-15', 2.03, 2.025), (4, '2023-04-25', 2.53, 2.525), (6, '2016-08-18', -0.47, -0.475), (6, '2022-02-10', 0.06, 0.055), (8, '2023-03-10', 2.55, 2.555)]
   ES 3Y: 3023 days 2015-01-05 to 2026-11-27, day moves above 30 bp: [('2022-12-19', 49.0), ('2023-03-13', -32.0), ('2023-04-03', 51.0), ('2023-04-04', -46.0), ('2023-05-31', -44.0), ('2023-10-30', -31.0)]
   ES 5Y: 2016-07-08 value 1.75 dropped, isolated spike of 75 bp or more against both neighbours
   ES 5Y: 3030 days 2015-01-02 to 2026-11-27, day moves above 30 bp: [('2015-09-21', 56.0), ('2015-09-22', -51.0), ('2020-03-18', 40.0)]
@@ -43,8 +44,15 @@ Checks:
   PT 10Y: 3084 days 2015-01-02 to 2026-11-27, day moves above 30 bp: [('2015-06-29', 33.0), ('2016-02-09', 31.0), ('2016-02-11', 36.0), ('2016-02-12', -33.0), ('2017-03-23', 35.0), ('2017-09-18', -36.0)]
   NL 5Y (Riksbank): 2995 days 2015-01-02 to 2026-11-30, day moves above 30 bp: [('2024-01-17', -44.7), ('2024-01-19', 43.4), ('2024-02-16', -38.1), ('2024-02-19', 44.4)]
   DE 5Y (Riksbank): 2994 days 2015-01-02 to 2026-11-30, day moves above 30 bp: [('2023-03-15', -32.6), ('2025-03-05', 30.2)]
+  NL 5Y (Riksbank): 2023-12-29 value 2.299 dropped, spread to the German yield of the same source at 35.5 bp between 19.5 and 21.0 bp
+  NL 5Y (Riksbank): 2024-01-17 value 1.947, 2024-01-18 value 2.038 dropped, spread to the German yield of the same source at -29.7, -23.8 bp between 22.3 and 18.6 bp
+  NL 5Y (Riksbank): 2024-02-16 value 2.145 dropped, spread to the German yield of the same source at -25.2 bp between 19.5 and 19.7 bp
+  NL 5Y (Riksbank): 2024-03-27 value 2.81 dropped, spread to the German yield of the same source at 49.8 bp between 17.8 and 21.9 bp
+  NL 5Y (Riksbank): 2024-05-14 value 2.899 dropped, spread to the German yield of the same source at 32.0 bp between 16.5 and 15.8 bp
+  NL 5Y (Riksbank): 2024-05-17 value 2.434 dropped, spread to the German yield of the same source at -13.0 bp between 15.4 and 14.7 bp
   NL 10Y (Riksbank): 2995 days 2015-01-02 to 2026-11-30
   DE 10Y (Riksbank): 2993 days 2015-01-02 to 2026-11-30
+  NL 10Y (Riksbank): 2023-07-25 value 2.981 dropped, spread to the German yield of the same source at 58.0 bp between 36.4 and 36.6 bp
   FR 1Y: 3049 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2023-03-14', -33.0), ('2023-03-16', -29.0)]
   FR 2Y: 3049 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2022-01-03', 39.0), ('2022-01-04', -30.0), ('2022-06-13', 28.0), ('2022-06-15', 44.0), ('2022-06-16', -37.0), ('2022-06-28', -30.0)]
   FR 3Y: 3049 days 2015-01-02 to 2026-12-01, day moves above 25 bp: [('2022-01-03', 26.0), ('2022-06-13', 27.0), ('2022-06-28', -32.0), ('2022-06-29', 45.0), ('2022-10-04', -29.0), ('2022-12-16', 37.0)]
@@ -82,7 +90,7 @@ Eurex basket file: /resource/blob/2845860/bcdd593319bd8cc8022c394b84250d0c/data/
 Eurex baskets parsed: 35 contracts, 153 bonds
 Eurex basket archive: 35 contracts
 Bundesbank bond prices on 2026-11-30: 20 of 20 German deliverable bonds
-Basis history since 2026-09-30: 39 to 44 days of prices per bond; 0 dates financed at the latest earlier euro short-term rate
+Basis history since 2026-09-30: 39 to 44 days of prices per bond; financed to the delivery day at the overnight path priced each day
   FGBS 20261208: 44 dates 2026-09-30 to 2026-11-30, all 4 bonds priced on 44, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
   FGBS 20270308: 44 dates 2026-09-30 to 2026-11-30, all 4 bonds priced on 39, part of the basket on 5, none on 0, 1 changes of cheapest to deliver
   FGBM 20261208: 44 dates 2026-09-30 to 2026-11-30, all 4 bonds priced on 44, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
@@ -104,6 +112,6 @@ inflation: Bund€i 0.50% Apr 2030 real 1.2541 %, breakeven 181.58 bp on 2026-12
 short-rate futures on 2026-11-30: 3 files read, archive 3018 rows over 44 days; euro short-term rate 2.445 % on 2026-11-30; 2026-12-17 -> 2026-12-23: 2.683 % (+23.8 bp); 2027-02-04 -> 2027-02-10: 2.736 % (+5.3 bp); 2027-03-18 -> 2027-03-24: 2.870 % (+13.4 bp); 2027-04-29 -> 2027-05-06: 2.905 % (+3.5 bp); 2027-06-10 -> 2027-06-16: 2.967 % (+6.2 bp); 2027-07-22 -> 2027-07-28: 2.994 % (+2.6 bp); path against 4 three-month contracts: within 0.14 bp; swaps 1Y 2.903, 2Y 2.945, 3Y 2.950, 4Y 2.958, 5Y 2.971; volatility used 80.1 bp
 bills against the swap curve to 2026-11-30: BE_3M 2.72 % against 2.641 %, +7.9 bp on 2026-11-30 (40 dates); BE_6M 2.93 % against 2.758 %, +17.2 bp on 2026-11-30 (40 dates); BE_12M 3.19 % against 2.903 %, +28.7 bp on 2026-11-30 (40 dates); ES_6M 2.84 % against 2.745 %, +9.5 bp on 2026-11-27 (38 dates); ES_12M 3.05 % against 2.879 %, +17.1 bp on 2026-11-25 (35 dates)
 Eurosystem holdings to 2026-10-31: 19 countries, PSPP 1,837.8 bn, PEPP public sector 1,300.0 bn; last month -18.2 and -10.6 bn; DE 716.0, FR 597.0, IT 497.7, ES 382.6
-other markets to 2026-12-01: 2 Riksbank calls; FI_10Y 3.6439 (2026-11-30), US_5Y 4.785 (2026-11-30), US_10Y 4.958 (2026-11-30), GB_5Y 4.868 (2026-11-30), GB_10Y 5.1787 (2026-11-30), JP_5Y 2.095 (2026-12-01), JP_10Y 2.673 (2026-12-01); official comparisons: GB_5Y +3.5 bp on average, 11.5 at most over 250 days; GB_10Y +2.7 bp on average, 19.2 at most over 250 days; JP_5Y -2.0 bp on average, 5.9 at most over 250 days; JP_10Y -1.0 bp on average, 8.7 at most over 250 days
+other markets to 2026-12-01: 4 Riksbank calls; FR_5Y_RB 3.9956 (2026-11-30), FR_10Y_RB 4.6142 (2026-11-30), FI_10Y 3.6439 (2026-11-30), US_5Y 4.785 (2026-11-30), US_10Y 4.958 (2026-11-30), GB_5Y 4.868 (2026-11-30), GB_10Y 5.1787 (2026-11-30), JP_5Y 2.095 (2026-12-01), JP_10Y 2.673 (2026-12-01); official comparisons: GB_5Y +3.5 bp on average, 11.5 at most over 250 days; GB_10Y +2.7 bp on average, 19.2 at most over 250 days; JP_5Y -2.0 bp on average, 5.9 at most over 250 days; JP_10Y -1.0 bp on average, 8.7 at most over 250 days; FR_5Y_RB +3.5 bp on average, 20.2 at most over 250 days; FR_10Y_RB -0.3 bp on average, 20.4 at most over 250 days
 ECB curve of AAA-rated issuers to 2026-11-30: 3040 days since 2015-01-02; par 2Y 3.070, 10Y 3.337, 30Y 3.641; 5y5y 3.634; 60 rates of the ECB recomputed within 0.0000 bp
 ECB curve of all issuers to 2026-11-30: 3040 days since 2015-01-02; par 2Y 3.217, 10Y 3.898, 30Y 4.352; 5y5y 4.440; 60 rates of the ECB recomputed within 0.0000 bp

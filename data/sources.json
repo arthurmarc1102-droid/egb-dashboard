@@ -11,7 +11,7 @@
    "status": "verified",
    "used": true,
    "url": "https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields/daily-term-structure-on-listed-federal-securities-651570",
-   "note": "Estimated curve (Svensson), two decimals: not quotes of benchmark bonds. Downloaded each weekday from the Bundesbank API. Reuse is free with the source named."
+   "note": "Estimated curve (Svensson): not quotes of benchmark bonds. The Bundesbank publishes the par yields with two decimals and, each day, the six parameters of the curve. The site recomputes the par yields from the parameters to four decimals and keeps a value only when it rounds to the published one; otherwise the published two decimals are kept. Downloaded each weekday from the Bundesbank API. Reuse is free with the source named."
   },
   {
    "id": "bde_yields",
@@ -52,14 +52,14 @@
   {
    "id": "riksbank_nl",
    "name": "International government bond yields (NLGVB5Y, NLGVB10Y)",
-   "short": "Sveriges Riksbank (data from Refinitiv)",
-   "publisher": "Sveriges Riksbank (data from Refinitiv)",
+   "short": "Sveriges Riksbank (data from LSEG)",
+   "publisher": "Sveriges Riksbank (data from LSEG)",
    "covers": "Netherlands, 5 and 10 years, daily since 1987",
    "frequency": "Daily",
    "status": "verified",
    "used": true,
    "url": "https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/retrieving-interest-rates-and-exchange-rates-via-api/",
-   "note": "Source: Sveriges Riksbank, SWEA API; the bank names Refinitiv as the originator. Benchmark yields, not a fitted curve. The Dutch spread to Germany is computed against the Riksbank's German benchmark yields (DEGVB5Y, DEGVB10Y), so both legs come from one source and one method; against the Bundesbank fitted curve it would read about 5 bp tighter. Downloaded each weekday (tested from GitHub on 26 Nov 2026). The Dutch State Treasury Agency publishes bond-by-bond yields once a month; they are not loaded yet."
+   "note": "Source: Sveriges Riksbank, SWEA API; the bank names Refinitiv, now LSEG, as the originator. Third-party data redistributed by a central bank: shown on that basis and removed on request. Benchmark yields, not a fitted curve. The Dutch spread to Germany is computed against the Riksbank's German benchmark yields (DEGVB5Y, DEGVB10Y), so both legs come from one source and one method; against the Bundesbank fitted curve it would read about 5 bp tighter. Downloaded each weekday (tested from GitHub on 26 Nov 2026). The Dutch State Treasury Agency publishes bond-by-bond yields once a month; they are not loaded yet."
   },
   {
    "id": "eurostat_mcby",
@@ -119,19 +119,19 @@
    "status": "verified",
    "used": true,
    "url": "https://www.aft.gouv.fr/en/dernieres-adjudications",
-   "note": "Reuse allowed when free, non-commercial and unaltered, with source and date. Access is uneven: several pages refused the reading tool."
+   "note": "Reuse allowed when free, non-commercial and unaltered, with source and date. The site refuses automated access: the French results shown were read once, on 19 Nov 2026, and are not refreshed."
   },
   {
-   "id": "bdi_auctions",
-   "name": "Auction press releases",
-   "short": "Banca d'Italia",
-   "publisher": "Banca d'Italia",
-   "covers": "Italian auctions: offered, bids, allotted, price, yield, cover",
+   "id": "mef_auctions",
+   "name": "Auction results by bond line (risultati aste)",
+   "short": "Ministero dell'Economia e delle Finanze, Dipartimento del Tesoro",
+   "publisher": "Ministero dell'Economia e delle Finanze, Dipartimento del Tesoro",
+   "covers": "Italian auctions of BTPs: offered, bids, allotted, price, yield, cover",
    "frequency": "Same day, one PDF per auction",
    "status": "verified",
    "used": true,
-   "url": "https://www.bancaditalia.it/media/comunicati/",
-   "note": "Read once. The bank's site terms do not allow reproduction on another site without written authorisation: before sharing, switch to the Treasury (MEF) pages or ask."
+   "url": "https://www.dt.mef.gov.it/en/debito_pubblico/emissioni_titoli_di_stato_interni/risultati_aste/",
+   "note": "Result PDFs of the Treasury, about ten per bond line, read and archived each run. Single-price auctions: the yield is the yield at the auction price. No terms of reuse were found on the pages read."
   },
   {
    "id": "tesoro_auctions",
@@ -179,7 +179,7 @@
    "status": "verified",
    "used": true,
    "url": "https://www.eurex.com/ex-en/data/clearing-files/notified-deliverable-bonds-conversion-factors",
-   "note": "Shown with the written consent of Deutsche Boerse."
+   "note": "Shown with the written consent of Deutsche Boerse, as reported by the site's owner (20 Nov 2026)."
   },
   {
    "id": "ecb_holdings",
@@ -203,7 +203,7 @@
    "status": "verified",
    "used": true,
    "url": "https://www.eurex.com/ex-en/markets/int/long-term-interest-rates/fix-opt/government-bonds/Options-on-Euro-Bund-Futures-70050",
-   "note": "Shown with the written consent of Deutsche Boerse. Contract terms read on the Eurex site on 1 Dec 2026: premium paid futures-style, American exercise, last trading day on the last Friday before the option month, daily settlement prices set by Eurex with a binomial model. Implied volatilities are computed by this site, not published by Eurex."
+   "note": "Added on 1 Dec 2026, after the consent Deutsche Boerse gave for the bond futures (reported by the site's owner on 20 Nov 2026): whether it covers this file is to be confirmed. Contract terms read on the Eurex site on 1 Dec 2026: premium paid futures-style, American exercise, last trading day on the last Friday before the option month, daily settlement prices set by Eurex with a binomial model. Implied volatilities are computed by this site, not published by Eurex."
   },
   {
    "id": "eurex_stir",
@@ -215,7 +215,7 @@
    "status": "verified",
    "used": true,
    "url": "https://www.eurex.com/ex-en/markets/int/mon/3m-euro-str-futures/estr/ECB-Dated-Euro-STR-Futures-4853042",
-   "note": "Shown with the written consent of Deutsche Boerse. The ECB dated futures, listed since 15 December 2025, have no open interest: their settlement prices are the exchange's daily valuation. They are checked each day against the three-month futures."
+   "note": "Added on 1 Dec 2026, after the consent Deutsche Boerse gave for the bond futures (reported by the site's owner on 20 Nov 2026): whether it covers this file is to be confirmed. The ECB dated futures, listed since 15 December 2025, have no open interest: their settlement prices are the exchange's daily valuation. They are checked each day against the three-month futures."
   },
   {
    "id": "ecb_estr",
@@ -243,15 +243,15 @@
   },
   {
    "id": "riksbank_world",
-   "name": "International government bond yields (FI, US, GB, JP, DE), 5 and 10 years",
+   "name": "International government bond yields (FR, FI, US, GB, JP, DE), 5 and 10 years",
    "short": "Sveriges Riksbank (data from LSEG)",
    "publisher": "Sveriges Riksbank (data from LSEG)",
-   "covers": "Finland 10 years; United States, United Kingdom, Japan and Germany 5 and 10 years; daily since 2015",
+   "covers": "Benchmark yields at the close: France, the United States, the United Kingdom, Japan and Germany at 5 and 10 years, Finland at 10 years; daily since 2015",
    "frequency": "Daily, next morning",
    "status": "verified",
    "used": true,
    "url": "https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/retrieving-interest-rates-and-exchange-rates-via-api/",
-   "note": "Source: Sveriges Riksbank, SWEA interface; the data originate from LSEG. Benchmark yields, not fitted curves. Spreads to Germany use the German yield of the same source. Each run compares the British and Japanese series with the official ones (next two lines). The US series was compared once by hand with the Federal Reserve's H.15 constant-maturity yields for November 2026: +0.9 bp on average, 3.3 bp at most over 18 days. No official US file answered the download tests (US Treasury: not found; Federal Reserve download: empty), and the St. Louis Fed forbids reading its site by program without its interface and a key."
+   "note": "Source: Sveriges Riksbank, SWEA interface; the data originate from LSEG. Third-party data redistributed by a central bank: shown on that basis and removed on request. Benchmark yields, not fitted curves. Spreads to Germany use the German yield of the same source. France is here beside its TEC indices: a closing level against an index taken at 11:00 (over 250 days to 30 Nov 2026 the French 10-year benchmark yield stood 0.3 bp below the TEC 10 on average, 20 bp at most on one day). Each run compares the British and Japanese series with the official ones (next two lines) and the French one with the TEC. The US series was compared once by hand with the Federal Reserve's H.15 constant-maturity yields for November 2026: +0.9 bp on average, 3.3 bp at most over 18 days. No official US file answered the download tests (US Treasury: not found; Federal Reserve download: empty), and the St. Louis Fed forbids reading its site by program without its interface and a key."
   },
   {
    "id": "boe_yields",
@@ -347,19 +347,19 @@
    "status": "verified",
    "used": true,
    "url": "https://www.banque-france.fr/fr/statistiques/taux-et-cours/indices-obligataires-2026-11-18",
-   "note": "TEC indices are calculated and administered by Euronext Paris and shown with its written authorisation. Yields interpolated between the two nearest government bonds, from MTS prices taken at 11:00 (technical note of the Banque de France, 2020 version). Downloaded each weekday from the Banque de France export (history since 2004)."
+   "note": "TEC indices are calculated and administered by Euronext Paris and shown with its written authorisation, as reported by the site's owner (20 Nov 2026). Yields interpolated between the two nearest government bonds, from MTS prices taken at 11:00 (technical note of the Banque de France, 2020 version). Downloaded each weekday from the Banque de France export (history since 2004)."
   },
   {
-   "id": "it_bmk",
-   "name": "Benchmark government bond yields, table BMK0200",
+   "id": "bdi_auctions",
+   "name": "Auction press releases",
    "short": "Banca d'Italia",
    "publisher": "Banca d'Italia",
-   "covers": "Italy, benchmark BTP yields (3, 10 and 30 years seen), daily",
-   "frequency": "Daily",
-   "status": "unverified",
+   "covers": "Italian auctions: offered, bids, allotted, price, yield, cover",
+   "frequency": "Same day, one PDF per auction",
+   "status": "planned",
    "used": false,
-   "url": "https://www.bancaditalia.it/statistiche/tematiche/mercati/index.html",
-   "note": "Documented, not downloaded: the statistics site needs a browser. The bank's site terms restrict reproduction on other sites. Rendistato, also read, is monthly."
+   "url": "https://www.bancaditalia.it/media/comunicati/",
+   "note": "Read once during the first audit. Not used: the bank's site terms do not allow reproduction on another site without its written authorisation. Italian results come from the Treasury instead (list above)."
   },
   {
    "id": "bdf_zc",
@@ -419,7 +419,7 @@
    "status": "planned",
    "used": false,
    "url": "https://www.bancaditalia.it/footer/copyright",
-   "note": "The download works (tested from GitHub on 25 Nov 2026: 13,870 daily rows). Not loaded: the bank's terms require its prior written authorisation to reproduce content on another site, and these yields come from a third-party market. To request from statistiche@bancaditalia.it."
+   "note": "The download works (tested from GitHub on 25 Nov 2026: 13,870 daily rows). Not loaded: the bank's terms require its prior written authorisation to reproduce content on another site, and these yields come from a third-party market. The authorisation has not been requested yet. Rendistato, also read, is monthly."
   },
   {
    "id": "oenb_udrb",
@@ -459,29 +459,32 @@
   }
  ],
  "notes": [
-  "Daily yields since January 2015 for Germany, France, Spain, Belgium and Portugal, and at 5 and 10 years for the Netherlands, refreshed each weekday by a script on GitHub Actions. The French curve is the TEC index family of Euronext Paris, shown with its written authorisation. No daily Italian yield from an official source can be shown yet: Eurostat withdrew its daily series, and the daily table of Banca d'Italia needs a written authorisation (both are in the list of sources audited). The only daily Italian series is the forward yield implied by the BTP future (Futures screen). Countries without a daily curve are shown on monthly averages.",
-  "The daily curves are not built the same way: an estimated par curve for Germany, yields interpolated between benchmark bonds for France, yields from market trades for Spain, average yields at a fixed residual term for Belgium, yields by residual maturity for Portugal, benchmark bond yields for the Netherlands. Daily spreads are indicative.",
-  "Spreads to Germany against the press: the German leg is the par yield of the Bundesbank curve at exactly the maturity (10.0 years for a 10-year spread), not the yield of the benchmark Bund. At the end of November 2026 that par yield stood 5 to 6 bp above the benchmark Bund, so the 10-year spreads of this site read about 5 bp tighter than the spreads quoted in the press (30 Nov 2026: France 134 bp here, 139 bp in the press with the same French yield of 4.65 %). The Dutch spread and the spreads of the other markets use the German benchmark yield of their own source instead. The comparisons made by hand with press closes are listed in docs/04_recoupements.md of the repository.",
-  "Yields are official daily fixings, not closing prices. The French TEC indices use prices taken at 11:00 and are published around 11:30. The German curve of a day is online the same afternoon (seen at 14:40 UTC on 25 Nov 2026); the Bundesbank reference prices of German bonds are set around midday. A 1-day change runs from one fixing to the next, and French and German yields may not be taken at the same time of day. A move of the afternoon is in the fixing of the next day: on 1 Dec 2026 the German 10-year par yield of the fixing rose 2 bp while the benchmark Bund closed 7 bp higher (Reuters close). The Eurex futures settle at 17:15 CET and do not have this lag; the benchmark yields redistributed by the Riksbank matched the press close on 30 Nov 2026 (3.25 % for the Bund).",
-  "Spanish yields are published two business days late, so Spain usually shows an older date than Germany and France.",
-  "On 27 and 28 August and on 1 September 2026 the published German curve has a kink at the short end (2-year above 3-year). These are the values of the source.",
+  "Daily yields since January 2015 for Germany, France, Spain, Belgium and Portugal, and at 5 and 10 years for the Netherlands, refreshed each weekday by a script on GitHub Actions. The French curve is the TEC index family of Euronext Paris. No daily Italian yield from a public source can be shown yet: Eurostat withdrew its daily series, and the daily table of Banca d'Italia needs a written authorisation that has not been requested (both are in the list of sources audited). The only daily Italian series are the forward yields implied by the BTP futures (Futures screen). Countries without a daily curve are shown on monthly averages.",
+  "The daily curves are not built the same way and not taken at the same time of day: an estimated par curve for Germany (prices of around midday), yields interpolated between benchmark bonds at 11:00 for France, averages of the trades of the day for Spain, average yields at a fixed residual term for Belgium, closing yields by residual maturity for Portugal, closing benchmark yields for the Netherlands. A spread between two of them is indicative, and part of its move from one day to the next is the gap between the two fixings.",
+  "Which German yield a spread uses. France, Spain and Belgium: the par yield of the Bundesbank curve at exactly the maturity. Netherlands, and Portugal at 5 and 10 years: the German benchmark yield at the close, redistributed by the Riksbank, because these yields are closing levels too. Measured on 1 Dec 2026 over 500 days: the daily changes of the Portuguese 10-year have a correlation of 0.82 with that German close and of 0.49 with the Bundesbank curve; the Dutch 10-year 0.96 and 0.46; the French TEC 10 0.33 and 0.78; the Belgian 0.58 and 0.71; the Spanish 0.32 and 0.57, with 0.33 against the Bundesbank curve of the day before, the mark of an average over the day. Portuguese spreads at 2, 3, 4 and 7 years have no German close to use and keep the Bundesbank curve. A box (slope against slope) takes its two German legs from one source.",
+  "Spreads to Germany against the press: the par yield of the Bundesbank curve is not the yield of the benchmark Bund. At the end of November 2026 it stood 5 to 6 bp above it, so the 10-year spreads of France, Spain and Belgium read about 5 bp tighter here than in the press (30 Nov 2026: France 134 bp here, 139 bp in the press with the same French yield of 4.65 %). The panel of benchmark yields at the close (Monitor) gives the French spread with both legs at the close and from one source: 136 bp on 30 Nov 2026.",
+  "Yields are daily reference values set by their publishers during the trading day, not closing prices, except where the note above says so. The French TEC indices use prices taken at 11:00 and are published around 11:30. The German curve of a day is online the same afternoon (seen at 14:40 UTC on 25 Nov 2026); the Bundesbank reference prices of German bonds are set around midday. A 1-day change runs from one fixing to the next. A move of the afternoon is in the fixing of the next day: on 1 Dec 2026 the German 10-year par yield of the fixing rose 2 bp while the benchmark Bund closed 7 bp higher (Reuters close). The Eurex futures settle at 17:15 CET and do not have this lag; the benchmark yields redistributed by the Riksbank matched the press close on 30 Nov 2026 (3.25 % for the Bund).",
+  "Spanish yields are published two business days late and the Portuguese file is refreshed once a week: each of these countries shows the date of its last value beside its name wherever it is older than the date of the page. A source that is late does not stop the others from being published.",
+  "German yields: the Bundesbank publishes its par yields with two decimals, and the six parameters of the curve of each day. The par yield of a bond paying once a year, computed from the parameters with zero rates compounded once a year, gave back every one of the 1,055 published values tested on 1 Dec 2026 after rounding (211 days, five maturities). The site stores that value with four decimals and shows three; a day whose recomputed value does not round to the published figure keeps the published two decimals, and each run checks every stored value against the published one. German butterflies therefore no longer move in steps of a whole basis point. The Spanish, Belgian and Portuguese yields have two decimals as published.",
   "A few French days look odd and are kept as published, because the Banque de France daily pages show the same numbers: 1, 2 and 5 October 2026 (2-year unchanged at 3.688), 9 March 2026 (1-year above 2-year), 29 to 31 December 2025.",
-  "French TEC values have two decimals until 24 July 2026 and three after. German yields have two decimals: a one basis point move is the smallest change the page shows for Germany.",
+  "French TEC values have three decimals until 3 Aug 2020, two from then to 24 Jul 2026, and three again since 27 Jul 2026, as published.",
+  "Dutch bad prints: the Dutch yield redistributed by the Riksbank shows a few values that put the Netherlands 13 to 30 bp below Germany, or 15 to 30 bp wider than the day before and the day after. A Dutch value is left out when its spread to the German yield of the same source stands 12 bp or more on one side of both neighbouring days, for one or two days, while those neighbours are within 8 bp of each other: seven values at 5 years between 29 Dec 2023 and 17 May 2024 and one at 10 years (25 Jul 2023). A change of benchmark bond moves the spread for good and is kept. Each value left out is listed in data/raw/update_log.txt; nothing is put in its place.",
   "Each run is compared with a snapshot of 19 November 2026 in which every value was read twice by independent readings. The result is in data/raw/update_log.txt.",
   "Eurex serves about 44 trading days of settlement prices: the script archives them each day, so the history of futures, options and short-rate futures starts on 30 September 2026 and grows from there.",
-  "Basis history: on each archived Eurex settlement date since 30 Sep 2026, the cheapest to deliver of the German front contracts and its gross basis, net basis and implied repo are recomputed from the Bundesbank reference price of that day (midday, against a 17:15 CET settlement: indicative) and the euro short-term rate of that day (the previous rate while it is not published), with the basket and conversion factors Eurex lists today; a bond without a price on a date is left out, the page says how many bonds were priced, and no value is filled in.",
+  "Basis: for the first two German contracts of each product. Gross basis = clean price minus conversion factor x futures price. Net basis = gross basis minus the carry to the delivery day: coupon income (actual/actual, from the accrued interest the Bundesbank publishes) minus the financing of the dirty price (actual/360), a coupon paid before delivery being reinvested to delivery. Implied repo = the financing rate at which buying the bond and delivering it breaks even. Financing uses the overnight rate the market prices from the value date to the delivery day (ECB dated futures, compounded day by day), on each date of the history: a proxy for a term repo rate, which is not free. Bond prices are Bundesbank reference prices of around midday, against a futures settlement at 17:15 CET: net basis and implied repo carry that gap, and the page gives its size (the day-to-day standard deviation of the net basis). Implied repo is not shown in the last 17 days before delivery, where that gap alone is worth several points of rate. Baskets and conversion factors are those Eurex lists today; a bond without a price on a date is left out, the page says how many bonds were priced, and no value is filled in.",
   "A daily value that jumps away from both neighbours by 75 bp or more and comes back is treated as a publication error and left out (for example Spain 5-year on 8 July 2016). Each one is listed in data/raw/update_log.txt.",
-  "Auctions: Germany (Finanzagentur, history since 2015), Spain (Tesoro Publico) and Italy (MEF result PDFs) are refreshed each day. The AFT site refuses automated access, so French results are those read on 19 Nov 2026 and French dates follow the AFT calendar rule. The MEF terms of reuse were not found.",
+  "Auctions: Germany (Finanzagentur, history since 2015), Spain (Tesoro Publico) and Italy (result PDFs of the Treasury) are refreshed each day. The AFT site refuses automated access: French results are those read on 19 Nov 2026, the table says so above its first line, and French dates follow the AFT calendar rule (first and third Thursday), not a dated announcement.",
   "Brief: the daily note is written by the page from the data at each load, with fixed rules listed under Methods; it describes the move from one fixing to the next and is not a forecast. An independent Python version of the same rules is compared with the page, word for word, at each update.",
   "Futures-implied yields: at delivery a bond is invoiced at settlement price x conversion factor, which gives each deliverable bond a forward yield on the delivery day (actual/actual accrual, annual compounding, also for BTPs that pay twice a year; an odd first coupon is not modelled). The lowest yield of the basket is kept: its bond is the cheapest to deliver when the basket trades at about one yield, and for any other bond the figure is an upper bound. It is the forward yield of that bond, not a benchmark of a round maturity (about nine years for the 10-year contracts, two to three for the short Italian contract), and the two legs of a futures spread are not bonds of the same maturity. Ten contracts are read; a contract with fewer than 10,000 lots of open interest in the month followed (on 30 Nov 2026: the mid-term Italian, the Spanish and the EU bond futures) is shown on the futures screen only, marked as such, because its settlement price is mostly set by the exchange. The notional coupons were checked on 1 Dec 2026: the price of every deliverable bond at a 6 % yield (4 % for the Buxl) on the delivery day gives back the Eurex conversion factor within 0.0003. The Mid-Term Euro-OAT future is not read: its statistics page was not found. Checks made on 1 Dec 2026: the yield function is within 0.8 bp of the Bundesbank yield on 1,026 bond-days; on October 2026 averages the Bund future gave 3.40 % against a Bundesbank 9-year par yield of 3.41 %, the OAT future 4.87 % against a TEC 10 of 4.89 %, the BTP future 4.52 % against a Eurostat 10-year average of 4.68 % for Italy. The series follow one contract month (the larger open interest in the Bund future) and are replaced by the next month's own history at the roll, so their history is short. Calendar roll: for each product the site stores, for every archived date, the settlement price of the front month minus the next month and the open interest and volume of both; the share rolled is the open interest of the next month over the two months together.",
   "Options on bond futures: Eurex publishes a settlement price for every strike; the implied volatilities are computed by this site. The premium is paid futures-style, so a price is Black's formula on the futures price without discounting and call minus put equals future minus strike: the forward of an expiry is the median over its strikes of strike + call - put, and it equals the settlement price of the future. Each strike is read on its out-of-the-money option, with time in calendar days over 365, and is left out when half a tick of rounding moves its volatility by more than 3 % of its level. At the money is interpolated in strike, 25 delta in delta. Yield volatility = volatility x forward / price value of a basis point of the future, read on the deliverable bond with the lowest forward yield: one bond and no switch option, an approximation. Each run recomputes every figure with a second implementation (another root finder, another normal distribution) and checks that each volatility gives back its settlement price.",
   "Inflation-linked bonds: the Bundesbank publishes a daily reference price and a yield for each inflation-linked Federal bond. The price is quoted before indexation, so that yield is a real yield: on 25 Nov 2026 this site's own yield function gave it back within 0.12 bp over 400 days for the three bonds. A breakeven is the yield of the listed nominal Federal bond with the nearest maturity minus the real yield, a plain difference; the two bonds mature two to four months apart, and no liquidity or seasonality adjustment is made. The index ratio is the dirty price divided by the clean price plus accrued interest; on 10 Oct 2023 it gave 1.17943 for the 2033 bond, the indexation coefficient the Federal government published for that value date. Germany stopped issuing these bonds in 2024 (Finanzagentur, 22 Nov 2023): three lines remain.",
   "Money-market swap rates and bills: below one year the swap rate against the euro short-term rate is a simple rate (actual/360) from the settlement date: the overnight path priced by the ECB dated futures is compounded day by day as far as these contracts reach (nine months on 30 Nov 2026), and the chain of three-month futures gives the twelve-month rate, equal to the one-year swap. A bill spread is the bill yield minus that rate at the same maturity, formed only on dates that have both; a second calculation redoes every one of them each run.",
-  "Short rates: three Eurex futures are read. The ECB dated futures settle on the euro short-term rate compounded over one reserve maintenance period, the period that starts when an ECB decision takes effect: each price gives the overnight level priced for that period (the compounded rate R over D days is turned into the level r with (1 + r/360)^D = 1 + R D/360), and the decision priced is the difference between two periods. These contracts have no open interest, so their prices are valuations by the exchange; each run compounds the levels over the window of every three-month contract that has open interest and compares with its settlement price (within 0.14 bp on 30 Nov 2026). Swap curve: the quarterly three-month futures are chained into discount factors, the part of the front contract already fixed being divided out, and par rates of annual swaps against the overnight rate are read from them (actual/360, start on the settlement date). A futures rate is above the forward rate: the Ho-Lee correction s^2 (T1^2 + T1 T2 + T2^2) / 6 is subtracted, with s the yield volatility of the Schatz options (about 0.4 bp at 2 years and 2.6 bp at 5 years on 30 Nov 2026). These are not quoted swap rates. A swap spread is a government par yield minus the swap rate of the same maturity and date; it mixes a midday yield with a 17:15 futures settlement. Euribor fixings are not shown: distributing them, even delayed, needs a licence from EMMI (terms read on 1 Dec 2026); the Euribor futures are Eurex prices.",
+  "Short rates: three Eurex futures are read. The ECB dated futures settle on the euro short-term rate compounded over one reserve maintenance period, the period that starts when an ECB decision takes effect: each price gives the overnight level priced for that period (the compounded rate R over D days is turned into the level r with (1 + r/360)^D = 1 + R D/360), and the decision priced is the difference between two periods. These contracts have no open interest, so their prices are valuations by the exchange; each run compounds the levels over the window of every three-month contract that has open interest and compares with its settlement price (within 0.14 bp on 30 Nov 2026). Swap curve: the quarterly three-month futures are chained into discount factors, the part of the front contract already fixed being divided out, and par rates of annual swaps against the overnight rate are read from them (actual/360, start on the settlement date). A futures rate is above the forward rate: the Ho-Lee correction s^2 (T1^2 + T1 T2 + T2^2) / 6 is subtracted, with s the yield volatility of the Schatz options (about 0.4 bp at 2 years and 2.6 bp at 5 years on 30 Nov 2026). These are not quoted swap rates. Yield to swap: a government par yield minus the swap rate of the same maturity and date; the swap rate is quoted on actual/360 and a bond yield on actual/actual, so the swap rate is multiplied by 365/360 first, and a positive figure means the bond yields more than the swap (the opposite sign of the swap spread a swap desk quotes). It mixes a yield of the day with a 17:15 futures settlement. Euribor fixings are not shown: distributing them, even delayed, needs a licence from EMMI (terms read on 1 Dec 2026); the Euribor futures are Eurex prices.",
   "Builder: any weighted sum of yields and structures, in bp (a weight of 1 on a yield adds that yield times 100). Saved structures stay in the browser and can be shared by link.",
-  "Backtest: z on the window ending on the decision day, trade at the next fixing by default, P&L in bp of the structure with a flat cost per trade. Carry and roll-down can be added to the P&L: they are estimates from the constant-maturity curves, funded at the euro short-term rate (a proxy for repo), so a test with carry starts in October 2019 at the earliest. The main test is in sample; the walk-forward test picks the z window and the entry level on past data only, among 25 pairs, block after block.",
+  "Backtest: z on the window ending on the decision day, trade at the next fixing by default, P&L in bp of the structure with a flat cost per trade. It is a test on the series as their publishers date them: it does not model the days a source takes to publish, and a structure built on two sources fixed at different times of day mean-reverts partly by construction (the screen marks these). Carry and roll-down can be added to the P&L: they are estimates from the constant-maturity curves, funded at the euro short-term rate of the day on the bond basis (a proxy for repo), so a test with carry starts in October 2019 at the earliest. The main test is in sample; the walk-forward test picks the z window and the entry level on past data only, among 25 pairs, block after block.",
   "PCA: covariance of daily changes in bp over the chosen window. Rich / cheap: level residual after the first three components. Factor-neutral butterfly: wing weights that cancel the first two components.",
-  "Carry and roll-down: funding at the euro short-term rate (a proxy, not repo), roll-down read on today's curve with linear interpolation between maturities. Fitted curve: Nelson-Siegel by least squares each day, decay parameter on a grid.",
-  "Each run is checked before it is published: data present, sorted, in range and fresh; futures basis and CTD recomputed; auction cover equal to bids over allotted; every tab opened in a browser on desktop and phone, the builder, backtest, CSV export and custom range used like a person would; backtests with and without carry, walk-forward tests block by block, PCA, fitted curve and carry recomputed by an independent Python implementation and compared with the page. A failed check keeps the previous data online. Results in data/raw/verify.txt."
+  "Carry and roll-down: for a horizon of 1 month to 1 year. Funding is the swap rate against the euro short-term rate of that horizon, computed from Eurex futures (the market's own path of the overnight rate), read on the bond basis (x 365/360); it is a proxy, not a repo rate. Carry = (yield minus funding) x horizon / modified duration left at the horizon, roll-down read on today's curve with linear interpolation between maturities. Fitted curve: Nelson-Siegel by least squares each day, decay parameter on a grid.",
+  "Each run is checked before it is published: data present, sorted and in range, German and French yields fresh; German par yields within half a basis point of the published figures; futures basis, net basis, implied repo and CTD recomputed a second way; auction cover equal to bids over allotted; every tab opened in a browser on desktop and phone, the builder, backtest, CSV export and custom range used like a person would; backtests with and without carry, walk-forward tests block by block, PCA, fitted curve and carry recomputed by an independent Python implementation and compared with the page. A failed check on the main files keeps the previous data online; a failed check on one of the optional files (options, inflation, short rates, Eurosystem, euro area curves, benchmark yields at the close, bills) withdraws that file alone. Results in data/raw/verify.txt.",
+  "Authorisations: the owner of the site reported on 20 Nov 2026 that he holds written authorisations from Euronext Paris (TEC indices) and Deutsche Boerse (Eurex bond futures and baskets). The Eurex files added on 1 Dec 2026 (options, short-rate futures) are marked as to be confirmed in the list above. Yields of Portugal, the Netherlands, Finland, France at the close, the United States, the United Kingdom and Japan originate from LSEG and are redistributed by two central banks: they are shown on that basis and would be removed on request."
  ]
 }
