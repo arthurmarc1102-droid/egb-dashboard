@@ -1,4 +1,4 @@
-Checks of 2026-12-01 18:19 UTC
+Checks of 2026-12-01 18:56 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted, in range and fresh
 OK    market against the double-read snapshot of 19 Nov 2026: 6723 values, 0 differences
 OK    futures: 47 basket bonds checked against the Eurex file, gross basis and CTD recomputed
@@ -6,15 +6,17 @@ OK    futures history: 8 German contracts, 352 dated points, dates sorted and un
 OK    auctions: 203 results, cover = bids / allotted checked on 194; 12 upcoming
 OK    bond yield calculation: within 0.71 bp of the Bundesbank yield on 30 German bonds (independent closed-form version)
 OK    futures-implied yields: 12 contracts, last point equal to the lowest forward yield of the basket and within 0.049 bp of an independent calculation; active month 202612; price value of a basis point of 12 contracts within 0.002 % of an independent calculation
-OK    options: 18 expiries of 6 products on 2026-11-30, 617 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 483 history points recomputed from the archive
+OK    options: 18 expiries of 6 products on 2026-11-30, 617 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 722 history points recomputed from the archive
 OK    inflation: 3 linkers on 2026-12-01, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
+OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.14 bp; 15 swap spreads, 44 history dates recomputed
 OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 110 items
 PAGE  ok   1440px: the page opens on the brief
-PAGE  ok   1440px: 5 spaces, 15 sections (1+4+5+3+2)
+PAGE  ok   1440px: 5 spaces, 16 sections (1+5+5+3+2)
 PAGE  1440px home: 8 panels
 PAGE  1440px monitor: 10 panels
 PAGE  1440px curves: 5 panels
 PAGE  1440px rates: 3 panels
+PAGE  1440px stir: 8 panels
 PAGE  1440px inflation: 5 panels
 PAGE  1440px rv: 3 panels
 PAGE  1440px builder: 4 panels, empty: Build a structure above and save it: it will be listed here with its z-score and changes.
@@ -29,11 +31,12 @@ PAGE  1440px sources: 3 panels
 PAGE  ok   1440px: spaces in the masthead
 PAGE  1440px header: Fixings of Tue 01 Dec 2026
 PAGE  ok   390px: the page opens on the brief
-PAGE  ok   390px: 5 spaces, 15 sections (1+4+5+3+2)
+PAGE  ok   390px: 5 spaces, 16 sections (1+5+5+3+2)
 PAGE  390px home: 8 panels
 PAGE  390px monitor: 10 panels
 PAGE  390px curves: 5 panels
 PAGE  390px rates: 3 panels
+PAGE  390px stir: 8 panels
 PAGE  390px inflation: 5 panels
 PAGE  390px rv: 3 panels
 PAGE  390px builder: 4 panels, empty: Build a structure above and save it: it will be listed here with its z-score and changes.
@@ -90,7 +93,7 @@ PAGE  ok   1440px options: All strikes lists the 43 strikes of the file (43 rows
 PAGE  ok   1440px options: smile of OBTP drawn with 3 lines by strike and 3 by delta
 PAGE  ok   1440px options: smile tooltip reads Call delta 0.53 Feb 27, expiry 22 Jan, strike 113.0 6.35 % Mar 27, expiry 19 Feb, strike 113.0 7.07 %
 PAGE  ok   1440px options: table twin of the smile, 45 strikes
-PAGE  ok   1440px options: history of OBTP in yield volatility, 29 dates, latest 30 Nov 2026 – 83.1 88.5 98.8
+PAGE  ok   1440px options: history of OBTP in yield volatility, 43 dates, latest 30 Nov 2026 – – 83.1 88.5 98.8
 PAGE  ok   1440px options: CSV of the at-the-money figures, 18 rows
 PAGE  ok   1440px options: no sideways overflow (0px)
 PAGE  ok   390px options: at-the-money table equal to the data file, 144 figures over 3 expiries
@@ -99,7 +102,7 @@ PAGE  ok   390px options: All strikes lists the 43 strikes of the file (43 rows)
 PAGE  ok   390px options: smile of OBTP drawn with 3 lines by strike and 3 by delta
 PAGE  ok   390px options: smile tooltip reads Call delta 0.53 Jan 27, expiry 23 Dec, strike 113.0 6.01 % Feb 27, expiry 22 Jan, strike 113.0 6.35 % Mar 27, expiry 19 
 PAGE  ok   390px options: table twin of the smile, 45 strikes
-PAGE  ok   390px options: history of OBTP in yield volatility, 29 dates, latest 30 Nov 2026 – 83.1 88.5 98.8
+PAGE  ok   390px options: history of OBTP in yield volatility, 43 dates, latest 30 Nov 2026 – – 83.1 88.5 98.8
 PAGE  ok   390px options: CSV of the at-the-money figures, 18 rows
 PAGE  ok   390px options: no sideways overflow (0px)
 PAGE  ok   1440px inflation: 3 linkers, real yield, breakeven, nominal yield and index ratio equal to the data file
@@ -112,5 +115,19 @@ PAGE  ok   390px inflation: breakevens and real yields drawn (2 charts)
 PAGE  ok   390px inflation: price index drawn
 PAGE  ok   390px inflation: no sideways overflow (0px)
 PAGE  ok   390px inflation: a row opens the RV screen on its breakeven (BE_DE_2046)
-PAGE  share picture redrawn for "Fixings of Tue 01 Dec 2026", 132 kB
+PAGE  ok   1440px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
+PAGE  ok   1440px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
+PAGE  ok   1440px short rates: 5 swap rates and 15 swap spreads equal to the data file
+PAGE  ok   1440px short rates: path of the overnight rate drawn
+PAGE  ok   1440px short rates: history panel answers to its three views
+PAGE  ok   1440px short rates: CSV of the futures, 31 contracts
+PAGE  ok   1440px short rates: no sideways overflow (0px)
+PAGE  ok   390px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
+PAGE  ok   390px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
+PAGE  ok   390px short rates: 5 swap rates and 15 swap spreads equal to the data file
+PAGE  ok   390px short rates: path of the overnight rate drawn
+PAGE  ok   390px short rates: history panel answers to its three views
+PAGE  ok   390px short rates: CSV of the futures, 31 contracts
+PAGE  ok   390px short rates: no sideways overflow (0px)
+PAGE  share picture kept: already drawn for "Fixings of Tue 01 Dec 2026"
 OK    brief and lab: 791 figures compared, 0 differences

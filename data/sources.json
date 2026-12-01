@@ -194,6 +194,30 @@
    "note": "Shown with the written consent of Deutsche Boerse. Contract terms read on the Eurex site on 1 Dec 2026: premium paid futures-style, American exercise, last trading day on the last Friday before the option month, daily settlement prices set by Eurex with a binomial model. Implied volatilities are computed by this site, not published by Eurex."
   },
   {
+   "id": "eurex_stir",
+   "name": "Daily statistics of short-rate futures",
+   "short": "Eurex",
+   "publisher": "Eurex",
+   "covers": "Settlement price, volume and open interest: three-month euro short-term rate futures, three-month Euribor futures, ECB dated futures",
+   "frequency": "Daily, about 44 trading days kept",
+   "status": "verified",
+   "used": true,
+   "url": "https://www.eurex.com/ex-en/markets/int/mon/3m-euro-str-futures/estr/ECB-Dated-Euro-STR-Futures-4853042",
+   "note": "Shown with the written consent of Deutsche Boerse. The ECB dated futures, listed since 15 December 2025, have no open interest: their settlement prices are the exchange's daily valuation. They are checked each day against the three-month futures."
+  },
+  {
+   "id": "ecb_estr",
+   "name": "Euro short-term rate: fixing, volume, compounded averages (dataset EST)",
+   "short": "European Central Bank",
+   "publisher": "European Central Bank",
+   "covers": "Daily fixing since 2 October 2019, volume, number of banks, percentiles, compounded averages of 1 week to 12 months",
+   "frequency": "Daily, 08:00 CET for the previous day",
+   "status": "verified",
+   "used": true,
+   "url": "https://data-api.ecb.europa.eu/service/data/EST/B..?lastNObservations=1&format=csvdata",
+   "note": "Free reuse with the source named."
+  },
+  {
    "id": "bbk_prices",
    "name": "Prices and yields of listed Federal securities, by ISIN",
    "short": "Deutsche Bundesbank",
@@ -287,7 +311,7 @@
    "status": "verified",
    "used": false,
    "url": "https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields/money-market-rates-651538",
-   "note": "Data verified on three sources. Not shown: redistribution is subject to EMMI's terms, to be confirmed for a public non-commercial page."
+   "note": "Data verified on three sources. Not shown: EMMI gives delayed fixings free for non-commercial use on its own site and requires a licence to distribute them, delayed data included (terms read on 1 Dec 2026). The Euribor priced by the Eurex futures is shown under Short rates."
   },
   {
    "id": "swaps",
@@ -299,7 +323,7 @@
    "status": "planned",
    "used": false,
    "url": null,
-   "note": "No free and reusable daily source was found. An asset swap proxy would need a swap curve first."
+   "note": "No free and reusable daily source of quoted swap rates was found. Since 1 Dec 2026 the site computes its own swap curve against the overnight rate, 1 to 5 years, from Eurex three-month futures, and swap spreads from it (Short rates). Nothing beyond 5 years, no asset swap by bond."
   },
   {
    "id": "eurostat_mcby_d",
@@ -379,6 +403,7 @@
   "Futures-implied yields: at delivery a bond is invoiced at settlement price x conversion factor, which gives each deliverable bond a forward yield on the delivery day (actual/actual accrual, annual compounding, also for BTPs that pay twice a year; an odd first coupon is not modelled). The lowest yield of the basket is kept: its bond is the cheapest to deliver when the basket trades at about one yield, and for any other bond the figure is an upper bound. It is a forward yield of a bond of about nine years, not a 10-year benchmark. Checks made on 1 Dec 2026: the yield function is within 0.8 bp of the Bundesbank yield on 1,026 bond-days; on October 2026 averages the Bund future gave 3.40 % against a Bundesbank 9-year par yield of 3.41 %, the OAT future 4.87 % against a TEC 10 of 4.89 %, the BTP future 4.52 % against a Eurostat 10-year average of 4.68 % for Italy. The series follow one contract month (the larger open interest in the Bund future) and are replaced by the next month's own history at the roll, so their history is short.",
   "Options on bond futures: Eurex publishes a settlement price for every strike; the implied volatilities are computed by this site. The premium is paid futures-style, so a price is Black's formula on the futures price without discounting and call minus put equals future minus strike: the forward of an expiry is the median over its strikes of strike + call - put, and it equals the settlement price of the future. Each strike is read on its out-of-the-money option, with time in calendar days over 365, and is left out when half a tick of rounding moves its volatility by more than 3 % of its level. At the money is interpolated in strike, 25 delta in delta. Yield volatility = volatility x forward / price value of a basis point of the future, read on the deliverable bond with the lowest forward yield: one bond and no switch option, an approximation. Each run recomputes every figure with a second implementation (another root finder, another normal distribution) and checks that each volatility gives back its settlement price.",
   "Inflation-linked bonds: the Bundesbank publishes a daily reference price and a yield for each inflation-linked Federal bond. The price is quoted before indexation, so that yield is a real yield: on 25 Nov 2026 this site's own yield function gave it back within 0.12 bp over 400 days for the three bonds. A breakeven is the yield of the listed nominal Federal bond with the nearest maturity minus the real yield, a plain difference; the two bonds mature two to four months apart, and no liquidity or seasonality adjustment is made. The index ratio is the dirty price divided by the clean price plus accrued interest; on 10 Oct 2023 it gave 1.17943 for the 2033 bond, the indexation coefficient the Federal government published for that value date. Germany stopped issuing these bonds in 2024 (Finanzagentur, 22 Nov 2023): three lines remain.",
+  "Short rates: three Eurex futures are read. The ECB dated futures settle on the euro short-term rate compounded over one reserve maintenance period, the period that starts when an ECB decision takes effect: each price gives the overnight level priced for that period (the compounded rate R over D days is turned into the level r with (1 + r/360)^D = 1 + R D/360), and the decision priced is the difference between two periods. These contracts have no open interest, so their prices are valuations by the exchange; each run compounds the levels over the window of every three-month contract that has open interest and compares with its settlement price (within 0.14 bp on 30 Nov 2026). Swap curve: the quarterly three-month futures are chained into discount factors, the part of the front contract already fixed being divided out, and par rates of annual swaps against the overnight rate are read from them (actual/360, start on the settlement date). A futures rate is above the forward rate: the Ho-Lee correction s^2 (T1^2 + T1 T2 + T2^2) / 6 is subtracted, with s the yield volatility of the Schatz options (about 0.4 bp at 2 years and 2.6 bp at 5 years on 30 Nov 2026). These are not quoted swap rates. A swap spread is a government par yield minus the swap rate of the same maturity and date; it mixes a midday yield with a 17:15 futures settlement. Euribor fixings are not shown: distributing them, even delayed, needs a licence from EMMI (terms read on 1 Dec 2026); the Euribor futures are Eurex prices.",
   "Builder: any weighted sum of yields and structures, in bp (a weight of 1 on a yield adds that yield times 100). Saved structures stay in the browser and can be shared by link.",
   "Backtest: z on the window ending on the decision day, trade at the next fixing by default, P&L in bp of the structure with a flat cost per trade. Carry and roll-down can be added to the P&L: they are estimates from the constant-maturity curves, funded at the euro short-term rate (a proxy for repo), so a test with carry starts in October 2019 at the earliest. The main test is in sample; the walk-forward test picks the z window and the entry level on past data only, among 25 pairs, block after block.",
   "PCA: covariance of daily changes in bp over the chosen window. Rich / cheap: level residual after the first three components. Factor-neutral butterfly: wing weights that cancel the first two components.",
