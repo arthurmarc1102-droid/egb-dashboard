@@ -2,6 +2,60 @@
 "note": "Titles and links from the ECB, Bundesbank and Banco de Espana feeds, read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.",
 "items": [
 {
+"date": "2026-12-01",
+"source": "ECB",
+"title": "Piero Cipollone: Interview with The Banker",
+"url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261201~8bea2e3164.en.html"
+},
+{
+"date": "2026-12-01",
+"source": "Bundesbank",
+"title": "Auction announcement – Reopening Treasury discount paper of the Federal Republic of Germany (Unverzinsliche Schatzanweisungen – “Bubills”)",
+"url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/auction-announcement-reopening-treasury-discount-paper-of-the-federal-republic-of-germany-unverzinsliche-schatzanweisungen-bubills--945094"
+},
+{
+"date": "2026-11-30",
+"source": "ECB",
+"title": "Christine Lagarde: Hearing of the Committee on Economic and Monetary Affairs of the European Parliament",
+"url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261130~d2ee564cfe.en.html"
+},
+{
+"date": "2026-11-30",
+"source": "ECB",
+"title": "Piero Cipollone: Interview with The Asian Banker",
+"url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261130~cc79fb101a.en.html"
+},
+{
+"date": "2026-11-30",
+"source": "Bundesbank",
+"title": "Federal Treasury discount paper (Bubills) – Auction result",
+"url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/federal-treasury-discount-paper-bubills-auction-result--1017464"
+},
+{
+"date": "2026-11-30",
+"source": "Bundesbank",
+"title": "Invitation to bid for 3-months Bills of the European Stability Mechanism (ESM)",
+"url": "https://www.bundesbank.de/en/press/press-releases/esm/invitation-to-bid-for-3-months-bills-of-the-european-stability-mechanism-esm--1017458"
+},
+{
+"date": "2026-11-30",
+"source": "Bundesbank",
+"title": "Invitation to bid by auction – Reopening of five-year Federal notes (Bundesobligationen – “Bobls”) series 194",
+"url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/invitation-to-bid-by-auction-reopening-of-five-year-federal-notes-bundesobligationen-bobls-series-194--1017456"
+},
+{
+"date": "2026-11-30",
+"source": "Banco de Espana",
+"title": "Governor. 9th Annual Research Conference BdE",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/intervenciones-publicas/gobernador-9th-annual-research-conference-bde.html"
+},
+{
+"date": "2026-11-30",
+"source": "Banco de Espana",
+"title": "Preliminary estimate of the Balance of Payments (September 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/balanza-de-pagos-mensual-septiembre-2026.html"
+},
+{
 "date": "2026-11-28",
 "source": "ECB",
 "title": "Boris Vujčić: Interview with Kurier",
@@ -578,5 +632,5 @@
 "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260611~4d41bd5e83.en.html"
 }
 ],
-"updated": "2026-11-28T15:41:13+00:00"
+"updated": "2026-12-01T08:59:03+00:00"
 }

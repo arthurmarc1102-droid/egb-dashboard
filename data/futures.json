@@ -1,11 +1,11 @@
 {
- "asof": "2026-11-27",
+ "asof": "2026-11-30",
  "private": false,
  "sources": [
   "eurex",
   "bbk_prices"
  ],
- "note": "Settlement prices and deliverable baskets: Eurex, shown with the written consent of Deutsche Boerse. Basis, implied repo and cheapest-to-deliver are shown for the German front contracts. Bond prices are the Bundesbank reference prices of 27 Nov 2026, set around midday in Frankfurt, while futures settle at 17:15 CET, so the basis is indicative. Bond value date 01 Dec 2026, delivery on the 10th of the delivery month. Net basis finances the bond at the euro short-term rate (2.445 % on 26 Nov 2026), not at a repo rate. No free price by bond is verified for French and Italian bonds, so their baskets show conversion factors only.",
+ "note": "Settlement prices and deliverable baskets: Eurex, shown with the written consent of Deutsche Boerse. Basis, implied repo and cheapest-to-deliver are shown for the German front contracts. Bond prices are the Bundesbank reference prices of 30 Nov 2026, set around midday in Frankfurt, while futures settle at 17:15 CET, so the basis is indicative. Bond value date 02 Dec 2026, delivery on the 10th of the delivery month. Net basis finances the bond at the euro short-term rate (2.443 % on 27 Nov 2026), not at a repo rate. No free price by bond is verified for French and Italian bonds, so their baskets show conversion factors only.",
  "products": [
   {
    "code": "FGBS",
@@ -17,54 +17,54 @@
      "expiry": "20261208",
      "label": "Dec 26",
      "delivery": "2026-12-10",
-     "settle": 105.055,
-     "volume": 817568,
-     "open_interest": 3333889,
+     "settle": 105.03,
+     "volume": 1190591,
+     "open_interest": 3529282,
      "basket": [
-      {
-       "isin": "DE0001102556",
-       "coupon": 0.0,
-       "maturity": "2028-11-15",
-       "cf": 0.893556,
-       "price": 94.335,
-       "gross_basis": 0.4625,
-       "yield": 3.0261,
-       "implied_repo": -19.61,
-       "net_basis": 0.5202
-      },
       {
        "isin": "DE0001102465",
        "coupon": 0.25,
        "maturity": "2029-02-15",
        "cf": 0.885495,
-       "price": 94.12,
-       "gross_basis": 1.0943,
-       "yield": 3.0433,
-       "implied_repo": -46.149,
-       "net_basis": 1.1458
+       "price": 94.145,
+       "gross_basis": 1.1415,
+       "yield": 3.0343,
+       "implied_repo": -54.184,
+       "net_basis": 1.1872
       },
       {
-       "isin": "DE000BU22148",
-       "coupon": 2.7,
-       "maturity": "2028-09-13",
-       "cf": 0.946091,
-       "price": 99.35,
-       "gross_basis": -0.0416,
-       "yield": 3.0701,
-       "implied_repo": 4.311,
-       "net_basis": -0.0468,
-       "ctd": true
+       "isin": "DE0001102556",
+       "coupon": 0.0,
+       "maturity": "2028-11-15",
+       "cf": 0.893556,
+       "price": 94.355,
+       "gross_basis": 0.5048,
+       "yield": 3.0192,
+       "implied_repo": -24.076,
+       "net_basis": 0.556
       },
       {
        "isin": "DE000BU25018",
        "coupon": 2.4,
        "maturity": "2028-10-19",
        "cf": 0.938364,
-       "price": 98.762,
-       "gross_basis": 0.1822,
-       "yield": 3.085,
-       "implied_repo": -4.967,
-       "net_basis": 0.1836
+       "price": 98.775,
+       "gross_basis": 0.2186,
+       "yield": 3.0787,
+       "implied_repo": -7.542,
+       "net_basis": 0.2198
+      },
+      {
+       "isin": "DE000BU22148",
+       "coupon": 2.7,
+       "maturity": "2028-09-13",
+       "cf": 0.946091,
+       "price": 99.36,
+       "gross_basis": -0.0079,
+       "yield": 3.0647,
+       "implied_repo": 3.009,
+       "net_basis": -0.0126,
+       "ctd": true
       }
      ]
     },
@@ -72,9 +72,9 @@
      "expiry": "20270308",
      "label": "Mar 27",
      "delivery": "2027-03-10",
-     "settle": 105.035,
-     "volume": 109373,
-     "open_interest": 295895,
+     "settle": 105.015,
+     "volume": 464246,
+     "open_interest": 571570,
      "basket": [
       {
        "isin": "DE000BU35025",
@@ -114,53 +114,53 @@
      "expiry": "20261208",
      "label": "Dec 26",
      "delivery": "2026-12-10",
-     "settle": 113.57,
-     "volume": 673239,
-     "open_interest": 1801427,
+     "settle": 113.55,
+     "volume": 1331652,
+     "open_interest": 1960256,
      "basket": [
       {
        "isin": "DE0001030732",
        "coupon": 0.0,
        "maturity": "2031-08-15",
        "cf": 0.761347,
-       "price": 86.67,
-       "gross_basis": 0.2038,
-       "yield": 3.0879,
-       "implied_repo": -9.407,
-       "net_basis": 0.2568
+       "price": 86.75,
+       "gross_basis": 0.299,
+       "yield": 3.0695,
+       "implied_repo": -15.513,
+       "net_basis": 0.3461
       },
       {
        "isin": "DE0001102580",
        "coupon": 0.0,
        "maturity": "2032-02-15",
        "cf": 0.739308,
-       "price": 85.25,
-       "gross_basis": 1.2868,
-       "yield": 3.1115,
-       "implied_repo": -60.377,
-       "net_basis": 1.3389
+       "price": 85.34,
+       "gross_basis": 1.3916,
+       "yield": 3.0922,
+       "implied_repo": -73.378,
+       "net_basis": 1.4379
       },
       {
        "isin": "DE0001102564",
        "coupon": 0.0,
        "maturity": "2031-08-15",
        "cf": 0.761347,
-       "price": 86.63,
-       "gross_basis": 0.1638,
-       "yield": 3.0981,
-       "implied_repo": -7.564,
-       "net_basis": 0.2168
+       "price": 86.71,
+       "gross_basis": 0.259,
+       "yield": 3.0796,
+       "implied_repo": -13.444,
+       "net_basis": 0.3061
       },
       {
        "isin": "DE000BU25075",
        "coupon": 2.9,
        "maturity": "2031-10-08",
        "cf": 0.872911,
-       "price": 99.03,
-       "gross_basis": -0.1065,
-       "yield": 3.1137,
-       "implied_repo": 7.115,
-       "net_basis": -0.1168,
+       "price": 99.11,
+       "gross_basis": -0.009,
+       "yield": 3.0957,
+       "implied_repo": 3.262,
+       "net_basis": -0.0182,
        "ctd": true
       }
      ]
@@ -169,10 +169,16 @@
      "expiry": "20270308",
      "label": "Mar 27",
      "delivery": "2027-03-10",
-     "settle": 112.81,
-     "volume": 52853,
-     "open_interest": 89895,
+     "settle": 112.8,
+     "volume": 563600,
+     "open_interest": 299049,
      "basket": [
+      {
+       "isin": "DE0001102606",
+       "coupon": 1.7,
+       "maturity": "2032-08-15",
+       "cf": 0.805408
+      },
       {
        "isin": "DE0001102580",
        "coupon": 0.0,
@@ -184,12 +190,6 @@
        "coupon": 2.9,
        "maturity": "2031-10-08",
        "cf": 0.878554
-      },
-      {
-       "isin": "DE0001102606",
-       "coupon": 1.7,
-       "maturity": "2032-08-15",
-       "cf": 0.805408
       }
      ]
     }
@@ -205,31 +205,31 @@
      "expiry": "20261208",
      "label": "Dec 26",
      "delivery": "2026-12-10",
-     "settle": 123.07,
-     "volume": 859902,
-     "open_interest": 1783621,
+     "settle": 123.06,
+     "volume": 1338012,
+     "open_interest": 1954388,
      "basket": [
       {
        "isin": "DE000BU2Z064",
        "coupon": 2.9,
        "maturity": "2036-02-15",
        "cf": 0.785735,
-       "price": 97.15,
-       "gross_basis": 0.4496,
-       "yield": 3.2621,
-       "implied_repo": -15.163,
-       "net_basis": 0.4391
+       "price": 97.33,
+       "gross_basis": 0.6375,
+       "yield": 3.2389,
+       "implied_repo": -25.844,
+       "net_basis": 0.6282
       },
       {
        "isin": "DE000BU2Z056",
        "coupon": 2.6,
        "maturity": "2035-08-15",
        "cf": 0.774902,
-       "price": 95.19,
-       "gross_basis": -0.1772,
-       "yield": 3.2419,
-       "implied_repo": 10.058,
-       "net_basis": -0.1827,
+       "price": 95.35,
+       "gross_basis": -0.0094,
+       "yield": 3.2201,
+       "implied_repo": 3.11,
+       "net_basis": -0.0142,
        "ctd": true
       },
       {
@@ -237,11 +237,11 @@
        "coupon": 3.0,
        "maturity": "2036-08-15",
        "cf": 0.784157,
-       "price": 97.64,
-       "gross_basis": 1.1338,
-       "yield": 3.2859,
-       "implied_repo": -42.898,
-       "net_basis": 1.1202
+       "price": 97.82,
+       "gross_basis": 1.3216,
+       "yield": 3.2637,
+       "implied_repo": -57.079,
+       "net_basis": 1.3096
       }
      ]
     },
@@ -249,21 +249,21 @@
      "expiry": "20270308",
      "label": "Mar 27",
      "delivery": "2027-03-10",
-     "settle": 123.13,
-     "volume": 53095,
-     "open_interest": 71707,
+     "settle": 123.12,
+     "volume": 268924,
+     "open_interest": 166189,
      "basket": [
-      {
-       "isin": "DE000BU2Z072",
-       "coupon": 3.0,
-       "maturity": "2036-08-15",
-       "cf": 0.788289
-      },
       {
        "isin": "DE000BU2Z064",
        "coupon": 2.9,
        "maturity": "2036-02-15",
        "cf": 0.790223
+      },
+      {
+       "isin": "DE000BU2Z072",
+       "coupon": 3.0,
+       "maturity": "2036-08-15",
+       "cf": 0.788289
       }
      ]
     }
@@ -279,65 +279,65 @@
      "expiry": "20261208",
      "label": "Dec 26",
      "delivery": "2026-12-10",
-     "settle": 106.32,
-     "volume": 116558,
-     "open_interest": 344084,
+     "settle": 106.22,
+     "volume": 176583,
+     "open_interest": 372701,
      "basket": [
       {
        "isin": "DE0001102572",
        "coupon": 0.0,
        "maturity": "2052-08-15",
        "cf": 0.365252,
-       "price": 39.43,
-       "gross_basis": 0.5964,
-       "yield": 3.6869,
-       "implied_repo": -60.503,
-       "net_basis": 0.6205
-      },
-      {
-       "isin": "DE000BU2D004",
-       "coupon": 2.5,
-       "maturity": "2054-08-15",
-       "cf": 0.75153,
-       "price": 79.48,
-       "gross_basis": -0.4227,
-       "yield": 3.6954,
-       "implied_repo": 24.149,
-       "net_basis": -0.4353,
-       "ctd": true
+       "price": 39.7,
+       "gross_basis": 0.9029,
+       "yield": 3.6598,
+       "implied_repo": -102.348,
+       "net_basis": 0.9245
       },
       {
        "isin": "DE0001102614",
        "coupon": 1.8,
        "maturity": "2053-08-15",
        "cf": 0.643086,
-       "price": 68.14,
-       "gross_basis": -0.2329,
-       "yield": 3.6973,
-       "implied_repo": 16.151,
-       "net_basis": -0.2353
+       "price": 68.5,
+       "gross_basis": 0.1914,
+       "yield": 3.6702,
+       "implied_repo": -9.905,
+       "net_basis": 0.1894
       },
       {
        "isin": "DE0001030757",
        "coupon": 1.8,
        "maturity": "2053-08-15",
        "cf": 0.643086,
-       "price": 68.27,
-       "gross_basis": -0.1029,
-       "yield": 3.6874,
-       "implied_repo": 8.563,
-       "net_basis": -0.1052
+       "price": 68.63,
+       "gross_basis": 0.3214,
+       "yield": 3.6604,
+       "implied_repo": -18.344,
+       "net_basis": 0.3195
       },
       {
        "isin": "DE000BU2D012",
        "coupon": 2.9,
        "maturity": "2056-08-15",
        "cf": 0.810737,
-       "price": 85.87,
-       "gross_basis": -0.3276,
-       "yield": 3.6904,
-       "implied_repo": 18.405,
-       "net_basis": -0.3461
+       "price": 86.32,
+       "gross_basis": 0.2035,
+       "yield": 3.6627,
+       "implied_repo": -7.224,
+       "net_basis": 0.1873
+      },
+      {
+       "isin": "DE000BU2D004",
+       "coupon": 2.5,
+       "maturity": "2054-08-15",
+       "cf": 0.75153,
+       "price": 79.9,
+       "gross_basis": 0.0725,
+       "yield": 3.6671,
+       "implied_repo": -0.987,
+       "net_basis": 0.0615,
+       "ctd": true
       }
      ]
     },
@@ -345,22 +345,10 @@
      "expiry": "20270308",
      "label": "Mar 27",
      "delivery": "2027-03-10",
-     "settle": 105.82,
-     "volume": 10808,
-     "open_interest": 21802,
+     "settle": 105.76,
+     "volume": 28855,
+     "open_interest": 37967,
      "basket": [
-      {
-       "isin": "DE000BU2D012",
-       "coupon": 2.9,
-       "maturity": "2056-08-15",
-       "cf": 0.811555
-      },
-      {
-       "isin": "DE000BU2D004",
-       "coupon": 2.5,
-       "maturity": "2054-08-15",
-       "cf": 0.752746
-      },
       {
        "isin": "DE0001102614",
        "coupon": 1.8,
@@ -378,6 +366,18 @@
        "coupon": 1.8,
        "maturity": "2053-08-15",
        "cf": 0.644953
+      },
+      {
+       "isin": "DE000BU2D012",
+       "coupon": 2.9,
+       "maturity": "2056-08-15",
+       "cf": 0.811555
+      },
+      {
+       "isin": "DE000BU2D004",
+       "coupon": 2.5,
+       "maturity": "2054-08-15",
+       "cf": 0.752746
       }
      ]
     }
@@ -393,9 +393,9 @@
      "expiry": "20261208",
      "label": "Dec 26",
      "delivery": "2026-12-10",
-     "settle": 110.84,
-     "volume": 225151,
-     "open_interest": 757710,
+     "settle": 111.28,
+     "volume": 320992,
+     "open_interest": 784513,
      "basket": [
       {
        "isin": "FR0014012II5",
@@ -415,9 +415,9 @@
      "expiry": "20270308",
      "label": "Mar 27",
      "delivery": "2027-03-10",
-     "settle": 109.98,
-     "volume": 10221,
-     "open_interest": 16711,
+     "settle": 110.43,
+     "volume": 23206,
+     "open_interest": 28939,
      "basket": [
       {
        "isin": "FR0014018YR0",
@@ -445,9 +445,9 @@
      "expiry": "20261208",
      "label": "Dec 26",
      "delivery": "2026-12-10",
-     "settle": 113.57,
-     "volume": 275841,
-     "open_interest": 640056,
+     "settle": 113.83,
+     "volume": 369638,
+     "open_interest": 651239,
      "basket": [
       {
        "isin": "IT0005402117",
@@ -491,16 +491,10 @@
      "expiry": "20270308",
      "label": "Mar 27",
      "delivery": "2027-03-10",
-     "settle": 112.91,
-     "volume": 3909,
-     "open_interest": 12223,
+     "settle": 113.19,
+     "volume": 27934,
+     "open_interest": 28521,
      "basket": [
-      {
-       "isin": "IT0005729931",
-       "coupon": 4.0,
-       "maturity": "2036-10-01",
-       "cf": 0.861778
-      },
       {
        "isin": "IT0005648149",
        "coupon": 3.6,
@@ -536,6 +530,12 @@
        "coupon": 3.25,
        "maturity": "2038-03-01",
        "cf": 0.787209
+      },
+      {
+       "isin": "IT0005729931",
+       "coupon": 4.0,
+       "maturity": "2036-10-01",
+       "cf": 0.861778
       }
      ]
     }

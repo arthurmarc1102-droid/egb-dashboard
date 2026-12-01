@@ -1,5 +1,5 @@
 {
-"asof": "2026-11-28",
+"asof": "2026-12-01",
 "note_results": "Medium and long-term lines. Germany: Finanzagentur workbook, allotted amount excludes the retention, history since 2015 in data/raw/auctions_de.csv. Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.",
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "results": [
@@ -13,7 +13,7 @@
 "avg_yield": 4.33,
 "stop_yield": null,
 "bid_cover": 1.52,
-"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_10_anni/BTP-10-Years-Auction-Results-27.11.2026.pdf"
+"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_10_anni/BTP-10-Years-Auction-Results-27-30.11.2026.pdf"
 },
 {
 "country": "IT",
@@ -25,7 +25,7 @@
 "avg_yield": 3.84,
 "stop_yield": null,
 "bid_cover": 1.57,
-"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_5_anni/BTP-5-Years-Auction-Results-27.11.2026.pdf"
+"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_5_anni/BTP-5-Years-Auction-Results-27-30.11.2026.pdf"
 },
 {
 "country": "IT",
@@ -2430,14 +2430,6 @@
 ],
 "upcoming": [
 {
-"country": "DE",
-"date": "2026-12-01",
-"title": "Bobl 2.90% 08 Oct 2031, reopening",
-"isin": "DE000BU25075",
-"amount_bn": 4.5,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
-},
-{
 "country": "FR",
 "date": "2026-12-03",
 "title": "Long-term OAT auction (first Thursday rule, lines not announced yet)",
@@ -2500,6 +2492,20 @@
 {
 "country": "FR",
 "date": "2027-02-18",
+"title": "Medium-term OAT auction (third Thursday rule, lines not announced yet)",
+"amount_text": "not announced",
+"url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
+},
+{
+"country": "FR",
+"date": "2027-03-04",
+"title": "Long-term OAT auction (first Thursday rule, lines not announced yet)",
+"amount_text": "not announced",
+"url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
+},
+{
+"country": "FR",
+"date": "2027-03-18",
 "title": "Medium-term OAT auction (third Thursday rule, lines not announced yet)",
 "amount_text": "not announced",
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
