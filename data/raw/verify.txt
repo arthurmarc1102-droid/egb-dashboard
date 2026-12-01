@@ -1,6 +1,6 @@
-Checks of 2026-12-01 22:13 UTC
+Checks of 2026-12-01 22:52 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted and in range; 41 of the daily series fresh
-OK    German par yields: 45225 values within 0.50 bp of the published two decimals; 44752 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 1148 days judged against the German bonds of the day, 10 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
+OK    German par yields: 45180 values within 0.50 bp of the published two decimals; 44708 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 2821 days judged against the German bonds of the day, 13 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
 OK    market against the double-read snapshot of 19 Nov 2026: 6696 values, 0 differences
 OK    futures: 92 basket bonds checked against the Eurex file, gross basis and CTD recomputed
 OK    futures basis: implied repo of 30 bonds within 0.000 point and net basis within 0.0001 of a second calculation (break-even by bisection, coupon income accumulated day by day from the source's own accrued interest); financing to the delivery day at the overnight path priced by the ECB dated futures, 8 rates recomputed
@@ -14,7 +14,7 @@ OK    inflation: 3 linkers on 2026-12-01, real yields within 0.00 bp of a second
 OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods, 5 money-market rates and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.14 bp; 15 swap spreads, 44 history dates recomputed
 OK    Eurosystem holdings to 2026-10-31: 19 countries over 140 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,137.9 bn, last month -28.8 bn
 OK    other markets to 2026-12-01: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.7 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.0 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.5 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
-OK    euro area curves to 2026-11-30: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.6 bp from the Bundesbank German one on average over 250 days (+2.7 bp on 2026-11-30)
+OK    euro area curves to 2026-11-30: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.6 bp from the Bundesbank German one on average over 250 days (+2.7 bp on 2026-11-30); German zero-coupon and forward rates to 2026-12-01: 160 figures of the last days within 0.0050 bp of a second calculation, 5y5y 3.618 %
 OK    German bonds against the curve on 2026-12-01: 67 bonds, 247 days (3 more left out for a poor fit of the curve); 1630 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.009 bp of the published yield; residual +0.05 bp on average, 2.76 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.4 bp, cheapest Bund 3.25% 04 Jul 2042 +6.1 bp
 OK    bills against the swap curve to 2026-11-30: 5 bills, 193 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +7.9 bp, BE_6M +17.2 bp, BE_12M +28.7 bp, ES_6M +9.5 bp, ES_12M +17.1 bp
 OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 164 items
@@ -22,7 +22,7 @@ PAGE  ok   1440px: the page opens on the brief
 PAGE  ok   1440px: 5 spaces, 18 sections (1+5+6+4+2)
 PAGE  1440px home: 8 panels
 PAGE  1440px monitor: 11 panels
-PAGE  1440px curves: 9 panels
+PAGE  1440px curves: 11 panels
 PAGE  1440px rates: 3 panels
 PAGE  1440px stir: 10 panels
 PAGE  1440px inflation: 5 panels
@@ -45,7 +45,7 @@ PAGE  ok   390px: the page opens on the brief
 PAGE  ok   390px: 5 spaces, 18 sections (1+5+6+4+2)
 PAGE  390px home: 8 panels
 PAGE  390px monitor: 11 panels
-PAGE  390px curves: 9 panels
+PAGE  390px curves: 11 panels
 PAGE  390px rates: 3 panels
 PAGE  390px stir: 10 panels
 PAGE  390px inflation: 5 panels
@@ -75,7 +75,7 @@ PAGE  ok   builder: preview level −23.2bp
 PAGE  ok   RV screen: custom structure in category Custom
 PAGE  ok   backtest opened on the custom structure (Test fly)
 PAGE  ok   backtest reruns when a rule changes (Total P&L +86.3bp | Per year +7.4bp | Trades 59 | Hit ratio  -> Total P&L +86.3bp | Per year +7.4bp | Trades 151 | Hit ratio)
-PAGE  ok   backtest scan lists 227 structures
+PAGE  ok   backtest scan lists 231 structures
 PAGE  ok   backtest: carry switched on (carry shown in the results)
 PAGE  ok   walk-forward: 10 figures, 11 blocks, 1 chart
 PAGE  ok   CSV download of trades (96 rows)
@@ -160,6 +160,8 @@ PAGE  ok   1440px other markets: a row opens its spread in the RV screen
 PAGE  ok   1440px euro area curves: 4 maturities, par yields of the two curves equal to the data file and their difference equal to a second calculation
 PAGE  ok   1440px euro area curves: curve snapshot and history of the difference drawn (2 charts)
 PAGE  ok   1440px euro area curves: no sideways overflow (0px)
+PAGE  ok   1440px euro area curves: 4 German forward rates equal to the data file, difference to the ECB AAA curve equal to a second calculation
+PAGE  ok   1440px euro area curves: German forward rates drawn
 PAGE  ok   1440px euro area curves: a row opens the difference in the RV screen
 PAGE  ok   390px other markets: 5 markets, 10-year yield equal to the data file and spread to Germany equal to a second calculation
 PAGE  ok   390px other markets: no sideways overflow (0px)
@@ -167,6 +169,8 @@ PAGE  ok   390px other markets: a row opens its spread in the RV screen
 PAGE  ok   390px euro area curves: 4 maturities, par yields of the two curves equal to the data file and their difference equal to a second calculation
 PAGE  ok   390px euro area curves: curve snapshot and history of the difference drawn (2 charts)
 PAGE  ok   390px euro area curves: no sideways overflow (0px)
+PAGE  ok   390px euro area curves: 4 German forward rates equal to the data file, difference to the ECB AAA curve equal to a second calculation
+PAGE  ok   390px euro area curves: German forward rates drawn
 PAGE  ok   390px euro area curves: a row opens the difference in the RV screen
 PAGE  ok   1440px bonds: 67 bonds, yield, yield on the curve and their difference equal to the data file
 PAGE  ok   1440px bonds: one dot per bond drawn (68 marks for 67 bonds)
@@ -197,4 +201,4 @@ PAGE  ok   390px Eurosystem: the chart is redrawn on the twelve-month change (12
 PAGE  ok   390px Eurosystem: CSV of the issuer, 140 months
 PAGE  ok   390px Eurosystem: no sideways overflow (0px)
 PAGE  share picture kept: already drawn for "Fixings of Tue 01 Dec 2026"
-OK    brief and lab: 793 figures compared, 0 differences
+OK    brief and lab: 795 figures compared, 0 differences
