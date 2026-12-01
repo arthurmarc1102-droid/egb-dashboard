@@ -1,0 +1,52 @@
+<OeNBData>
+  <data>
+    <dataSet pos="VDBZIEMRBUNDJ" posTitle="Issue yields (central government, yearly averages)" attr1="N" attr2="AT" attr3="Z5" attr4="01" attr1Dim="STATUS" attr2Dim="PRODUZENT" attr3Dim="REGION" attr4Dim="DATATYPOENB" freq="A" unitMult="0" unitText="in Percent">
+      <values>
+        <obs value="9.1" periode="1980"/>
+        <obs value="10.4" periode="1981"/>
+        <obs value="9.7" periode="1982"/>
+        <obs value="8.1" periode="1983"/>
+        <obs value="8.5" periode="1984"/>
+        <obs value="8.1" periode="1985"/>
+        <obs value="7.3" periode="1986"/>
+        <obs value="6.7" periode="1987"/>
+        <obs value="6.7" periode="1988"/>
+        <obs value="7.1" periode="1989"/>
+        <obs value="8.6" periode="1990"/>
+        <obs value="8.4" periode="1991"/>
+        <obs value="7.9" periode="1992"/>
+        <obs value="6.2" periode="1993"/>
+        <obs value="6.7" periode="1994"/>
+        <obs value="6.7" periode="1995"/>
+        <obs value="5.8" periode="1996"/>
+        <obs value="5.3" periode="1997"/>
+        <obs value="4.5" periode="1998"/>
+        <obs value="4.1" periode="1999"/>
+        <obs value="5.4" periode="2000"/>
+        <obs value="4.8" periode="2001"/>
+        <obs value="4.8" periode="2002"/>
+        <obs value="4.1" periode="2003"/>
+        <obs value="4.0" periode="2004"/>
+        <obs value="3.6" periode="2005"/>
+        <obs value="3.7" periode="2006"/>
+        <obs value="4.2" periode="2007"/>
+        <obs value="4.2" periode="2008"/>
+        <obs value="3.7" periode="2009"/>
+        <obs value="2.9" periode="2010"/>
+        <obs value="3.1" periode="2011"/>
+        <obs value="2.4" periode="2012"/>
+        <obs value="1.8" periode="2013"/>
+        <obs value="1.3" periode="2014"/>
+        <obs value="0.7" periode="2015"/>
+        <obs value="0.6" periode="2016"/>
+        <obs value="0.6" periode="2017"/>
+        <obs value="0.7" periode="2018"/>
+        <obs value="0.2" periode="2019"/>
+        <obs value="-0.1" periode="2020"/>
+        <obs value="-0.1" periode="2021"/>
+        <obs value="1.3" periode="2022"/>
+        <obs value="3.1" periode="2023"/>
+      </values>
+    </dataSet>
+  </data>
+</OeNBData>

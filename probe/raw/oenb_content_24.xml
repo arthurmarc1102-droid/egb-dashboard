@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<content>
+<header>
+<prepared>2026-12-01T12:06:23Z</prepared>
+<test>false</test>
+<sender id="AT2">
+<name>Oesterreichische Nationalbank</name>
+</sender>
+<last_update>2026-12-01T12:06:23Z</last_update>
+</header>
+<groups>
+<group name="all data">
+<position id="VDBZIEMRBUNDQ" >
+<text lang="EN">Issue yields (central government, quarterly averages)</text>
+</position>
+<position id="VDBZIEMRBUNDLZQ" >
+<text lang="EN">Issue yields maturity (central government, quarterly averages)</text>
+</position>
+<position id="VDBZIEMRBUNDJ" >
+<text lang="EN">Issue yields (central government, yearly averages)</text>
+</position>
+<position id="VDBZIEMRBUNDLZJ" >
+<text lang="EN">Issue yields maturity (central government, yearly averages)</text>
+</position>
+<position id="VDBZIEMRBUND" >
+<text lang="EN">Issue yields (central government, monthly averages)</text>
+</position>
+<position id="VDBZIEMRBUNDLZ" >
+<text lang="EN">Issue yields maturity (central government, monthly averages)</text>
+</position>
+<position id="VDBZIUDRB" >
+<text lang="EN">Average yields on government bonds weighted by outstanding amounts  (UDRB)</text>
+</position>
+<position id="VDBZIUDRBRLZ" >
+<text lang="EN">Average residual maturity of underlying government bonds  (UDRB) in years</text>
+</position>
+</group>
+</groups>
+</content>
