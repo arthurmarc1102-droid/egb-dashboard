@@ -245,7 +245,9 @@ def update(get, log):
               "Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. "
               "France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.")
     note_u = "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found."
-    json.dump(dict(asof=TODAY.isoformat(), note_results=note_r, note_upcoming=note_u, results=res, upcoming=up, failed=failed),
+    # what the reader must see before the table: an issuer whose results are not refreshed, with the date of the reading
+    frozen = [dict(country="FR", read="2026-11-19", text="French results were read once, on 19 Nov 2026, and are not refreshed: the AFT site refuses automated access. French auctions held after that date are missing from this table.")] if fr else []
+    json.dump(dict(asof=TODAY.isoformat(), note_results=note_r, note_upcoming=note_u, frozen=frozen, results=res, upcoming=up, failed=failed),
               open(DATA / "auctions.json", "w"), ensure_ascii=False, indent=0)
     log(f"  auctions.json: {len(res)} results in the last 400 days, {len(up)} upcoming; failed: {failed}")
 

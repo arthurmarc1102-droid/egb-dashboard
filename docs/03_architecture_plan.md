@@ -104,7 +104,7 @@ L'environnement de travail ne peut pas télécharger de fichiers sur les sites d
 
 Contrôle supplémentaire pour la France : 296 valeurs sur 33 jours comparées aux pages quotidiennes de la Banque de France, une publication distincte de l'export. Aucun écart. Les jours qui paraissaient anormaux (début octobre 2026, 9 mars 2026, fin décembre 2025) y figurent à l'identique : ils viennent de la publication, pas de la lecture. Ils sont gardés tels quels et décrits dans l'onglet Sources.
 
-Les scripts de construction sont dans l'espace de travail de la session : `real/build_market.py`, `real/build_futures.py`, `real/build_static.py`, `real/build_sources.py`, et les sources de la page dans `src/`.
+Ce chargement initial a été fait à la main, une fois. Depuis le 20/11/2026 tout passe par `pipeline/update.py` et ses modules (section 2) ; l'instantané relu deux fois est gardé dans `data/checks/` et chaque passage s'y compare.
 
 ## 5. Hébergement et mise à jour (en place depuis le 20/11/2026)
 
@@ -216,4 +216,32 @@ Soir (après « continue à fond, le plus complet possible, des sources, recoupe
 - Sources testées et écartées : Trésor américain (introuvable par script), Fed (téléchargement vide), FRED (lecture par programme interdite sans clé), banques centrales de Finlande, d'Irlande, de Grèce (pages introuvables ou fermées), prix des bons allemands (clés non listables), future OAT moyen terme (identifiant introuvable).
 - Relecture indépendante de tout le site par un agent : voir la suite du journal.
 - État en fin de journée : 17 écrans, 0 contrôle en échec, 791 chiffres de la page identiques au calcul Python indépendant.
+
+**01/12/2026, nuit — relecture indépendante et corrections**
+
+Un agent qui n'avait pas vu la construction a relu tout le site (données, formules, page à 1440 et 390 px). Aucune formule fausse : tous les chiffres qu'il a recalculés tombent juste. Il a relevé 7 points sérieux de présentation et 10 points moyens. Ce qui a été corrigé :
+
+| Constat | Correction |
+|---|---|
+| F1. Repo implicite et base nette : bruit entre un prix d'obligation de midi et un cours de compensation de 17 h 15, affiché sans avertissement, absurde près de la livraison | Repo implicite retiré du Brief ; masqué dans les 17 derniers jours avant livraison ; la page donne l'écart-type quotidien de la base nette et dit d'où il vient |
+| F2. Financement au taux €STR du jour au lieu du taux à terme | Base : financement jusqu'à la livraison au chemin du taux au jour le jour dans les prix des futures datés BCE (déc. 2,446 %, mars 2,656 %), coupon réinvesti, revenu de coupon en exact/exact. Portage : financement au taux de swap €STR de l'horizon (1 mois à 1 an), ramené en base obligataire (× 365/360), duration restante à l'horizon |
+| F3. Spreads qui mélangent des heures différentes | Mesuré sur 500 jours (corrélation des variations quotidiennes avec la courbe Bundesbank de midi / avec le rendement allemand de clôture de la Riksbank) : France 0,78 / 0,33, Belgique 0,71 / 0,58, Espagne 0,57 / 0,32, Portugal 0,49 / 0,82, Pays-Bas 0,46 / 0,96. Le Portugal est donc une clôture : son spread à 5 et 10 ans utilise désormais l'allemand de clôture. Une box prend ses deux jambes allemandes à la même source. La France est ajoutée en clôture (ci-dessous) |
+| F4. Backtests : « sans anticipation » trop fort, scan qui classe des artefacts, mauvais points néerlandais | Formulation retirée ; avertissement quand la structure mélange deux fixings ou une source publiée en retard (Espagne 2 jours, Portugal 1 semaine) ; étiquette « two fixings » dans le scan ; 8 valeurs néerlandaises aberrantes écartées par une règle écrite (écart au rendement allemand de la même source qui saute de 12 pb ou plus pendant un ou deux jours puis revient), listées dans le journal du passage |
+| F5. Tableau des sources plus large que son panneau | Remplacé par une liste ; les paires de panneaux trop étroites passent en pleine largeur entre 1181 et 1380 px ; nouveau contrôle : aucun tableau ne dépasse son panneau de plus de 120 px à 1440 px |
+| F6. Textes périmés | Méthodes réécrites (ce qui est calculé par la page, ce qui l'est par le script) ; Italie : la source des adjudications est le Trésor (MEF), pas la Banca d'Italia ; note sur l'inversion 2 ans / 3 ans supprimée (978 jours, ce n'est pas une anomalie) ; décimales du TEC corrigées (3 jusqu'au 03/08/2020, 2 jusqu'au 24/07/2026, 3 depuis) ; chiffres d'octobre retirés du pied du tableau des futures |
+| F7. Autorisations affirmées au-delà de ce qui a été dit | « Selon le propriétaire du site (20/11/2026) » pour les futures et le TEC ; options et futures de taux courts : « à confirmer » ; données d'origine LSEG : « affichées sur cette base, retirées sur demande » |
+| M1. Swap spread : base de calcul et signe | Taux de swap × 365/360 avant la différence ; renommé « yield to swap » ; le signe est expliqué |
+| M2. Papillons allemands sur une courbe arrondie au point de base | Taux allemands recalculés à 4 décimales à partir des paramètres de Svensson publiés par la Bundesbank (voir ci-dessous) |
+| M3. Données anciennes présentées comme du jour | Date de la dernière valeur sur chaque ligne en retard (tableaux, échelle des courbes, spreads des autres marchés) |
+| M5. En-tête « NaN » du backtest sur un historique trop court | Message clair, aucun chiffre |
+| M6. Résultats d'adjudications français figés sous « Latest results » | Avertissement en tête du tableau, date du dernier résultat par émetteur, tableau à hauteur fixe |
+| M7. D3 chargé depuis un CDN sans secours | D3 servi par le site (`vendor/`), le CDN en secours |
+| M8. Une source secondaire en retard bloquait toute la publication | Retard d'un pays autre que l'Allemagne et la France : avertissement, le reste est publié |
+| M9, M10, C1 | Libellés (tableau mensuel, long/short, onglet « Policy rates », années sur les axes), « Download tested » au lieu de « Verified », date de relecture de la liste au lieu de la date du passage |
+
+**Taux allemands en pleine précision.** La Bundesbank publie ses taux au pair à 2 décimales, et les 6 paramètres de sa courbe chaque jour (série `BBSIS`, poste `ZST`, B0 à B3, T1, T2). Test du 01/12/2026 sur GitHub : le taux au pair d'une obligation à coupon annuel, calculé avec des taux zéro-coupon capitalisés annuellement, redonne les 1 055 valeurs publiées testées (211 jours, 1, 2, 5, 10, 30 ans) après arrondi ; en capitalisation continue, aucune. Le site garde donc la valeur recalculée (4 décimales en mémoire, 3 affichées) quand elle s'arrondit au chiffre publié, sinon le chiffre publié. Les deux archives (`data/raw/bbk_svensson.csv`, `data/raw/bbk_par_published.csv`) permettent au contrôle de tout refaire par une seconde méthode.
+
+**France en clôture.** La Riksbank redistribue aussi le rendement benchmark français à 5 et 10 ans (origine LSEG). Ajouté à côté du TEC : le spread France–Allemagne y a ses deux jambes à la clôture et à la même source (136,0 pb le 30/11/2026, contre 134,1 pb pour TEC moins courbe Bundesbank et 139,1 pb dans la presse). Écart moyen au TEC 10 sur 250 jours : −0,3 pb, 20 pb au plus un jour donné (question d'heure).
+
+**Non fait, et pourquoi.** Résultats d'adjudications français : la lecture de la page AFT demande une approbation qui n'a pas été donnée pendant la session. Courbe allemande des taux zéro-coupon et à terme : possible avec les paramètres, pas encore affichée.
 

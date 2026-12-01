@@ -99,6 +99,8 @@ main{padding:var(--gap) var(--gutter) 30px}
 .panel{grid-column:span 12; background:var(--surface); border:1px solid var(--rule); border-radius:4px; min-width:0; display:flex; flex-direction:column}
 .s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
 @media (max-width:1180px){.s3,.s4{grid-column:span 6}.s5,.s7,.s8{grid-column:span 12}}
+/* between a laptop and a wide screen, the pairs whose tables need more room than half a row take the full width, one above the other */
+@media (max-width:1380px) and (min-width:1181px){ #p-fut,#p-basket,#p-stir-ecb,#p-stir-path,#p-stir-ois,#p-stir-spreads,#p-stir-bills,#p-stir-billchart,#p-ea-curve,#p-ea-table{grid-column:span 12} }
 @media (max-width:760px){.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
 .panel > header{display:flex; align-items:center; gap:4px 10px; flex-wrap:wrap; padding:11px 14px 0; min-width:0}
 .panel h2{font-size:14.5px; font-weight:600; margin:0; letter-spacing:.005em; text-wrap:balance}
@@ -122,6 +124,23 @@ table.t{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums}
 .t th:first-child,.t td:first-child{text-align:left; position:sticky; left:0; background:var(--surface); z-index:1}
 .t td.l,.t th.l{text-align:left}
 .t td.wrap{white-space:normal; min-width:180px}
+.lag{font-size:12px; font-weight:400}
+/* a table with many short columns in a narrow panel */
+.t.tight th,.t.tight td{padding-left:5px; padding-right:5px}
+/* a long table keeps its own height and its header in view */
+.scroll.vmax{max-height:640px; overflow-y:auto}
+.scroll.vmax thead th{position:sticky; top:0; background:var(--surface); z-index:2}
+.scroll.vmax thead th:first-child{z-index:3}
+.warnline{color:#ecd9a8}
+/* list of sources: who on the left, what and the note on the right; one column on a phone */
+.srcl .it{display:grid; grid-template-columns:minmax(220px,300px) minmax(0,1fr); gap:6px 32px; padding:13px 2px; border-bottom:1px solid var(--rule)}
+.srcl .it:first-child{padding-top:4px}
+.srcl .it:last-child{border-bottom:0; padding-bottom:4px}
+.srcl .nm{font-weight:500; overflow-wrap:anywhere}
+.srcl .pub{color:var(--ink-2); font-size:12.5px; margin:2px 0 7px}
+.srcl .cov{color:var(--ink)}
+.srcl .fq{color:var(--ink-3)}
+.srcl .note{color:var(--ink-2); margin:5px 0 0; max-width:96ch; line-height:1.5; font-size:13px; overflow-wrap:anywhere}
 .t tbody tr:hover td{background-color:var(--hover)}
 .t tbody tr.click{cursor:pointer}
 .t tbody tr.click:hover td{background-color:var(--raised)}
@@ -280,18 +299,8 @@ input[type=date].inp{color-scheme:dark}
   .controls .sel{max-width:100%}
 }
 @media (max-width:760px){
-  /* sources: one card per dataset instead of a six-column table */
-  .t.src thead{display:none}
-  .t.src,.t.src tbody,.t.src tr,.t.src td{display:block}
-  .t.src tr{padding:11px 0; border-bottom:1px solid var(--rule)}
-  .t.src tr:first-child{padding-top:2px}
-  .t.src tr:last-child{border-bottom:0; padding-bottom:2px}
-  .t.src td,.t.src td:first-child{border:0; padding:2px 0; text-align:left; white-space:normal; position:static; min-width:0; background:none}
-  .t.src td:first-child{font-weight:500; margin-bottom:3px}
-  .t.src td[data-k]{display:grid; grid-template-columns:78px minmax(0,1fr); gap:10px; color:var(--ink-2)}
-  .t.src td[data-k]::before{content:attr(data-k); color:var(--ink-3)}
-  .t.src td[data-k]:empty{display:none}
-  .t.src td[data-k] > .pill{justify-self:start}
+  .srcl .it{grid-template-columns:minmax(0,1fr); gap:4px}
+  .srcl .pub{margin-bottom:5px}
   body{font-size:13px}
   main{padding:var(--gap) 0 22px}
   .panel{border-left:0; border-right:0; border-radius:0}

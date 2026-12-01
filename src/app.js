@@ -26,14 +26,14 @@
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
     monitor: ['Monitor', 'Yields, changes and spreads to Germany at the latest fixing.', ['countries', 'win', 'range']],
     curves: ['Curves', 'Curve snapshots and the history of yields, slopes and spreads.', ['countries', 'range']],
-    rates: ['Rates', 'The euro short-term rate and the ECB policy rates.', ['range']],
-    stir: ['Short rates', 'Short-rate futures: the ECB decisions they price, the swap curve against the overnight rate and swap spreads.', ['range']],
+    rates: ['Policy rates', 'The euro short-term rate and the ECB policy rates.', ['range']],
+    stir: ['Short rates', 'Short-rate futures: the ECB decisions they price, the swap curve against the overnight rate, bond and bill yields against it.', ['range']],
     inflation: ['Inflation', 'German inflation-linked bonds: real yields, breakevens and the price index they follow.', ['win', 'range']],
     rv: ['RV screen', 'Every spread, slope, butterfly and box, ranked by z-score.', ['countries', 'win', 'range']],
     builder: ['Builder', 'Build any weighted structure, save it, and chart anything against anything.', ['win', 'range']],
     analysis: ['Analysis', 'Regressions, betas and correlations between any two series.', ['countries', 'win', 'range']],
     curvelab: ['PCA & carry', 'Principal components, carry and roll-down, rich and cheap against a fitted curve.', ['countries']],
-    backtest: ['Backtest', 'Test a z-score rule on any structure, with costs and no look-ahead.', ['countries']],
+    backtest: ['Backtest', 'Test a z-score rule on any structure, with costs, traded at the next fixing.', ['countries']],
     futures: ['Futures', 'Eurex bond futures: settlement, deliverable baskets, basis and cheapest to deliver.', []],
     options: ['Options', 'Options on bond futures: implied volatility at the money, smile and history.', []],
     auctions: ['Auctions', 'Government bond auctions: calendar and results.', ['countries']],
@@ -205,7 +205,8 @@
     }
     for (const c of ORDER) if (c !== REF && Y[REF]) for (const t of tenors(c)) if (refOf(c, t)) {
       const r = refOf(c, t);
-      add({ id: `${c}-${REF}_${t}Y`, cat: 'spread', country: c, tenor: t, name: `${c}${DASH}${REF} ${t}Y`, long: `${COUNTRIES[c]} minus ${COUNTRIES[REF]}, ${t}-year` + (sameSrc(c, t) ? ', two benchmark yields from the same source' : ''), unit: 'bp',
+      add({ id: `${c}-${REF}_${t}Y`, cat: 'spread', country: c, tenor: t, name: `${c}${DASH}${REF} ${t}Y`, long: `${COUNTRIES[c]} minus ${COUNTRIES[REF]}, ${t}-year`
+          + (sameSrc(c, t) ? (Y[c][t].source === r.source ? ', two benchmark yields from the same source' : ', against the German benchmark yield at the close, not the midday curve') : ''), unit: 'bp',
         ...join([Y[c][t], r], (a, b) => (a - b) * 100), src: src(Y[c][t], r), comp: { [`${c}_${t}Y`]: 1, [`${REF}_${t}Y`]: -1 } });
     }
     for (const c of ORDER) for (const [a, b] of SLOPES) if (Y[c] && Y[c][a] && Y[c][b]) {
@@ -216,8 +217,10 @@
       add({ id: `${c}_${a}s${b}s${d}s`, cat: 'fly', country: c, legs: `${a}s${b}s${d}s`, name: `${c} ${a}s${b}s${d}s`, long: `${COUNTRIES[c]} butterfly: 2 x ${b}-year minus ${a}-year minus ${d}-year`, unit: 'bp',
         ...join([Y[c][a], Y[c][b], Y[c][d]], (x, y, z) => (2 * y - x - z) * 100), src: src(Y[c][a], Y[c][b], Y[c][d]), comp: { [`${c}_${b}Y`]: 2, [`${c}_${a}Y`]: -1, [`${c}_${d}Y`]: -1 } });
     }
-    for (const c of ORDER) if (c !== REF) for (const [a, b] of SLOPES) if (Y[c] && Y[REF] && Y[c][a] && Y[c][b] && refOf(c, a) && refOf(c, b)) {
-      const ra_ = refOf(c, a), rb_ = refOf(c, b);
+    // a box needs its two German legs from one source: the country's own German yields when both maturities have one, else the German curve for both
+    const boxRef = (c, a, b) => (sameSrc(c, a) && sameSrc(c, b) ? [refOf(c, a), refOf(c, b)] : [Y[REF] && Y[REF][a], Y[REF] && Y[REF][b]]);
+    for (const c of ORDER) if (c !== REF) for (const [a, b] of SLOPES) if (Y[c] && Y[REF] && Y[c][a] && Y[c][b] && boxRef(c, a, b).every(Boolean)) {
+      const [ra_, rb_] = boxRef(c, a, b);
       add({ id: `${c}-${REF}_${a}s${b}s`, cat: 'box', country: c, legs: `${a}s${b}s`, name: `${c}${DASH}${REF} ${a}s${b}s box`, long: `${COUNTRIES[c]} ${a}s${b}s slope minus ${COUNTRIES[REF]} ${a}s${b}s slope`, unit: 'bp',
         ...join([Y[c][a], Y[c][b], ra_, rb_], (ca, cb, ra, rb) => ((cb - ca) - (rb - ra)) * 100), src: src(Y[c][a], Y[c][b], ra_, rb_), comp: { [`${c}_${b}Y`]: 1, [`${c}_${a}Y`]: -1, [`${REF}_${b}Y`]: -1, [`${REF}_${a}Y`]: 1 } });
     }
@@ -233,6 +236,7 @@
   const FUT_MORE = [['FBTP', 'FOAT'], ['FBTP', 'FBTS'], ['FGBL', 'FGBS']];       // besides each spread to the German future: Italy against France, and the 2s10s of the Italian and German futures
   const FIRM_OI = 10000;
   const HALF_TICK = ['FGBS', 'FBTS'];         // quoted in steps of 0.005: three decimals
+  const NEAR_DELIVERY = 17;                   // calendar days before the delivery day inside which an implied repo is not shown: the gap between a midday bond price and a 17:15 settlement, once annualised over so few days, is tens of points
   function futuresContract(F, code) {
     const p = F && F.active && (F.products || []).find(x => x.code === code);
     const c = p && p.contracts.find(x => x.expiry.startsWith(F.active) && x.implied && x.implied.dates.length > 1);
@@ -339,12 +343,13 @@
     const span = (domain[1] - domain[0]) / 864e5;
     if (span < 150) return d3.utcFormat('%d %b');
     if (span < 900) return d => (d.getUTCMonth() === 0 ? d3.utcFormat('%b %Y')(d) : d3.utcFormat('%b')(d));
-    return d3.utcFormat('%b %y');
+    return d => (d.getUTCMonth() === 0 ? d3.utcFormat('%Y')(d) : d3.utcFormat('%b %Y')(d));        // several years: a year, never "Jan 16", which reads as a day
   }
   const signFix = s => s.replace('-', MINUS);
 
   /** Multi-series time chart with a crosshair that reads every series at the nearest date.
-      o = { series:[{name,short,color,dates,values}], decimals, unit, height, bands:{mean,sd}, zero, guides:[y...], endLabels } */
+      o = { series:[{name,short,color,dates,values}], decimals, unit, height, bands:{mean,sd}, zero, guides:[y...], endLabels,
+            gapDays: a line stops where two points are further apart than this many days and starts again after (a point alone is a dot) } */
   function lineChart(host, o) {
     host.replaceChildren(); host.classList.add('chart');
     const series = o.series.filter(s => s.values.length > 1);
@@ -381,7 +386,14 @@
       svg.append('path').attr('d', d3.line().defined(ok).x(d => x(d.t)).y(d => y(d.mu))(pts)).attr('fill', 'none').attr('stroke', COL.ink3).attr('stroke-width', 1);
     }
     series.forEach((s, k) => {
-      svg.append('path').attr('d', d3.line().x((d, i) => x(T[k][i])).y(d => y(d))(s.values)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', s.dash ? 'butt' : 'round').attr('stroke-dasharray', s.dash ? '5 3' : null);
+      // pieces of the line: one, unless the chart asks for a break over missing days (nothing is drawn across days that have no value)
+      const cut = [0]; if (o.gapDays) for (let i = 1; i < T[k].length; i++) if ((T[k][i] - T[k][i - 1]) / 864e5 > o.gapDays) cut.push(i);
+      cut.push(T[k].length);
+      for (let c = 0; c + 1 < cut.length; c++) {
+        const a = cut[c], b = cut[c + 1];
+        if (b - a === 1) { svg.append('circle').attr('cx', x(T[k][a])).attr('cy', y(s.values[a])).attr('r', 2).attr('fill', s.color); continue; }
+        svg.append('path').attr('d', d3.line().x((d, i) => x(T[k][a + i])).y(d => y(d))(s.values.slice(a, b))).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', s.dash ? 'butt' : 'round').attr('stroke-dasharray', s.dash ? '5 3' : null);
+      }
     });
     // end dots and direct labels, pushed apart with leader lines when they would collide
     const ends = series.map((s, k) => ({ s, x: x(T[k][T[k].length - 1]), y: y(s.values[s.values.length - 1]), v: s.values[s.values.length - 1] }));
@@ -512,6 +524,10 @@
   // ===================================================================== 7. views
   // ---------- 7.1 monitor
   const lastDate = () => d3.max(U.filter(u => u.cat === 'outright'), u => u.dates[u.dates.length - 1]);
+  /** Date of the last value of a series when it is older than the page date, as a muted tag; nothing when it is current. A figure never looks newer than it is. */
+  const lagOf = u => { const d = u && u.dates[u.dates.length - 1]; return d && d < lastDate() ? d : null; };
+  const lagTag = u => { const d = lagOf(u); return d ? h('span', { class: 'muted lag', title: 'Last value of this line: ' + day(d) }, ' ' + fShort(parseD(d))) : null; };
+  const lagCtry = c => lagOf(U.find(x => x.cat === 'outright' && x.country === c));
   /** Country label, with the date of its last observation when it lags the page date. */
   function ctryRow(c) {
     const u = U.find(x => x.cat === 'outright' && x.country === c), d = u && u.dates[u.dates.length - 1];
@@ -558,12 +574,12 @@
     const last = d3.max(M, x => x.dates[x.dates.length - 1]), back = (x, k) => (x.values.length > k ? x.values[x.values.length - 1] - x.values[x.values.length - 1 - k] : NaN);
     return panel({ id: 'p-monthly', span, title: '10-year yields by country', sub: `monthly averages, ${monthOf(last)}`,
       foot: sourceLine(M.map(x => x.source)).replace(' Details under Sources.', '') + ` Daily yields are loaded for ${dailyNames()} only: see Sources.` },
-      h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Country', '10Y %', 'vs DE bp', '1M', '12M'].map(x => h('th', null, x)))),
-        h('tbody', null, M.map(x => { const q = sp.get(x.country), L = x.values.length;
+      h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Country', '10Y %', '1M bp', '12M bp', 'Spread to DE', '1M bp', '12M bp'].map(x => h('th', null, x)))),
+        h('tbody', null, M.map(x => { const q = sp.get(x.country), L = x.values.length, none = () => h('td', { class: 'muted' }, DASH);
           return h('tr', null, h('td', null, ctry(x.country, true)), h('td', { class: 'lvl' }, num(x.values[L - 1], 2)),
-            q ? h('td', { class: 'lvl' }, num(q.values[q.values.length - 1], 0)) : h('td', { class: 'muted' }, DASH),
-            q ? heatCell(num(back(q, 1), 0, true), back(q, 1), 30) : heatCell(num(back(x, 1) * 100, 0, true), back(x, 1) * 100, 30),
-            q ? heatCell(num(back(q, 12), 0, true), back(q, 12), 80) : heatCell(num(back(x, 12) * 100, 0, true), back(x, 12) * 100, 80)); })))));
+            heatCell(num(back(x, 1) * 100, 0, true), back(x, 1) * 100, 30), heatCell(num(back(x, 12) * 100, 0, true), back(x, 12) * 100, 80),
+            q ? h('td', { class: 'lvl' }, num(q.values[q.values.length - 1], 0)) : none(),
+            q ? heatCell(num(back(q, 1), 0, true), back(q, 1), 30) : none(), q ? heatCell(num(back(q, 12), 0, true), back(q, 12), 80) : none()); })))));
   }
   function panelMonthlyChart(id, span) {
     const series = monthlySpreads();
@@ -581,7 +597,7 @@
     const body = list.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
       h('thead', null, h('tr', null, ['Spread', 'bp', S.horizon, 'Z ' + S.win, 'Pctile', 'Range ' + S.win].map(c => h('th', null, c)))),
       h('tbody', null, list.map(u => { const st = stats(u, n), d = change(u, hz);
-        return h('tr', { class: 'click' + (Math.abs(st.z) >= 2 ? ' hot' : ''), onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) }, h('td', null, ctry(u.country), ' ', h('span', { class: 'muted' }, 'vs ' + REF)),
+        return h('tr', { class: 'click' + (Math.abs(st.z) >= 2 ? ' hot' : ''), onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) }, h('td', null, ctry(u.country), ' ', h('span', { class: 'muted' }, 'vs ' + REF), lagTag(u)),
           h('td', { class: 'lvl' }, level(u)), heatCell(bp(d), d, HEAT_BP[S.horizon]), h('td', null, zChip(st.z)), h('td', null, num(st.pct, 0)), h('td', { svg: rangeBar(st) })); }))))
       : h('div', { class: 'empty' }, `No daily spread for the selected countries. Daily yields are loaded for ${dailyNames()} only.`);
     return panel({ id: 'p-spreads', span: 's5', title: 'Spreads to Germany, daily', sub: `${T}-year, in bp`, tools: spreadSeg(),
@@ -603,7 +619,7 @@
               ...['1D', '1W', '1M'].map(k => { const d = change(u, HORIZONS[k]); return heatCell(bp(d), d, HEAT_BP[k]); }), h('td', null, zChip(st.z)), h('td', { svg: rangeBar(st) })); })))));
     }
     const body = legs.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
-      h('thead', null, h('tr', null, h('th', null, 'Structure'), rich.map(c => h('th', null, ctry(c))))),
+      h('thead', null, h('tr', null, h('th', null, 'Structure'), rich.map(c => { const d = lagCtry(c); return h('th', d ? { title: `${COUNTRIES[c]}: last value ${day(d)}` } : null, ctry(c), d ? h('span', { class: 'muted lag' }, ' ' + fShort(parseD(d))) : null); }))),
       h('tbody', null, legs.map(([lg, kind]) => h('tr', null, h('td', null, h('span', { class: 'name' }, lg), ' ', h('span', { class: 'muted' }, kind)), rich.map(c => {
         const u = inst(`${c}_${lg}`); if (!u) return h('td', { class: 'muted' }, DASH);
         const st = stats(u, n), d = change(u, hz);
@@ -836,24 +852,28 @@
     for (const p of F.products) for (const c of p.contracts) all.push({ p, c, key: p.code + ' ' + c.label });
     if (!all.some(x => x.key === S.futSel)) S.futSel = (all.find(x => x.c.basket && x.c.basket.length) || all[0]).key;
     const sel = all.find(x => x.key === S.futSel);
-    const contracts = h('table', { class: 't' },
+    const contracts = h('table', { class: 't tight' },
       h('thead', null, h('tr', null, ['Contract', 'Expiry', 'Settle', 'Volume', 'Open interest'].map(c => h('th', null, c)))),
       h('tbody', null, all.map(({ p, c, key }) => h('tr', { class: 'click', 'aria-selected': String(key === S.futSel), onclick: () => set({ futSel: key }) },
         h('td', null, h('span', { class: 'name' }, p.name), ' ', h('span', { class: 'muted' }, p.code)), h('td', null, c.label), h('td', { class: 'lvl' }, num(c.settle, HALF_TICK.includes(p.code) ? 3 : 2)),
         h('td', null, Number.isFinite(c.volume) ? int(c.volume) : DASH), h('td', null, Number.isFinite(c.open_interest) ? int(c.open_interest) : DASH)))));
     const b = (sel.c.basket || []).slice().sort((x, y) => x.maturity.localeCompare(y.maturity)), priced = b.some(x => Number.isFinite(x.price));
     const fwd = b.some(x => Number.isFinite(x.fwd_yield)), lowFwd = fwd ? d3.min(b, x => x.fwd_yield) : null, pct = v => (Number.isFinite(v) ? num(v, 3) + ' %' : DASH);
+    const near = (parseD(sel.c.delivery) - parseD(F.asof)) / 864e5 < NEAR_DELIVERY, fu = sel.c.funding;
+    const repo = x => (near ? h('td', { class: 'muted', title: `Not shown in the last ${NEAR_DELIVERY} days before delivery` }, DASH) : h('td', { class: 'lvl' }, Number.isFinite(x.implied_repo) ? num(x.implied_repo, 2) + ' %' : DASH));
     const basket = b.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
-      h('thead', null, h('tr', null, ['ISIN', 'Coupon', 'Maturity', 'Conv. factor', ...(priced ? ['Price', 'Yield', 'Gross basis', 'Net basis', 'Implied repo'] : []), ...(fwd ? ['Invoice price', 'Forward yield'] : [])].map(c => h('th', null, c)))),
+      h('thead', null, h('tr', null, ['ISIN', 'Coupon', 'Maturity', 'Conv. factor', ...(priced ? ['Price', 'Yield', 'Gross basis', 'Net basis', 'Implied repo'] : []), ...(fwd ? [...(priced ? [] : ['Invoice price']), 'Forward yield'] : [])].map(c => h('th', null, c)))),
       h('tbody', null, b.map(x => h('tr', { class: x.ctd ? 'hot' : null }, h('td', null, h('span', { class: 'name' }, x.isin), x.ctd ? h('span', { class: 'pill ok', style: 'margin-left:8px' }, 'CTD') : null),
         h('td', null, num(x.coupon, 3) + ' %'), h('td', null, day(x.maturity)), h('td', { class: 'lvl' }, num(x.cf, 6)),
-        ...(priced ? [h('td', null, num(x.price, 3)), h('td', null, pct(x.yield)), h('td', null, num(x.gross_basis, 3)), h('td', null, num(x.net_basis, 3)), h('td', { class: 'lvl' }, Number.isFinite(x.implied_repo) ? num(x.implied_repo, 2) + ' %' : DASH)] : []),
-        ...(fwd ? [h('td', null, num(sel.c.settle * x.cf, 3)), h('td', { class: 'lvl' }, pct(x.fwd_yield), x.fwd_yield === lowFwd ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'lowest') : null)] : []))))))
+        ...(priced ? [h('td', null, num(x.price, 3)), h('td', null, pct(x.yield)), h('td', null, num(x.gross_basis, 3)), h('td', null, num(x.net_basis, 3)), repo(x)] : []),
+        ...(fwd ? [...(priced ? [] : [h('td', null, num(sel.c.settle * x.cf, 3))]), h('td', { class: 'lvl' }, pct(x.fwd_yield), x.fwd_yield === lowFwd ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'lowest') : null)] : []))))))
       : h('div', { class: 'empty' }, 'No deliverable basket loaded for this contract.');
     return h('div', { class: 'grid' },
-      panel({ id: 'p-fut', span: 's5', title: 'Eurex bond futures', sub: F.asof ? 'daily settlement, ' + day(F.asof) : null, foot: sourceLine(F.sources || []) }, h('div', { class: 'scroll' }, contracts)),
-      panel({ id: 'p-basket', span: 's7', title: `${sel.p.name} ${sel.c.label}: deliverable basket`, sub: `notional coupon ${sel.p.notional_coupon} %` + (sel.p.term ? `, bonds of ${sel.p.term[0]} to ${sel.p.term[1]} years at delivery` : ''),
-        foot: (priced ? 'Basis in price points. CTD = highest implied repo.' : 'Basis, implied repo and cheapest-to-deliver need a clean price per bond: no free price source is verified for this issuer.')
+      panel({ id: 'p-fut', span: 's4', title: 'Eurex bond futures', sub: F.asof ? 'daily settlement, ' + day(F.asof) : null, foot: sourceLine(F.sources || []) }, h('div', { class: 'scroll' }, contracts)),
+      panel({ id: 'p-basket', span: 's8', title: `${sel.p.name} ${sel.c.label}: deliverable basket`, sub: `notional coupon ${sel.p.notional_coupon} %` + (sel.p.term ? `, bonds of ${sel.p.term[0]} to ${sel.p.term[1]} years at delivery` : ''),
+        foot: (priced ? 'Basis in price points. CTD = highest implied repo.' + (fu ? ` Net basis: the bond is financed to the delivery day at ${num(fu.rate, 3)} %, ${fu.how === 'path' ? 'the overnight rate priced over that period by the ECB dated futures' : 'the euro short-term rate of the day (no path priced that far)'}; a proxy for a term repo rate.` : '')
+            + (near ? ` Implied repo is not shown in the last ${NEAR_DELIVERY} days before delivery.` : ' Bond prices are midday reference prices and the future settles at 17:15: net basis and implied repo carry that gap, see the history below for its size.')
+          : 'Basis, implied repo and cheapest-to-deliver need a clean price per bond: no free price source is verified for this issuer.')
           + (fwd ? ' Invoice price = settlement price x conversion factor. Forward yield = yield of the bond at that clean price on the delivery day, annual compounding; the lowest one is the yield the future implies.' : '') + ' See the note below for the method and its limits.' }, basket),
       panelFuturesYields(F),
       panelRoll(F),
@@ -887,7 +907,6 @@
           rows: rows[0].u.dates.map(d => [d, ...rows.map(r => { const i = r.u.dates.indexOf(d); return i < 0 ? '' : r.u.values[i]; }), ...rows.filter(r => r.sp).map(r => { const i = r.sp.dates.indexOf(d); return i < 0 ? '' : +r.sp.values[i].toFixed(1); })]) })),
         foot: `At delivery a bond is invoiced at settlement price x conversion factor, so each deliverable bond has a forward yield at that price. The lowest one is kept: its bond is the cheapest to deliver when the basket trades at about one yield. `
           + `It is the forward yield of that bond, not a benchmark of a round maturity, and the two legs of a spread are not bonds of the same maturity: the last column gives the years each one has left at delivery. `
-          + `On October 2026 averages the method gave 3.40 % for the Bund future against 3.41 % for the Bundesbank 9-year par yield, 4.87 % for the OAT future against a TEC 10 of 4.89 %, and 4.52 % for the BTP future against a Eurostat 10-year average of 4.68 % for Italy. `
           + `The series follow one contract month, the one with the larger open interest in the Bund future, since ${day(first)}; the next month's own history replaces them when it takes over. These are the only daily Italian series on this site.`
           + (thin.length ? ` ${andList(thin.map(r => r.k.p.name))} ${thin.length > 1 ? 'have' : 'has'} fewer than ${int(FIRM_OI)} contracts of open interest: the settlement price is mostly set by Eurex, so the row is shown here and kept out of the other screens.` : '') }, table),
       spreads.length ? chartPanel({ id: 'p-fut-spread', span: 's12', title: 'Futures-implied spreads to the German futures', sub: `${label} contracts, in bp`,
@@ -943,7 +962,8 @@
     const H = c.history, bonds = c.basket || [], by = new Map(bonds.map(b => [b.isin, b]));
     const name = isin => { const b = by.get(isin); if (!b) return isin;
       return `${num(b.coupon, 2)}% ${fMon(parseD(b.maturity))}` + (bonds.some(x => x !== b && x.coupon === b.coupon && x.maturity === b.maturity) ? ` (${isin})` : ''); };
-    return H.dates.map((d, i) => ({ d, settle: H.settle[i], isin: H.ctd[i], ctd: H.ctd[i] ? name(H.ctd[i]) : null, gross: H.gross[i], net: H.net[i], irepo: H.irepo[i], priced: H.priced[i], basket: H.basket }));
+    const near = d => (parseD(c.delivery) - parseD(d)) / 864e5 < NEAR_DELIVERY;
+    return H.dates.map((d, i) => ({ d, settle: H.settle[i], isin: H.ctd[i], ctd: H.ctd[i] ? name(H.ctd[i]) : null, gross: H.gross[i], net: H.net[i], irepo: near(d) ? null : H.irepo[i], near: near(d), rate: H.rate ? H.rate[i] : null, priced: H.priced[i], basket: H.basket }));
   }
   /** One measure of the cheapest to deliver through time. The line stops on a date without a figure and is dashed where part of the basket had no price.
       The name of the bond is written where the line starts and at each change of cheapest to deliver, with a rule on the date of the change.
@@ -1028,7 +1048,10 @@
     const drawn = rows.filter(r => r.isin), part = drawn.filter(r => r.priced < r.basket).length, none = rows.length - drawn.length, contract = `${p.name} ${c.label}`;
     const tools = [select([['', list.map(x => [x.key, `${x.p.name} ${x.c.label}`])]], S.futHist, v => set({ futHist: v }), 'Contract'),
       seg(Object.entries(BASIS).map(([k, v]) => [k, v[0]]), S.futMeas, v => set({ futMeas: v }), 'Measure')];
-    const foot = 'Cheapest to deliver (CTD) of each date: the highest implied repo among the bonds priced that day, in the basket Eurex lists today. Net basis is financed at the euro short-term rate of the date, or at the previous one while that rate is not published.'
+    const dn = drawn.slice(1).map((r, i) => r.net - drawn[i].net).filter(Number.isFinite), noise = dn.length > 5 ? d3.deviation(dn) : NaN;
+    const foot = 'Cheapest to deliver (CTD) of each date: the highest implied repo among the bonds priced that day, in the basket Eurex lists today. Net basis is financed to the delivery day at the overnight rate the market priced that day (see the note below).'
+      + (Number.isFinite(noise) ? ` From one day to the next the net basis moves by ${num(noise, 2)} point (standard deviation of its daily changes): most of it is the gap between a midday bond price and the 17:15 settlement, not a move of the basis.` : '')
+      + (rows.some(r => r.near) ? ` Implied repo is not shown in the last ${NEAR_DELIVERY} days before delivery: annualised over so few days, that gap gives rates of no meaning.` : '')
       + (part ? ` Dashed line: not every bond of the basket had a price (${part} of ${drawn.length} dates); the count is in the tooltip and in the table.` : '')
       + (none && drawn.length > 1 ? ` No line on ${none === 1 ? 'the date' : `the ${none} dates`} for which no bond has a price.` : '')
       + ` Bond reference prices are set around midday in Frankfurt while futures settle at 17:15 CET: the basis is indicative. History starts on ${day(rows[0].d)}.`;
@@ -1036,15 +1059,15 @@
       h('div', { class: 'empty' }, `Fewer than two settlement dates of ${contract} have a bond price so far, so there is no line to draw. The history grows by one date with each daily update.`));
     const key = (k, name, value) => ({ color: k === S.futMeas ? COL.DE : 'transparent', name, value });
     const tip = r => [key('', 'Settlement', num(r.settle, sd)),
-      ...(r.isin ? [key('', 'CTD', r.ctd), key('gross', 'Gross basis', num(r.gross, 3)), key('net', 'Net basis', num(r.net, 3)), key('irepo', 'Implied repo', num(r.irepo, 2) + ' %')] : [key('', 'CTD', 'no bond price')]),
+      ...(r.isin ? [key('', 'CTD', r.ctd), key('gross', 'Gross basis', num(r.gross, 3)), key('net', 'Net basis', num(r.net, 3)), key('irepo', 'Implied repo', r.near ? 'not shown near delivery' : num(r.irepo, 2) + ' %'), ...(r.rate != null ? [key('', 'Financing rate', num(r.rate, 3) + ' %')] : [])] : [key('', 'CTD', 'no bond price')]),
       key('', 'Bonds priced', `${r.priced} / ${r.basket}`)];
     const newest = rows.slice().reverse();
     return chartPanel({ id: 'p-fut-hist', span: 's12', title: 'Basis history', sub: `${measure.toLowerCase()} of the CTD, ${unit}`, tools, foot,
       draw: host => basisChart(host, { rows, key: S.futMeas, decimals: dec, zero: S.futMeas !== 'irepo', color: COL.DE, tip, label: `${measure} of the cheapest to deliver, ${contract}, ${day(rows[0].d)} to ${day(rows[rows.length - 1].d)}` }),
-      table: () => ({ head: ['Date', 'Settle', 'CTD', 'Gross basis', 'Net basis', 'Implied repo', 'Bonds priced'],
-        rows: newest.map(r => [day(r.d), num(r.settle, sd), r.ctd || DASH, num(r.gross, 3), num(r.net, 3), r.isin ? num(r.irepo, 2) + ' %' : DASH, `${r.priced} / ${r.basket}`]) }),
+      table: () => ({ head: ['Date', 'Settle', 'CTD', 'Gross basis', 'Net basis', 'Implied repo', 'Financing rate', 'Bonds priced'],
+        rows: newest.map(r => [day(r.d), num(r.settle, sd), r.ctd || DASH, num(r.gross, 3), num(r.net, 3), r.isin && !r.near ? num(r.irepo, 2) + ' %' : DASH, r.isin && r.rate != null ? num(r.rate, 3) + ' %' : DASH, `${r.priced} / ${r.basket}`]) }),
       csvName: `basis_history_${p.code}_${c.label}`,
-      csv: () => ({ head: ['date', 'settle', 'ctd_isin', 'ctd', 'gross_basis', 'net_basis', 'implied_repo_pct', 'bonds_priced', 'basket'], rows: newest.map(r => [r.d, r.settle, r.isin, r.ctd, r.gross, r.net, r.irepo, r.priced, r.basket]) }) });
+      csv: () => ({ head: ['date', 'settle', 'ctd_isin', 'ctd', 'gross_basis', 'net_basis', 'implied_repo_pct', 'financing_rate_pct', 'bonds_priced', 'basket'], rows: newest.map(r => [r.d, r.settle, r.isin, r.ctd, r.gross, r.net, r.irepo, r.rate, r.priced, r.basket]) }) });
   }
 
 /*__OPTIONS__*/
@@ -1060,12 +1083,15 @@
     const link = a => (a.url ? h('a', { href: a.url, target: '_blank', rel: 'noopener' }, 'Source') : '');
     const tail_ = a => (Number.isFinite(a.stop_yield) && Number.isFinite(a.avg_yield) ? num((a.stop_yield - a.avg_yield) * 100, 1) : DASH);
     return h('div', { class: 'grid' },
-      panel({ id: 'p-auc-up', span: 's5', title: 'Upcoming auctions', sub: 'as announced by the issuers', foot: A.note_upcoming || null },
+      panel({ id: 'p-auc-up', span: 's5', title: 'Upcoming auctions', sub: 'announced by the issuers, or expected by their calendar rule', foot: A.note_upcoming || null },
         up.length ? h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Date', 'Issuer', 'What', 'Size', ''].map((c, i) => h('th', { class: i === 2 ? 'l' : null }, c)))),
           h('tbody', null, up.map(a => h('tr', null, h('td', null, fDow(parseD(a.date))), h('td', null, ctry(a.country)), h('td', { class: 'l wrap' }, a.title || a.security), h('td', null, a.amount_text || (Number.isFinite(a.amount_bn) ? num(a.amount_bn, 1) + ' bn' : DASH)), h('td', null, link(a)))))))
           : h('div', { class: 'empty' }, 'No upcoming auction loaded for the selected countries.')),
-      panel({ id: 'p-auc-res', span: 's7', title: 'Latest results', sub: 'amounts in EUR bn, yields in %, tail = stop yield minus average yield in bp', foot: A.note_results || null },
-        res.length ? h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Date', 'Issuer', 'Security', 'Allotted', 'Bids', 'Cover', 'Avg yield', 'Stop yield', 'Tail', ''].map((c, i) => h('th', { class: i === 2 ? 'l' : null }, c)))),
+      panel({ id: 'p-auc-res', span: 's7', title: 'Auction results', sub: 'amounts in EUR bn, yields in %, tail = stop yield minus average yield in bp', foot: A.note_results || null },
+        // the last result of each issuer, and a plain warning for an issuer whose results are not refreshed: nothing old passes for the latest
+        res.length ? h('p', { class: 'muted', style: 'margin:0 0 6px;font-size:12.5px' }, 'Last result loaded: ', [...new Set(res.map(a => a.country))].map((c, i) => [i ? ', ' : '', h('span', { class: 'name' }, c), ' ' + fShort(parseD(d3.max(res.filter(a => a.country === c), a => a.date)))]), '.') : null,
+        (A.frozen || []).filter(z => shown(z.country)).map(z => h('p', { class: 'warnline', style: 'margin:0 0 8px;font-size:12.5px' }, z.text)),
+        res.length ? h('div', { class: 'scroll vmax' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Date', 'Issuer', 'Security', 'Allotted', 'Bids', 'Cover', 'Avg yield', 'Stop yield', 'Tail', ''].map((c, i) => h('th', { class: i === 2 ? 'l' : null }, c)))),
           h('tbody', null, res.map(a => h('tr', null, h('td', null, day(a.date)), h('td', null, ctry(a.country)), h('td', { class: 'l wrap' }, a.security, a.isin ? h('span', { class: 'muted' }, ' ' + a.isin) : null),
             h('td', null, num(a.amount_bn, 2)), h('td', null, num(a.bids_bn, 2)), h('td', { class: 'lvl' }, Number.isFinite(a.bid_cover) ? num(a.bid_cover, 2) + 'x' : DASH), h('td', null, num(a.avg_yield, 3)), h('td', null, num(a.stop_yield, 3)), h('td', null, tail_(a)), h('td', null, link(a)))))))
           : h('div', { class: 'empty' }, 'No auction result loaded for the selected countries.')));
@@ -1094,15 +1120,17 @@
 
   // ---------- 7.8 sources and methods
   function viewSources() {
-    const M = DATA.sources || { sources: [] }, pill = s => h('span', { class: 'pill ' + ({ verified: 'ok', unverified: 'warn' }[s] || 'off') }, { verified: 'Verified', unverified: 'Not verified', planned: 'Planned', blocked: 'Not reachable' }[s] || s);
+    // The status says what was done with the download, nothing about the right to republish: that is in the note of each line.
+    const M = DATA.sources || { sources: [] }, pill = s => h('span', { class: 'pill ' + ({ verified: 'ok', unverified: 'warn' }[s] || 'off') }, { verified: 'Download tested', unverified: 'Not tested', planned: 'Kept out', blocked: 'Not reachable' }[s] || s);
     const loaded = M.sources.filter(s => s.used), other = M.sources.filter(s => !s.used);
-    const tbl = list => h('div', { class: 'scroll' }, h('table', { class: 't src' }, h('thead', null, h('tr', null, ['Dataset', 'Publisher', 'Covers', 'Frequency', 'Status', 'Note'].map((c, i) => h('th', { class: i ? 'l' : null }, c)))),
-      h('tbody', null, list.map(s => h('tr', null, h('td', null, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name) : s.name), h('td', { class: 'l', 'data-k': 'Publisher' }, s.publisher), h('td', { class: 'l wrap', 'data-k': 'Covers' }, s.covers), h('td', { class: 'l', 'data-k': 'Frequency' }, s.frequency), h('td', { class: 'l', 'data-k': 'Status' }, pill(s.status)), h('td', { class: 'l wrap', 'data-k': 'Note' }, s.note || ''))))));
+    const tbl = list => h('div', { class: 'srcl' }, list.map(s => h('div', { class: 'it' },
+      h('div', { class: 'who' }, h('div', { class: 'nm' }, s.url ? h('a', { href: s.url, target: '_blank', rel: 'noopener' }, s.name) : s.name), h('div', { class: 'pub' }, s.publisher), pill(s.status)),
+      h('div', { class: 'what' }, h('div', { class: 'cov' }, s.covers, s.frequency ? h('span', { class: 'fq' }, ' ' + s.frequency + '.') : null), s.note ? h('p', { class: 'note' }, s.note) : null))));
     const methods = h('div', { class: 'prose' },
       h('h3', null, 'How the numbers are built'),
-      h('p', null, 'Every derived number is computed in the browser from the published daily yields. Changes are in basis points.'),
+      h('p', null, 'Spreads, slopes, butterflies, z-scores, regressions, the principal components and the backtests are computed in the browser from the daily yields of the data files. Yields implied by the futures, the basis figures, option volatilities, swap rates built from futures, breakevens and the figures of the euro area curves are computed by the daily script, and a second calculation redoes them before a run is published. Changes are in basis points.'),
       h('ul', null,
-        h('li', null, h('code', null, 'Fixing'), ' = the official yield of a day, set during the trading day and not at the close. Germany: curve estimated by the Bundesbank, online the same afternoon. France: TEC indices, from prices taken at 11:00 and published around 11:30. Spain: yields from the trades of the day, published two business days later. Belgium, Portugal and the Netherlands: daily yields published or redistributed by a central bank (see the table above). A 1-day change runs from one fixing to the next, so a move of the afternoon shows in the next day\'s figure.'),
+        h('li', null, h('code', null, 'Fixing'), ' = the reference yield of a day as its publisher sets it, during the trading day and not at the close. Germany: curve estimated by the Bundesbank, online the same afternoon. France: TEC indices, from prices taken at 11:00 and published around 11:30. Spain: yields from the trades of the day, published two business days later. Belgium, Portugal and the Netherlands: daily yields published or redistributed by a central bank (see the table above). A 1-day change runs from one fixing to the next, so a move of the afternoon shows in the next day\'s figure.'),
         h('li', null, h('code', null, 'Spread'), ' = country yield minus German yield at the same maturity, in bp. The German leg is the par yield of the Bundesbank curve, not the benchmark Bund: see the known limits below for the difference with spreads quoted in the press.'),
         h('li', null, h('code', null, 'Slope'), ' = long yield minus short yield, in bp (2s10s = 10-year minus 2-year).'),
         h('li', null, h('code', null, 'Butterfly'), ' = 2 x body minus the two wings, in bp (2s5s10s = 2 x 5-year minus 2-year minus 10-year).'),
@@ -1112,14 +1140,18 @@
         h('li', null, h('code', null, 'Regression'), ' = ordinary least squares on day-to-day changes in bp, on the days both series have a value.'),
         h('li', null, h('code', null, 'Daily note'), ' = sentences written by the page from the day\'s moves. Bull or bear: yields lower or higher. Steeper or flatter: 2s10s wider or narrower. Twist: the 2-year and the 10-year move by at least 1 bp in opposite directions. Parallel: 2s10s unchanged. A butterfly that rises means its belly cheapened. Moves below 0.05 bp read as unchanged. The ECB line states what the settlement prices of the Eurex ECB dated futures imply for the next decision and in total over the periods listed; it is not a view.'),
         h('li', null, h('code', null, 'Largest moves'), ' = 1-day change divided by the standard deviation of the daily changes over the z-score window, the latest one included. One row per family: a country\'s 2, 5, 10 and 30-year yields, its spreads to Germany, its slopes, its futures-implied spreads.'),
-        h('li', null, h('code', null, 'Carry in a backtest'), ' = optional. A long position in a structure gains when it rises and pays the carry and roll-down of its yield legs, by calendar day. Carry = (yield minus euro short-term rate) / modified duration; roll-down = slope of the curve down to the next shorter maturity. Duration is the maturity itself when the yield is not positive. These are estimates from constant-maturity curves, not figures bond by bond.'),
+        h('li', null, h('code', null, 'Carry and roll-down'), ' = for a long position held to a horizon, in bp of yield at the horizon. Carry = (yield minus funding) x horizon / modified duration left at the horizon. Funding is the swap rate against the euro short-term rate of that horizon, computed from Eurex futures, or the latest fixing when no swap rate is loaded; both are quoted on actual/360 and are read on the bond basis (x 365/360). It is a proxy: no repo rate is free. Roll-down = yield minus the yield of the maturity shortened by the horizon, on today\'s curve.'),
+        h('li', null, h('code', null, 'Carry in a backtest'), ' = optional. A long position in a structure gains when it rises and pays the carry and roll-down of its yield legs, by calendar day. Carry = (yield minus euro short-term rate of the day, on the bond basis) / modified duration; roll-down = slope of the curve down to the next shorter maturity. Duration is the maturity itself when the yield is not positive. These are estimates from constant-maturity curves, not figures bond by bond.'),
+        h('li', null, h('code', null, 'Net basis and implied repo'), ' = for a deliverable bond: gross basis = clean price minus conversion factor x futures price. Net basis = gross basis minus the carry to the delivery day (coupon income minus financing of the dirty price, a coupon paid on the way being reinvested). Implied repo = the financing rate at which buying the bond and delivering it into the future breaks even. Financing uses the overnight rate the market prices to the delivery day (ECB dated futures), not a repo rate. Bond prices are taken around midday and the future settles at 17:15, so both figures carry that gap.'),
+        h('li', null, h('code', null, 'Yield to swap'), ' = government par yield minus the swap rate against the euro short-term rate of the same maturity, in bp. The swap rate is computed from Eurex futures and quoted on actual/360: it is multiplied by 365/360 before the difference. A positive figure means the bond yields more than the swap.'),
         h('li', null, h('code', null, 'Walk-forward'), ' = before each test block, 25 pairs of z window and entry level are tested on the training span that ends the day before. The pair with the best Sharpe ratio there (at least 3 trades, Sharpe ratio above zero) is traded on the block; without one the block is not traded. Each block is a separate test.'),
         h('li', null, h('code', null, 'Approximate return'), ' = minus modified duration x yield change, plus the running yield over the period. Duration is that of an annual-pay par bond at the starting yield. Roll-down and convexity are ignored.')),
       h('h3', null, 'Reading the colours'),
       h('p', null, 'Red means a higher yield, a wider spread or a cheaper level. Blue means the opposite. Each country keeps one colour across all charts.'),
       M.notes && M.notes.length ? [h('h3', null, 'Known limits'), h('ul', null, M.notes.map(n => h('li', null, n)))] : null);
     return h('div', { class: 'grid' },
-      panel({ id: 'p-src-used', span: 's12', title: 'Data on this page', sub: M.updated ? 'checked ' + day(M.updated) : null }, loaded.length ? tbl(loaded) : h('div', { class: 'empty' }, 'No source list loaded.')),
+      panel({ id: 'p-src-used', span: 's12', title: 'Data on this page', sub: M.updated ? 'list reviewed on ' + day(M.updated) : null,
+        foot: 'Download tested: the file was fetched and its values read, on the date given in the note. It says nothing about the right to republish, which is stated line by line.' }, loaded.length ? tbl(loaded) : h('div', { class: 'empty' }, 'No source list loaded.')),
       other.length ? panel({ id: 'p-src-other', span: 's12', title: 'Sources audited, not used yet' }, tbl(other)) : null,
       panel({ id: 'p-methods', span: 's12', title: 'Methods' }, methods));
   }

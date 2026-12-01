@@ -18,7 +18,7 @@ Method.
   that is already fixed being divided out), log-linear in between. A futures rate is above the forward rate: the correction s^2 (T1^2 + T1 T2 + T2^2) / 6
   (Ho-Lee, rate averaged over T1 to T2 in years) is subtracted, s being the yield volatility of the Schatz options when it is known.
   Par rate of n years = (1 - DF_n) / sum of yearly accruals x DF, annual payments, actual/360, starting on the settlement date.
-- Swap spread = government par yield minus the swap rate of the same maturity, on the same date.
+- Yield to swap = government par yield minus the swap rate of the same maturity put on the bond basis (x 365/360), on the same date.
 """
 import csv, datetime as dt, io, json, math, statistics, time
 
@@ -28,6 +28,7 @@ EST = "https://data-api.ecb.europa.eu/service/data/EST/"
 COLS = ["busdate", "product", "date", "settle", "volume", "open_interest"]
 TENORS = [1, 2, 3, 4, 5]
 MONEY = [1, 3, 6, 9, 12]     # months: swap rates below and at one year, quoted as simple rates (actual/360)
+BOND_BASIS = 365 / 360       # a swap rate quoted on actual/360, annual, read as a bond yield on actual/actual
 QUARTERS = 10          # quarterly contracts shown in the strip
 
 
@@ -90,6 +91,32 @@ def ecb_est(get):
         except ValueError: pass
     fix = {r["TIME_PERIOD"]: float(r["OBS_VALUE"]) for r in csv.DictReader(io.StringIO(get(EST + "B.EU000A2X2A25.WT?startPeriod=2019-10-01&format=csvdata"))) if r["OBS_VALUE"]}
     return out, fix
+
+
+def term_rate(day, rows, fix, a, b):
+    """Rate in % (simple, actual/360) of the overnight path priced on one settlement date, compounded from day a to day b (b excluded):
+    the fixings up to the latest one, then that fixing until the first ECB dated period starts, then the level of each period.
+    None when the ECB dated futures of that date do not reach b, or when a is not before b. Same path as day_figures, built apart
+    so that the futures basis can be financed to the delivery day at the rate the market prices, not at the fixing of the day."""
+    T = D(day); past = sorted(d for d in fix if d <= day)
+    if not past or not a < b: return None
+    last_fix = fix[past[-1]]
+    mp = sorted((iso(k), v[0]) for k, v in rows.get("FEMP", {}).items()); lev = []
+    for (s, px), (e, _) in zip(mp, mp[1:]):
+        if D(s) > T: lev.append((D(s), D(e), round(level_of(100 - px, (D(e) - D(s)).days), 4)))        # four decimals, as in day_figures
+    if not lev or b > lev[-1][1]: return None
+    def path(d):
+        if d <= D(past[-1]):
+            k = d.isoformat()
+            while k not in fix:
+                d -= dt.timedelta(days=1); k = d.isoformat()
+                if k < past[0]: return last_fix
+            return fix[k]
+        v = last_fix
+        for s, e, x in lev:
+            if s <= d: v = x
+        return v
+    return compound(path, a, b)
 
 
 def day_figures(day, rows, fix, meetings, sigma, yields=None):
@@ -196,14 +223,16 @@ def day_figures(day, rows, fix, meetings, sigma, yields=None):
     spreads = []
     for (c, t), ser in sorted((yields or {}).items()):
         o = next((x for x in ois if x["tenor"] == t), None)
-        if o and day in ser: spreads.append(dict(country=c, tenor=t, yld=ser[day], ois=o["rate"], spread=round((ser[day] - o["rate"]) * 100, 2), firm=o["firm"]))
+        if o and day in ser:          # the swap pays its fixed rate on actual/360, the bond yield is actual/actual: the swap rate is put on the bond basis (x 365/360) before the difference
+            sb = o["rate"] * BOND_BASIS; spreads.append(dict(country=c, tenor=t, yld=ser[day], ois=o["rate"], ois_bond=round(sb, 4), spread=round((ser[day] - sb) * 100, 2), firm=o["firm"]))
     out["spreads"] = spreads
     out["fixing"] = dict(date=past[-1], rate=last_fix)
     return out
 
 
-def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=None, per_run=44, sleep=0.3, today=None):
-    """Returns the dict for data/stir.json, or the previous one when Eurex or the ECB does not answer."""
+def fetch(get, log, raw_dir, per_run=44, sleep=0.3, today=None):
+    """Downloads what the archive lacks (and the latest day again) and the ECB fixings. Returns dict(arch, by, fix, est, n), or None when
+    Eurex or the ECB does not answer. by = {settlement date: {product: {contract date: (settle, volume, open interest)}}}."""
     path = raw_dir / "eurex_stir.csv"; arch = {}
     if path.exists():
         for r in csv.DictReader(open(path)): arch[(r["busdate"], r["product"], r["date"])] = r
@@ -211,7 +240,7 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
         est, fix = ecb_est(get)
         if len(fix) < 100: raise RuntimeError(f"{len(fix)} fixings")
     except Exception as e:
-        log(f"short-rate futures: ECB euro short-term rate FAILED ({e}); previous file kept"); return prev
+        log(f"short-rate futures: ECB euro short-term rate FAILED ({e})"); return None
     days = None; err = None; t = today or dt.date.today()
     for back in range(5):
         try:
@@ -219,7 +248,7 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
             days = sorted(dt.datetime.strptime(x[:10], "%d-%m-%Y").date() for x in head["tradingDates"])
             if days: break
         except Exception as e: err = e
-    if not days: log(f"short-rate futures: Eurex FAILED ({err}); previous file kept"); return prev
+    if not days: log(f"short-rate futures: Eurex FAILED ({err})"); return None
     have = {(k[0], k[1]) for k in arch}; n = 0
     todo = [days[-1]] + [d for d in reversed(days[:-1]) if any((d.isoformat(), c[0]) not in have for c in PRODUCTS)][:per_run]
     for d in todo:
@@ -236,6 +265,15 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
         w = csv.DictWriter(fh, COLS); w.writeheader(); [w.writerow(arch[k]) for k in sorted(arch)]
     by = {}
     for (day, code, k), r in arch.items(): by.setdefault(day, {}).setdefault(code, {})[k] = (float(r["settle"]), int(r["volume"]), int(r["open_interest"]))
+    return dict(arch=arch, by=by, fix=fix, est=est, n=n)
+
+
+def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=None, per_run=44, sleep=0.3, today=None, fetched=None):
+    """Returns the dict for data/stir.json, or the previous one when Eurex or the ECB does not answer.
+    fetched: the result of fetch() when the archive was already brought up to date earlier in the run."""
+    got = fetched or fetch(get, log, raw_dir, per_run, sleep, today)
+    if not got: log("short-rate futures: previous file kept"); return prev
+    arch, by, fix, est, n = got["arch"], got["by"], got["fix"], got["est"], got["n"]
     full = sorted(d for d in by if "FST3" in by[d])
     if not full: log("short-rate futures: no settlement price; previous file kept"); return prev
     asof = full[-1]; sig = sigma(asof) if callable(sigma) else sigma
@@ -271,7 +309,7 @@ def build(get, log, raw_dir, meetings, key_rates, yields=None, sigma=None, prev=
             "These contracts have no open interest: their prices are the exchange's own daily valuation, not traded prices. They are checked every day against the three-month futures, which do trade, "
             "by compounding the levels over each three-month window. Swap curve: the quarterly three-month contracts are chained into discount factors and par rates of annual swaps against the overnight rate, "
             "after a convexity correction (Ho-Lee) with the yield volatility of the Schatz options. Beyond the last contract with open interest the curve rests on exchange valuations and is flagged. "
-            "Swap spread: government par yield minus the swap rate of the same maturity; the yields are midday fixings and the futures settle at 17:15, so a spread mixes two times of the day. "
+            "Yield to swap: government par yield minus the swap rate of the same maturity put on the bond basis (the swap pays on actual/360, so its rate is multiplied by 365/360); positive when the bond yields more than the swap, the opposite sign of the swap spread a swap desk quotes. The yields are midday fixings and the futures settle at 17:15, so the difference mixes two times of the day. "
             "Euribor futures give the three-month Euribor priced for each quarter; the Euribor fixings themselves are not shown (licence).")
     recent = [d for d in sorted(fix) if d >= (D(full[0]) - dt.timedelta(days=200)).isoformat() and d <= asof]      # the fixings the figures rest on
     return dict(asof=asof, sources=["eurex_stir", "ecb_estr"], note=note, sigma_bp=sig, estr=estr, check_max=worst, **{k: fig[k] for k in ("current", "meetings", "strip", "check", "ois", "money", "spreads")},

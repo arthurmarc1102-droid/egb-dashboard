@@ -13,6 +13,9 @@ def bdays(a, b):
 M = json.load(open(D / "market.json")); S = {s["id"]: s for s in M["series"]}
 need = {**{f"DE_{t}Y": 6 for t in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30)}, **{f"FR_{t}Y": 6 for t in (1, 2, 3, 5, 7, 10, 15, 20, 25, 30)},
         **{f"ES_{t}Y": 8 for t in (3, 5, 10)}, **{f"BE_{t}Y": 6 for t in (1, 2, 5, 10, 30)}, **{f"PT_{t}Y": 12 for t in (2, 5, 10)}, **{f"NL_{t}Y": 6 for t in (5, 10)}, **{f"DE_{t}Y_RB": 6 for t in (5, 10)}, "ESTR": 6}
+# A structural fault of any series stops the run. Staleness stops it for Germany, France and the overnight rate only: when another country's source is late,
+# the rest is published and the page shows the date of that country's last value beside its name.
+CORE = ("DE_", "FR_", "ESTR"); late = []
 for k, lag in need.items():
     s = S.get(k)
     if not s: FAIL.append(f"{k}: series missing"); continue
@@ -20,11 +23,50 @@ for k, lag in need.items():
     if ds != sorted(set(ds)) or len(ds) != len(v): FAIL.append(f"{k}: dates not sorted, duplicated, or not matching values")
     if not all(-2 < x < 15 for x in v): FAIL.append(f"{k}: value outside -2 % to 15 %")
     if ds[0] > "2015-01-31" and k != "ESTR": FAIL.append(f"{k}: history starts {ds[0]}")
-    if bdays(dt.date.fromisoformat(ds[-1]), TODAY) > lag: FAIL.append(f"{k}: last value {ds[-1]} is more than {lag} business days old")
+    if bdays(dt.date.fromisoformat(ds[-1]), TODAY) > lag:
+        if k.startswith(CORE) and not k.endswith("_RB"): FAIL.append(f"{k}: last value {ds[-1]} is more than {lag} business days old")
+        else: late.append(f"{k} ({ds[-1]})")
+if late: WARN.append(f"market: {len(late)} series of a country other than Germany and France are late, shown with their date: {', '.join(late)}")
 for g in ("DE", "FR", "IT", "ES", "NL", "BE", "AT", "PT"):
     s = S.get(f"{g}_10Y_M")
-    if not s or (TODAY - dt.date.fromisoformat(s["dates"][-1])).days > 75: FAIL.append(f"{g}_10Y_M: missing or older than 75 days")
-OK.append(f"market: {len(need)} daily series and 8 monthly series present, sorted, in range and fresh")
+    if not s: FAIL.append(f"{g}_10Y_M: missing")
+    elif (TODAY - dt.date.fromisoformat(s["dates"][-1])).days > 75: WARN.append(f"{g}_10Y_M: monthly average older than 75 days ({s['dates'][-1]})")
+OK.append(f"market: {len(need)} daily series and 8 monthly series present, sorted and in range; {len(need) - len(late)} of the daily series fresh")
+# German par yields: stored with four decimals from the Bundesbank's curve parameters. Each value must stay within half a basis point of the published
+# two-decimal figure, and a second calculation (the coupon that prices an annual bond at par, found by bisection) must give the stored value.
+def de_curve():
+    import math
+    fp, fq = D / "raw" / "bbk_par_published.csv", D / "raw" / "bbk_svensson.csv"
+    if not fp.exists() or not fq.exists():
+        if any(abs(x * 100 - round(x * 100)) > 1e-6 for x in S["DE_10Y"]["values"]): FAIL.append("German par yields have more than two decimals but the archives of the published values and of the parameters are missing")
+        return
+    rows = [ln.strip().split(";") for ln in open(fp) if not ln.startswith("#")]; ten = [int(x) for x in rows[0][1:]]
+    pub = {r[0]: {t: float(x) for t, x in zip(ten, r[1:]) if x != ""} for r in rows[1:]}
+    par = {r[0]: [float(x) for x in r[1:]] for r in (ln.strip().split(";") for ln in open(fq) if ln[:1].isdigit())}
+    def zero(q, t):
+        b0, b1, b2, b3, t1, t2 = q; return b0 + b1 * (1 - math.exp(-t / t1)) / (t / t1) + b2 * ((1 - math.exp(-t / t1)) / (t / t1) - math.exp(-t / t1)) + b3 * ((1 - math.exp(-t / t2)) / (t / t2) - math.exp(-t / t2))
+    def par_yield(q, T):
+        df = [math.exp(-k * math.log1p(zero(q, k) / 100)) for k in range(1, T + 1)]; lo, hi = -5.0, 25.0
+        for _ in range(60):
+            c = (lo + hi) / 2; price = c * sum(df) + 100 * df[-1]
+            if price > 100: hi = c
+            else: lo = c
+        return (lo + hi) / 2
+    n = fine = 0; worst = worst2 = 0.0
+    for t in ten:
+        s = S.get(f"DE_{t}Y")
+        if not s: continue
+        for d, v in zip(s["dates"], s["values"]):
+            if d not in pub or t not in pub[d]: FAIL.append(f"DE_{t}Y {d}: no published par yield in the archive"); return
+            n += 1; gap = abs(v - pub[d][t]); worst = max(worst, gap)
+            if gap > 0.005 + 1e-9: FAIL.append(f"DE_{t}Y {d}: {v} is more than half a basis point from the published {pub[d][t]}"); return
+            if gap > 1e-9:
+                if d not in par: FAIL.append(f"DE_{t}Y {d}: {v} differs from the published {pub[d][t]} and the day has no curve parameters"); return
+                x = par_yield(par[d], t); fine += 1; worst2 = max(worst2, abs(x - v))
+                if abs(x - v) > 6e-5: FAIL.append(f"DE_{t}Y {d}: {v} in the file, {x:.5f} by the second calculation from the curve parameters"); return
+    OK.append(f"German par yields: {n} values within {worst * 100:.2f} bp of the published two decimals; {fine} of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap {worst2 * 100:.3f} bp)")
+try: de_curve()
+except Exception as e: FAIL.append(f"German par yields: the check could not run ({e!r})")
 # curve sanity: 30Y minus 1Y within -300 / +400 bp, DE minus FR 10Y never above 100 bp on the last day
 for c in ("DE", "FR", "BE"):
     if f"{c}_1Y" not in S or f"{c}_30Y" not in S: continue          # already reported as missing above
@@ -35,7 +77,7 @@ snap = json.load(open(D / "checks" / "snapshot_2026-11-19_market.json")); tot = 
 for s in snap["series"]:
     cur = dict(zip(S[s["id"]]["dates"], S[s["id"]]["values"])) if s["id"] in S else {}
     for d, v in zip(s["dates"], s["values"]):
-        if d in cur: tot += 1; bad += abs(cur[d] - v) > 1e-9
+        if d in cur: tot += 1; bad += abs(cur[d] - v) > (0.005 + 1e-9 if s["id"].startswith("DE_") and not s["id"].endswith("_RB") else 1e-9)      # German par yields now carry four decimals
 (WARN if bad else OK).append(f"market against the double-read snapshot of 19 Nov 2026: {tot} values, {bad} differences")
 
 # ---------------- futures
@@ -57,6 +99,56 @@ for p in F["products"]:
         if pr and max(pr, key=lambda b: b["implied_repo"]).get("ctd") is not True: FAIL.append(f"futures {p['code']}: CTD is not the highest implied repo")
     if p["code"].startswith("FGB") and not any(b.get("ctd") for b in p["contracts"][0]["basket"]): WARN.append(f"futures {p['code']}: no CTD computed")
 OK.append(f"futures: {nb} basket bonds checked against the Eurex file, gross basis and CTD recomputed")
+# ---------------- implied repo and net basis again, another way: the break-even rate is found by bisection on the two cash positions (buy and finance
+# the bond; deliver it into the future), the financing rate is recomputed from the archive of the short-rate futures by pipeline/verify_stir.py
+def redo_basis():
+    import csv, verify_stir
+    arch = {}; sp = D / "raw" / "eurex_stir.csv"; fix = {}
+    if sp.exists():
+        for r in csv.DictReader(open(sp)):
+            if r["busdate"] == F["asof"]: arch.setdefault(r["product"], {})[r["date"]] = (float(r["settle"]), int(r["volume"]), int(r["open_interest"]))
+    if (D / "stir.json").exists():
+        S_ = json.load(open(D / "stir.json")); fix = dict(zip(S_["fixings"]["dates"], S_["fixings"]["values"]))
+    vd = dt.date.fromisoformat(F["asof"]); k = 2
+    while k: vd += dt.timedelta(days=1); k -= vd.weekday() < 5
+    n = nr = 0; worst_r = worst_n = 0.0; how = set()
+    for p in F["products"]:
+        for c in p["contracts"]:
+            fu = c.get("funding"); priced = [b for b in c["basket"] if "implied_repo" in b]
+            if not priced: continue
+            if not fu: FAIL.append(f"futures {p['code']} {c['label']}: a basis without its financing rate"); continue
+            deliv = dt.date.fromisoformat(c["delivery"]); d1 = (deliv - vd).days; how.add(fu["how"])
+            if fu["how"] == "path":
+                mine = verify_stir.term(F["asof"], arch, fix, vd, deliv) if arch and fix else None
+                if mine is None: WARN.append(f"futures {p['code']} {c['label']}: financing rate {fu['rate']} % could not be recomputed (short-rate archive or fixings missing)")
+                elif abs(mine - fu["rate"]) > 2e-4: FAIL.append(f"futures {p['code']} {c['label']}: financing rate {fu['rate']} % in the file, {mine:.4f} % recomputed")
+                else: nr += 1
+            for b in priced:
+                mat = dt.date.fromisoformat(b["maturity"]); ann = lambda y: mat.replace(year=y) if (mat.month, mat.day) != (2, 29) else dt.date(y, 2, 28)
+                cds = [ann(y) for y in range(vd.year - 1, deliv.year + 2)]        # annual coupon days around the period
+                prev = max(x for x in cds if x <= deliv); paid = prev if vd < prev <= deliv else None
+                P = b["price"]; ai = b.get("accrued")
+                if ai is None: FAIL.append(f"futures {b['isin']} {c['label']}: a basis without the accrued interest of the value date"); continue
+                # coupon income, one day at a time: each day earns the coupon divided by the length of the annual period it falls in
+                income = 0.0; x = vd
+                while x < deliv:
+                    a0 = max(z for z in cds if z <= x); a1 = min(z for z in cds if z > x); income += b["coupon"] / (a1 - a0).days; x += dt.timedelta(days=1)
+                C = b["coupon"] if paid else 0.0; d2 = (deliv - paid).days if paid else 0; ai_del = ai + income - C
+                gap = lambda r: (P + ai) * (1 + r * d1 / 360) - (c["settle"] * b["cf"] + ai_del + C * (1 + r * d2 / 360))
+                lo, hi = -5.0, 5.0
+                for _ in range(80):
+                    mid = (lo + hi) / 2
+                    if gap(mid) > 0: hi = mid
+                    else: lo = mid
+                ir = (lo + hi) / 2 * 100
+                net = (P - b["cf"] * c["settle"]) - (income - ((P + ai) * d1 / 360 - C * d2 / 360) * fu["rate"] / 100)
+                worst_r = max(worst_r, abs(ir - b["implied_repo"])); worst_n = max(worst_n, abs(net - b["net_basis"])); n += 1
+                if abs(ir - b["implied_repo"]) > 0.02 * max(1, 30 / d1): FAIL.append(f"futures {b['isin']} {c['label']}: implied repo {b['implied_repo']} % in the file, {ir:.3f} % by the second calculation")
+                if abs(net - b["net_basis"]) > 0.0015: FAIL.append(f"futures {b['isin']} {c['label']}: net basis {b['net_basis']} in the file, {net:.4f} by the second calculation")
+    if n: OK.append(f"futures basis: implied repo of {n} bonds within {worst_r:.3f} point and net basis within {worst_n:.4f} of a second calculation (break-even by bisection, coupon income accumulated day by day from the source's own accrued interest); "
+                    f"financing {'to the delivery day at the overnight path priced by the ECB dated futures, ' + str(nr) + ' rates recomputed' if how == {'path'} else 'at ' + ' and '.join(sorted(how))}")
+try: redo_basis()
+except Exception as e: FAIL.append(f"futures basis: the second calculation could not run ({e!r})")
 # basis history (German contracts): dates sorted and unique, the CTD of each date taken from the basket, last point equal to the snapshot checked above
 nh = npt = 0; before = len(FAIL)
 for p in F["products"]:
@@ -65,6 +157,8 @@ for p in F["products"]:
         if H is None: continue
         if not p["code"].startswith("FGB"): FAIL.append(f"{tag}: history on a contract that is not German"); continue
         ds = H.get("dates") or []; cols = [H.get(k) for k in ("settle", "ctd", "gross", "net", "irepo", "priced")]
+        if not isinstance(H.get("rate"), list) or len(H["rate"]) != len(ds) or not all(-1 < x < 12 for x in H["rate"]): FAIL.append(f"{tag}: no financing rate for each date, or one out of range"); continue
+        if ds and ds[-1] == F["asof"] and c.get("funding") and abs(H["rate"][-1] - c["funding"]["rate"]) > 1e-9: FAIL.append(f"{tag}: last financing rate {H['rate'][-1]} is not the one of the snapshot {c['funding']['rate']}")
         if not ds or any(not isinstance(x, list) or len(x) != len(ds) for x in cols): FAIL.append(f"{tag}: empty, or columns of different lengths"); continue
         nh += 1; npt += len(ds); isins = {b["isin"] for b in c["basket"]}
         if ds != sorted(set(ds)): FAIL.append(f"{tag}: dates not sorted or duplicated")

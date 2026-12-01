@@ -1,4 +1,4 @@
-"""Checks of data/world.json (yields of Finland, the United States, the United Kingdom and Japan redistributed by the Riksbank).
+"""Checks of data/world.json (benchmark yields of France, Finland, the United States, the United Kingdom and Japan redistributed by the Riksbank).
 The archive kept under data/raw is read again here, the German yields are compared with the copy the main file holds from a separate download,
 and the gaps to the official British and Japanese series are judged."""
 import csv, datetime as dt, json
@@ -39,6 +39,9 @@ def run(D, FAIL, WARN, OK, today, bdays):
     else: WARN.append("other markets: archive of the Riksbank yields not kept")
     ch = W.get("checks") or []
     for c in ch:
+        if c["id"].startswith("FR_"):          # a closing level against an index taken at 11:00: the gap of a day can be large, the average must stay small
+            if abs(c["mean_bp"]) > 8: WARN.append(f"other markets {c['id']}: {c['mean_bp']:+.1f} bp on average from the {c['against']} over {c['days']} days")
+            continue
         if abs(c["mean_bp"]) > 15 or c["max_bp"] > 40 or c["corr"] < 0.8:
             WARN.append(f"other markets {c['id']}: {c['mean_bp']:+.1f} bp on average and {c['max_bp']} bp at most from the {c['against']} over {c['days']} days, correlation of daily changes {c['corr']}")
     if not FAIL:

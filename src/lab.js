@@ -81,7 +81,7 @@
   const dayNums = u => { let a = DAYNUM.get(u); if (!a) { a = Float64Array.from(u.dates, x => parseD(x) / 864e5); DAYNUM.set(u, a); } return a; };
   /** Carry and roll-down of one constant-maturity yield, in bp of yield per calendar day, on each date where it can be computed.
       Carry = (yield - funding) / modified duration. Roll-down = slope of the country's curve between this maturity and the next shorter one with a value that day.
-      Funding = euro short-term rate of the date, or the latest earlier one. Same definitions as the carry table, taken to one day. */
+      Funding = euro short-term rate of the date, or the latest earlier one, put on the bond basis (x 365/360). Same definitions as the carry table, taken to one day. */
   function carryPerDay(id) {
     if (CPD.has(id)) return CPD.get(id);
     const u = BASE.find(x => x.id === id && x.cat === 'outright'), estr = EXTRA.get('ESTR'), out = new Map();
@@ -90,7 +90,7 @@
         .map(x => ({ t: x.tenor, m: new Map(x.dates.map((dt, i) => [dt, x.values[i]])) }));
       u.dates.forEach((dt, i) => {
         const y = u.values[i], j = d3.bisectRight(estr.dates, dt) - 1, sh = shorter.find(q => q.m.has(dt));
-        if (j >= 0 && sh) out.set(dt, ((y - estr.values[j]) / dmod(y / 100, u.tenor) + (y - sh.m.get(dt)) / (u.tenor - sh.t)) * 100 / 365);
+        if (j >= 0 && sh) out.set(dt, ((y - estr.values[j] * BOND_BASIS) / dmod(y / 100, u.tenor) + (y - sh.m.get(dt)) / (u.tenor - sh.t)) * 100 / 365);
       });
     }
     CPD.set(id, out); return out;
@@ -108,7 +108,8 @@
   }
   /** Z-score signal backtest on one series.
       Z is computed on the window ending on the decision day (that day included), like the RV screen.
-      A decision taken at the fixing of day t is executed at the fixing of day t + lag (lag 1 by default: no look-ahead).
+      A decision taken at the fixing of day t is executed at the fixing of day t + lag (lag 1 by default: the signal never uses the price it trades at).
+      This is a test on the series as dated by their publishers: it does not model the days a source takes to publish (Spain two business days, Portugal a week).
       Mean reversion: sell the structure when z >= entry, buy when z <= -entry; exit when |z| falls back to the exit level,
       stop when |z| reaches the stop level against the position, or after maxHold days. Trend: the opposite direction, exit on the exit level.
       P&L is in bp of the structure level (yields converted to bp), minus the round-trip cost charged at exit.
@@ -238,16 +239,26 @@
 
   // ---------- 9.6 maths: carry and roll-down
   const dmod = (y, T) => (y > 1e-9 ? (1 - Math.pow(1 + y, -T)) / y : T);    // annual-pay par bond, y in decimal
+  const BOND_BASIS = 365 / 360;                                             // a money-market rate (actual/360) read against a bond yield (actual/actual)
+  const HOR_MONTHS = { '1M': 1, '3M': 3, '6M': 6, '1Y': 12 };
+  /** Funding of a position held to a horizon, in % on the bond basis: the swap rate against the euro short-term rate of that horizon when the short-rate file has it
+      (the market prices the path of the overnight rate over the period), else the latest fixing. Returns { rate, how, date }. */
+  function fundingTo(hk) {
+    const K = DATA.stir, m = K && (K.money || []).find(x => x.months === HOR_MONTHS[hk]), estr = EXTRA.get('ESTR');
+    if (m) return { rate: m.rate * BOND_BASIS, quoted: m.rate, how: 'swap', date: K.asof };
+    return estr ? { rate: estr.values[estr.values.length - 1] * BOND_BASIS, quoted: estr.values[estr.values.length - 1], how: 'fixing', date: estr.dates[estr.dates.length - 1] } : { rate: NaN, quoted: NaN, how: 'none', date: null };
+  }
   function interp(points, T) {                                                // linear between tenors, no extrapolation
     for (let i = 1; i < points.length; i++) if (T >= points[i - 1].t && T <= points[i].t) { const a = points[i - 1], b = points[i]; return a.v + (b.v - a.v) * (T - a.t) / (b.t - a.t); }
     return NaN;
   }
-  /** For a long position in the constant-maturity yield of tenor T over horizon h (years), in bp of yield:
-      carry = (y - funding) x h / modified duration, roll-down = y(T) - y(T - h) read on today's curve. Funding at the latest euro short-term rate. */
+  /** For a long position in the constant-maturity yield of tenor T over horizon h (years), in bp of yield at the horizon:
+      carry = (y - funding) x h / modified duration the bond has left at the horizon (maturity T - h), roll-down = y(T) - y(T - h) read on today's curve.
+      No carry figure when the bond matures within the horizon. Funding: see fundingTo. */
   function carryRoll(c, h, funding) {
     const pts = U.filter(u => u.cat === 'outright' && u.country === c).map(u => ({ t: u.tenor, v: u.values[u.values.length - 1], u })).sort((a, b) => a.t - b.t);
     return pts.map(p => {
-      const y = p.v, carry = (y - funding) * 100 * h / dmod(y / 100, p.t), roll = (y - interp(pts, p.t - h)) * 100;
+      const y = p.v, carry = p.t - h > 1e-9 ? (y - funding) * 100 * h / dmod(y / 100, p.t - h) : NaN, roll = (y - interp(pts, p.t - h)) * 100;
       const ch = p.u.values.slice(-253).map((x, i, a) => (i ? (x - a[i - 1]) * 100 : NaN)).slice(1), vol = d3.deviation(ch) * Math.sqrt(h * 252);
       return { c, t: p.t, y, carry, roll, total: carry + (Number.isFinite(roll) ? roll : NaN), vol, ratio: (carry + roll) / vol, date: p.u.dates[p.u.dates.length - 1] };
     });
@@ -435,14 +446,16 @@
     }
     const flyP = panel({ id: 'p-pca-fly', span: 's6', title: 'Factor-neutral butterfly', tools: [tsel(0, 'Short wing'), tsel(1, 'Body'), tsel(2, 'Long wing')] }, flyBody);
     // carry and roll-down
-    const hk = S.clHor && HOR[S.clHor] ? S.clHor : '3M', H = HOR[hk], estr = EXTRA.get('ESTR'), fund = estr ? estr.values[estr.values.length - 1] : NaN;
+    const hk = S.clHor && HOR[S.clHor] ? S.clHor : '3M', H = HOR[hk], FU = fundingTo(hk), fund = FU.rate;
     const cr = {}; for (const x of DC()) cr[x] = carryRoll(x, H, fund);
     const crRows = DC().flatMap(x => cr[x].map(r => r));
     const crTable = panel({ id: 'p-carry', span: 's7', title: 'Carry and roll-down', sub: `long position, ${hk} horizon, bp of yield`,
       tools: [seg(Object.keys(HOR).map(k => [k, k]), hk, v => set({ clHor: v }), 'Horizon'), csvButton('carry_roll_' + hk, () => ({ head: ['country', 'tenor', 'yield_pct', 'carry_bp', 'roll_bp', 'total_bp', 'vol_bp', 'ratio'], rows: crRows.map(r => [r.c, r.t, r.y, +r.carry.toFixed(3), Number.isFinite(r.roll) ? +r.roll.toFixed(3) : '', Number.isFinite(r.total) ? +r.total.toFixed(3) : '', +r.vol.toFixed(3), Number.isFinite(r.ratio) ? +r.ratio.toFixed(3) : '']) }))],
-      foot: `Funding at the euro short-term rate, ${num(fund, 3)} % on ${estr ? day(estr.dates[estr.dates.length - 1]) : DASH}: a proxy, not a repo rate. Carry = (yield ${MINUS} funding) × horizon / modified duration. Roll-down = yield minus the yield of the maturity shortened by the horizon, read on today's curve, linear between maturities; not shown when that maturity is below the shortest one. Ratio = carry and roll over the ${hk} volatility of daily changes (last year).` },
+      foot: (FU.how === 'swap' ? `Funding to the horizon at the ${hk} swap rate against the euro short-term rate, ${num(FU.quoted, 3)} % on ${day(FU.date)} (computed from Eurex futures: the market's own path of the overnight rate), read on the bond basis (× 365/360)`
+        : `Funding at the euro short-term rate, ${num(FU.quoted, 3)} % on ${FU.date ? day(FU.date) : DASH}, read on the bond basis (× 365/360): no swap rate is loaded for this horizon`)
+        + `: a proxy, not a repo rate. Carry = (yield ${MINUS} funding) × horizon / modified duration left at the horizon; none when the bond matures within the horizon. Roll-down = yield minus the yield of the maturity shortened by the horizon, read on today's curve, linear between maturities; not shown when that maturity is below the shortest one. Ratio = carry and roll over the ${hk} volatility of daily changes (last year).` },
       h('div', { class: 'scroll', style: 'max-height:420px;overflow-y:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Bond', 'Yield', 'Carry', 'Roll', 'Carry + roll', 'Vol ' + hk, 'Ratio'].map(x => h('th', null, x)))),
-        h('tbody', null, crRows.map(r => h('tr', null, h('td', null, ctry(r.c), ' ', r.t + 'Y'), h('td', { class: 'lvl' }, num(r.y, 3)), h('td', null, bp(r.carry)), h('td', null, bp(r.roll)), heatCell(bp(r.total), r.total, 30), h('td', null, num(r.vol, 1)), h('td', null, num(r.ratio, 2, true))))))));
+        h('tbody', null, crRows.map(r => h('tr', null, h('td', null, ctry(r.c), ' ', r.t + 'Y'), h('td', { class: 'lvl' }, num(r.y, 3)), h('td', null, bp(r.carry)), h('td', null, bp(r.roll)), Number.isFinite(r.total) ? heatCell(bp(r.total), r.total, 30) : h('td', { class: 'muted' }, DASH), h('td', null, num(r.vol, 1)), h('td', null, num(r.ratio, 2, true))))))));
     const crCurves = DC().map(x => ({ name: COUNTRIES[x], color: COL[x], points: cr[x].filter(r => Number.isFinite(r.total)).map(r => ({ t: r.t, v: r.total })) }));
     const crChart = chartPanel({ id: 'p-carry-chart', span: 's5', title: 'Carry + roll by maturity', sub: `bp, ${hk}`, draw: host => curveChart(host, { curves: crCurves, decimals: 1, height: 300 }),
       table: () => ({ head: ['Maturity', ...DC().map(x => x)], rows: [...new Set(crRows.map(r => r.t))].sort((a, b) => a - b).map(t => [t + 'Y', ...DC().map(x => { const r = cr[x].find(q => q.t === t); return r ? num(r.total, 1) : DASH; })]) }) });
@@ -493,6 +506,16 @@
   // ---------- 9.11 view: backtest
   let SCAN = null;                                          // results of the last scan, kept in memory only
   let WFRES = null;                                         // result of the last walk-forward run and the settings it belongs to
+  /** What limits a test on this structure, from its sources: two fixings taken at different times of day, and sources published late.
+      A structure built on one source (a slope or a butterfly of one curve, a futures spread, a Dutch spread) returns nothing. */
+  const LATE_SRC = { bde_yields: 'Spanish yields are published two business days after the day they describe', bdp_yields: 'Portuguese yields reach the public file once a week' };
+  const mixed = u => u.cat !== 'custom' && new Set(u.src || []).size > 1;
+  function caveats(u) {
+    const out = [];
+    if (mixed(u)) out.push('This structure mixes sources fixed at different times of day and built in different ways: part of its day-to-day move is the gap between the fixings, which comes back by itself and cannot be traded. A mean-reversion rule looks better on it than it is.');
+    for (const s of new Set(u.src || [])) if (LATE_SRC[s]) out.push(LATE_SRC[s] + ': the test trades on values a reader of that source did not have yet.');
+    return out;
+  }
   function viewBacktest() {
     const p = Object.assign({}, BT_DEF, S.bt || {}); S.bt = p;
     if (!BYID.has(S.btSel) || EXTRA.has(S.btSel) && !U.includes(BYID.get(S.btSel))) S.btSel = (inst('FR-DE_10Y') || inst('DE_2s10s') || U[0]).id;
@@ -506,7 +529,7 @@
       h('div', { class: 'controls' },
         field('Structure', select(seriesGroups(true, false), S.btSel, v => set({ btSel: v }), 'Structure to test')),
         field('Signal', seg([['revert', 'Mean reversion'], ['trend', 'Trend']], p.mode, v => up({ mode: v }), 'Signal')),
-        field('Side', seg([['both', 'Both'], ['long', 'Buy only'], ['short', 'Sell only']], p.side, v => up({ side: v }), 'Side')),
+        field('Side', seg([['both', 'Both'], ['long', 'Long only'], ['short', 'Short only']], p.side, v => up({ side: v }), 'Side: long gains when the structure rises, short when it falls')),
         field('Z window (days)', numInput(p.win, v => up({ win: Math.max(10, Math.round(v)) }), { label: 'Z-score window in trading days', min: 10, step: 1, w: '76px' })),
         field('Enter at |z|', numInput(p.entry, v => up({ entry: Math.max(0.1, v) }), { label: 'Entry level of |z|', step: 0.1, min: 0.1, w: '64px' })),
         field('Exit at |z|', numInput(p.exit, v => up({ exit: v }), { label: 'Exit level of |z|', step: 0.1, w: '64px' })),
@@ -517,10 +540,14 @@
         field('Carry and roll-down', seg([[0, 'Off'], [1, 'On']], p.carry ? 1 : 0, v => up({ carry: v }), 'Carry and roll-down in the P&L')),
         field('From', h('input', { class: 'inp', type: 'date', value: p.from || '', min: dmin, max: dmax, 'aria-label': 'Start date', onchange: e => up({ from: e.target.value }) })),
         field('To', h('input', { class: 'inp', type: 'date', value: p.to || '', min: dmin, max: dmax, 'aria-label': 'End date', onchange: e => up({ to: e.target.value }) }))));
+    // a structure with fewer values than the z window (futures, options and short-rate series start on 30 Sep 2026) cannot be tested: say so, show no figure
+    if (!r.start || !r.end || r.start > r.end) return h('div', { class: 'grid' }, ctl, panel({ id: 'p-bt-stats', span: 's12', title: 'Results' },
+      h('div', { class: 'empty' }, `${u.name} has ${u.values.length} daily values${p.from || p.to ? ' in all' : ''}, from ${day(dmin)} to ${day(dmax)}: not enough for a z-score on ${p.win} days${p.from || p.to ? ' inside the dates chosen' : ''}. Shorten the z window${p.from || p.to ? ', widen the dates' : ''} or pick a structure with a longer history.`)));
     const st = panel({ id: 'p-bt-stats', span: 's4', title: 'Results', sub: `${day(r.start)} to ${day(r.end)}`, foot: sourceLine(u.src) },
       h('div', { class: 'stats stats2' }, stat('Total P&L', bp(r.total), 'bp'), stat('Per year', bp(r.perYear), 'bp'), stat('Trades', String(r.trades.length)), stat('Hit ratio', num(r.hit * 100, 0), '%'),
         stat('Average trade', bp(r.avg), 'bp'), stat('Average holding', num(r.avgDays, 0), 'days'), stat('Max drawdown', num(r.mdd, 1), 'bp'), stat('Sharpe (daily, annualised)', num(r.sharpe, 2)), stat('Time in market', num(r.inMarket * 100, 0), '%'), p.carry && !r.carryNA ? stat('Of which carry', bp(r.carry), 'bp') : null),
-      h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, `${u.name}: P&L in bp of the structure, long = gain when it rises. ${carryNote} ${p.lag ? 'Decision at a fixing, trade at the next fixing.' : 'Decision and trade at the same fixing: optimistic.'} In-sample test: the rules were not chosen out of sample.`));
+      h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, `${u.name}: P&L in bp of the structure, long = gain when it rises. ${carryNote} ${p.lag ? 'Decision at a fixing, trade at the next fixing.' : 'Decision and trade at the same fixing: optimistic.'} In-sample test: the rules were not chosen out of sample.`),
+      caveats(u).map(c => h('p', { class: 'muted warnline', style: 'font-size:12px;margin:6px 0 0' }, c)));
     const eq = { name: 'Cumulative P&L', color: COL[u.country] || COL.DE, dates: r.equity.dates, values: r.equity.values };
     const eqP = chartPanel({ id: 'p-bt-eq', span: 's8', title: 'Cumulative P&L', sub: 'bp, marked to market each day, cost charged at exit', draw: host => lineChart(host, { series: [eq], decimals: 1, unit: 'bp', zero: true, height: 260, label: 'Cumulative P&L of the backtest' }), table: () => seriesTable([eq], 1) });
     // signal chart: z-score with the thresholds, and the position
@@ -538,9 +565,9 @@
       h('div', { class: 'sub', style: 'color:var(--ink-3);padding-top:6px' }, 'Position: +1 long, ' + MINUS + '1 short'), h3);
     const tradeRows = r.trades.slice().reverse();
     const trP = panel({ id: 'p-bt-trades', span: 's4', title: 'Trades', sub: `${r.trades.length}, newest first`,
-      tools: csvButton('backtest_trades', () => ({ head: ['signal_date', 'entry_date', 'side', 'entry_level_bp', 'z_in', 'exit_date', 'exit_level_bp', 'z_out', 'reason', 'days', 'pnl_bp', 'carry_bp'], rows: r.trades.map(t => [t.signalDate, t.entryDate, t.dir > 0 ? 'buy' : 'sell', +t.entryLevel.toFixed(3), +t.zIn.toFixed(3), t.exitDate, +t.exitLevel.toFixed(3), Number.isFinite(t.zOut) ? +t.zOut.toFixed(3) : '', t.why, t.days, +t.pnl.toFixed(3), +(t.carry || 0).toFixed(3)]) })) },
+      tools: csvButton('backtest_trades', () => ({ head: ['signal_date', 'entry_date', 'side', 'entry_level_bp', 'z_in', 'exit_date', 'exit_level_bp', 'z_out', 'reason', 'days', 'pnl_bp', 'carry_bp'], rows: r.trades.map(t => [t.signalDate, t.entryDate, t.dir > 0 ? 'long' : 'short', +t.entryLevel.toFixed(3), +t.zIn.toFixed(3), t.exitDate, +t.exitLevel.toFixed(3), Number.isFinite(t.zOut) ? +t.zOut.toFixed(3) : '', t.why, t.days, +t.pnl.toFixed(3), +(t.carry || 0).toFixed(3)]) })) },
       tradeRows.length ? h('div', { class: 'scroll', style: 'max-height:430px;overflow-y:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['In', 'Side', 'Out', 'Why', 'Days', 'P&L'].map(x => h('th', null, x)))),
-        h('tbody', null, tradeRows.map(t => h('tr', null, h('td', null, fShort(parseD(t.entryDate)) + ' ' + t.entryDate.slice(2, 4)), h('td', null, t.dir > 0 ? 'Buy' : 'Sell'), h('td', null, fShort(parseD(t.exitDate)) + ' ' + t.exitDate.slice(2, 4)),
+        h('tbody', null, tradeRows.map(t => h('tr', null, h('td', null, fShort(parseD(t.entryDate)) + ' ' + t.entryDate.slice(2, 4)), h('td', null, t.dir > 0 ? 'Long' : 'Short'), h('td', null, fShort(parseD(t.exitDate)) + ' ' + t.exitDate.slice(2, 4)),
           h('td', { class: 'muted' }, t.why), h('td', null, String(t.days)), heatCell(bp(t.pnl), t.pnl, 20)))))) : h('div', { class: 'empty' }, 'No trade with these rules: lower the entry level or lengthen the period.'));
     // sensitivity to the two main rules
     const wins = [21, 63, 126, 252, 504], ents = [1, 1.5, 2, 2.5, 3];
@@ -557,7 +584,8 @@
       tools: [h('button', { class: 'btn', type: 'button', onclick: () => { const rows = U.filter(x => (x.cat === 'custom' || shown(x.country))).map(x => ({ u: x, r: backtest(x, p) })).filter(x => x.r.trades.length); rows.sort((a, b) => b.r.total - a.r.total); SCAN = { rows, when: 'rules of ' + new Date().toLocaleTimeString() }; render(); } }, 'Run'),
         SCAN ? csvButton('backtest_scan', () => ({ head: ['structure', 'total_bp', 'per_year_bp', 'trades', 'hit_ratio', 'avg_trade_bp', 'max_drawdown_bp', 'sharpe'], rows: SCAN.rows.map(({ u: x, r: q }) => [x.name, +q.total.toFixed(2), +(q.perYear || 0).toFixed(2), q.trades.length, +(q.hit || 0).toFixed(3), +(q.avg || 0).toFixed(2), +q.mdd.toFixed(2), +(q.sharpe || 0).toFixed(2)]) })) : null] },
       SCAN ? h('div', { class: 'scroll', style: 'max-height:360px;overflow-y:auto' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Structure', 'Total', 'Per year', 'Trades', 'Hit', 'Max DD', 'Sharpe'].map(x => h('th', null, x)))),
-        h('tbody', null, SCAN.rows.map(({ u: x, r: q }) => h('tr', { class: 'click', 'aria-selected': String(x.id === S.btSel), onclick: () => set({ btSel: x.id }) }, h('td', null, h('span', { class: 'name' }, x.name)), heatCell(bp(q.total), q.total, 200), h('td', null, bp(q.perYear)), h('td', null, String(q.trades.length)), h('td', null, num(q.hit * 100, 0) + ' %'), h('td', null, num(q.mdd, 0)), h('td', null, num(q.sharpe, 2))))))) : h('div', { class: 'empty' }, 'The scan runs the current rules on every structure: about one second.'));
+        h('tbody', null, SCAN.rows.map(({ u: x, r: q }) => h('tr', { class: 'click', 'aria-selected': String(x.id === S.btSel), onclick: () => set({ btSel: x.id }) }, h('td', null, h('span', { class: 'name' }, x.name), mixed(x) ? h('span', { class: 'muted lag', title: 'Legs from sources fixed at different times of day: part of the result is the gap between the fixings' }, ' two fixings') : null), heatCell(bp(q.total), q.total, 200), h('td', null, bp(q.perYear)), h('td', null, String(q.trades.length)), h('td', null, num(q.hit * 100, 0) + ' %'), h('td', null, num(q.mdd, 0)), h('td', null, num(q.sharpe, 2)))))),
+        h('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0' }, 'Ranked by total P&L, which is not a ranking of trades worth doing. "Two fixings" marks a structure whose legs come from sources taken at different times of day: its mean reversion is partly the gap between the two fixings. Many rules tested on many structures always leave a few good results by chance.')) : h('div', { class: 'empty' }, 'The scan runs the current rules on every structure: about one second.'));
     // walk-forward: rules chosen on the past only
     const wf = Object.assign({ train: 504, test: 126 }, S.wf || {}), wfKey = JSON.stringify([u.id, u.values.length, p, wf]), W = WFRES && WFRES.key === wfKey ? WFRES.res : null;
     const col = COL[u.country] || COL.DE, span = b => `${fShort(parseD(b.from))} ${b.from.slice(2, 4)} to ${fShort(parseD(b.to))} ${b.to.slice(2, 4)}`;

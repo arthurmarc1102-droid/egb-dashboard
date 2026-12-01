@@ -1,12 +1,12 @@
 """Daily update of the EGB Dashboard, run by GitHub Actions.
 
 1. Downloads every source (full history since 2015 where the source has it).
-2. Keeps archives in data/raw/ for sources that only show a short window (Eurex: 36 trading days, news feeds).
+2. Keeps archives in data/raw/ for sources that only show a short window (Eurex: about 44 trading days, news feeds).
 3. Writes data/market.json, data/futures.json, data/news.json for the page.
 4. Compares the result with the double-read snapshot of 19 Nov 2026 and writes data/raw/update_log.txt.
 A source that fails keeps its previous values: nothing is filled in or estimated.
 """
-import csv, datetime as dt, io, json, pathlib, re, sys, time, urllib.request, xml.etree.ElementTree as ET
+import csv, datetime as dt, io, json, math, pathlib, re, sys, time, urllib.request, xml.etree.ElementTree as ET
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -61,6 +61,47 @@ def fetch_de():
     for k, v in d.items():
         t = int(next(x for x in k if re.fullmatch(r"R\d\dXX", x))[1:3]); out[t] = v
     return out
+
+
+SV = ("B0", "B1", "B2", "B3", "T1", "T2")
+
+
+def fetch_de_params():
+    """Bundesbank: the six parameters of the Svensson curve of each day, {date: {B0, B1, B2, B3, T1, T2}}. Days without the six are left out."""
+    d = sdmx(json.loads(get(f"{BBK}/BBSIS/D.I.ZST..EUR.S1311.B.A604._Z.R.A.A._Z._Z.A?format=sdmx_json&lang=en&startPeriod={START}")))
+    out = {}
+    for k, v in d.items():
+        name = next((x for x in k if x in SV), None)
+        if name is None: continue
+        for day, x in v.items(): out.setdefault(day, {})[name] = x
+    return {day: q for day, q in out.items() if len(q) == 6 and q["T1"] > 0 and q["T2"] > 0}
+
+
+def svensson_zero(q, t):
+    """Zero-coupon rate in % at t years from the Svensson parameters."""
+    a, b = t / q["T1"], t / q["T2"]; ea, eb = math.exp(-a), math.exp(-b)
+    return q["B0"] + q["B1"] * (1 - ea) / a + q["B2"] * ((1 - ea) / a - ea) + q["B3"] * ((1 - eb) / b - eb)
+
+
+def svensson_par(q, T):
+    """Par yield in % of a bond of T years paying once a year, zero rates compounded once a year. This is the convention that gives back the par yields
+    the Bundesbank publishes: tested on 1 Dec 2026 on 1,055 published values (211 days, 1, 2, 5, 10 and 30 years), all equal after rounding to two decimals."""
+    d = [(1 + svensson_zero(q, k) / 100) ** -k for k in range(1, T + 1)]
+    return 100 * (1 - d[-1]) / sum(d)
+
+
+def refine_de(pub, params, T):
+    """Published two-decimal par yields of one maturity -> the same days with four decimals where the day's parameters give a value that rounds to the
+    published one. Any other day keeps the published figure. Returns (values, days refined, days where the recomputed value does not round to it)."""
+    out, n, off = {}, 0, []
+    for day, v in pub.items():
+        q = params.get(day)
+        if q:
+            x = svensson_par(q, T)
+            if abs(x - v) <= 0.005 + 1e-9: out[day] = round(x, 4); n += 1; continue
+            off.append((day, v, round(x, 4)))
+        out[day] = v
+    return out, n, off
 
 
 def fetch_estr():
@@ -255,16 +296,35 @@ def update_news():
 
 
 # ---------------------------------------------------------------- build
-def series(id_, group, country, tenor, name, data, decimals, source, **kw):
+def series(id_, group, country, tenor, name, data, decimals, source, keep=None, **kw):
+    """decimals: what the page shows. keep: decimals stored, when the values are finer than what is shown."""
     ds = sorted(data)
     return dict(id=id_, group=group, country=country, tenor=tenor, name=name, unit="pct", decimals=decimals, source=source,
-                dates=ds, values=[round(data[d], decimals) for d in ds], **kw)
+                dates=ds, values=[round(data[d], decimals if keep is None else keep) for d in ds], **kw)
 
 
 def drop_spikes(name, data, bp=75):
     ds = sorted(data); bad = [b for a, b, c in zip(ds, ds[1:], ds[2:])
                              if (data[b] - data[a]) * (data[b] - data[c]) > 0 and min(abs(data[b] - data[a]), abs(data[b] - data[c])) * 100 >= bp]
     for d in bad: log(f"  {name}: {d} value {data[d]} dropped, isolated spike of {bp} bp or more against both neighbours")
+    return {d: v for d, v in data.items() if d not in bad}
+
+
+def drop_blips(name, data, ref, away=12, back=8):
+    """Bad prints of a benchmark yield, seen through its spread to the German yield of the same source and time: a run of one or two days whose spread stands
+    `away` bp or more on one side of both the day before and the day after, while those two days are within `back` bp of each other. A change of benchmark
+    bond moves the spread and does not come back, so it is kept. Each value left out is logged; nothing is put in its place."""
+    ds = sorted(d for d in data if d in ref); sp = [(data[d] - ref[d]) * 100 for d in ds]; bad, i = [], 1
+    while i < len(sp) - 1:
+        hit = False
+        for run in (1, 2):
+            j = i + run
+            if j >= len(sp): break
+            a, c, mid = sp[i - 1], sp[j], sp[i:j]
+            if abs(a - c) <= back and (all(x >= max(a, c) + away for x in mid) or all(x <= min(a, c) - away for x in mid)):
+                bad += ds[i:j]; log(f"  {name}: {', '.join(f'{d} value {data[d]}' for d in ds[i:j])} dropped, spread to the German yield of the same source at {', '.join(f'{x:.1f}' for x in mid)} bp between {a:.1f} and {c:.1f} bp")
+                i = j; hit = True; break
+        if not hit: i += 1
     return {d: v for d, v in data.items() if d not in bad}
 
 
@@ -283,6 +343,10 @@ def main():
         except Exception as e: ok[label] = False; log(f"{label}: FAILED ({e}); previous values kept"); return None
 
     de = run("Germany (Bundesbank)", fetch_de)
+    dp = run("Germany, curve parameters (Bundesbank)", fetch_de_params) if de else None
+    if de and not dp and (RAW / "bbk_svensson.csv").exists():        # parameters of the earlier days from the archive: only the newest days stay on two decimals
+        rows = [ln.strip().split(";") for ln in open(RAW / "bbk_svensson.csv") if ln[:1].isdigit()]
+        dp = {r[0]: dict(zip(SV, map(float, r[1:]))) for r in rows if len(r) == 7}; log(f"  Germany: curve parameters read from the archive ({len(dp)} days)")
     fr = run("France (Banque de France TEC)", fetch_fr)
     es = run("Spain (Banco de Espana)", fetch_es)
     be = run("Belgium (National Bank of Belgium)", fetch_be)
@@ -296,9 +360,27 @@ def main():
         elif id_ in prev_by: out.append(prev_by[id_])
 
     log("Checks:")
+    # Germany: the published par yields have two decimals. The curve parameters of the same day give them back with four: a value is taken from the
+    # parameters only when it rounds to the published figure, so the published figure stays the reference. Both are archived for the checks.
+    de_pub = {t: dict(v) for t, v in (de or {}).items()}; fine = bool(de and dp); n_fine = n_all = 0; off_all = []
     for t in DE_TENORS:
-        if de and de.get(t): de[t] = drop_spikes(f"DE {t}Y", de[t]); checks(f"DE {t}Y", de[t], 25)
-        add(f"DE_{t}Y", series(f"DE_{t}Y", "yield", "DE", t, f"Germany {t}Y", de[t], 2, "bbk_curve", kind="par yield, estimated curve") if de and de.get(t) else None)
+        if de and de.get(t):
+            de[t] = drop_spikes(f"DE {t}Y", de[t]); checks(f"DE {t}Y", de[t], 25)
+            if fine:
+                de[t], n, off = refine_de(de[t], dp, t); n_fine += n; n_all += len(de[t]); off_all += [(t,) + o for o in off]
+        add(f"DE_{t}Y", series(f"DE_{t}Y", "yield", "DE", t, f"Germany {t}Y", de[t], 3 if fine else 2, "bbk_curve", keep=4 if fine else None,
+                               kind="par yield, estimated curve") if de and de.get(t) else None)
+    if fine:
+        log(f"  Germany, par yields from the curve parameters: {n_fine} of {n_all} values refined to four decimals, {len(dp)} days of parameters"
+            + (f"; {len(off_all)} recomputed values do not round to the published figure and keep it: {off_all[:6]}" if off_all else "; every recomputed value rounds to the published figure"))
+        with open(RAW / "bbk_svensson.csv", "w") as f:
+            f.write("# Deutsche Bundesbank, term structure of listed Federal securities: Svensson parameters of each day (BBSIS, item ZST)\ndate;" + ";".join(SV) + "\n")
+            for day in sorted(dp): f.write(day + ";" + ";".join(repr(dp[day][k]) for k in SV) + "\n")
+        with open(RAW / "bbk_par_published.csv", "w") as f:
+            f.write("# Deutsche Bundesbank, par yields as published (two decimals), in %, by maturity in years\ndate;" + ";".join(str(t) for t in DE_TENORS) + "\n")
+            for day in sorted({x for t in DE_TENORS for x in de_pub.get(t, {})}):
+                f.write(day + ";" + ";".join("" if day not in de_pub.get(t, {}) else f"{de_pub[t][day]:.2f}" for t in DE_TENORS) + "\n")
+    elif de: log("  Germany: curve parameters not read this time, the published two decimals are used")
     add("ESTR", series("ESTR", "mm", "EA", 0, "Euro short-term rate", estr, 3, "bbk_estr") if estr else None)
     for g in EZ:
         add(f"{g}_10Y_M", series(f"{g}_10Y_M", "yield_m", g, 10, f"{g} 10Y, monthly average", mo[g], 4, "eurostat_mcby") if mo and mo.get(g) else None)
@@ -310,10 +392,14 @@ def main():
         add(f"BE_{t}Y", series(f"BE_{t}Y", "yield", "BE", t, f"Belgium {t}Y", be[t], 2, "nbb_olo", kind="average yield on OLOs at a fixed residual term") if be and be.get(t) else None)
     for t in (2, 3, 4, 5, 7, 10):
         if pt and pt.get(t): pt[t] = drop_spikes(f"PT {t}Y", pt[t]); checks(f"PT {t}Y", pt[t], 30)
-        add(f"PT_{t}Y", series(f"PT_{t}Y", "yield", "PT", t, f"Portugal {t}Y", pt[t], 2, "bdp_yields", kind="fixed-rate Treasury bonds at a residual maturity") if pt and pt.get(t) else None)
+        # The Portuguese yields are closing levels (measured on 1 Dec 2026: their daily changes move with the German benchmark yield of the Riksbank, correlation 0.82,
+        # and not with the midday curve of the Bundesbank, 0.49). At 5 and 10 years the spread to Germany therefore uses that German yield (ref).
+        add(f"PT_{t}Y", series(f"PT_{t}Y", "yield", "PT", t, f"Portugal {t}Y", pt[t], 2, "bdp_yields", kind="fixed-rate Treasury bonds at a residual maturity",
+                               **({"ref": f"DE_{t}Y_RB"} if t in (5, 10) else {})) if pt and pt.get(t) else None)
     for t in (5, 10):
         if nl:
             for c in ("NL", "DE"): nl[(c, t)] = drop_spikes(f"{c} {t}Y (Riksbank)", nl[(c, t)]); checks(f"{c} {t}Y (Riksbank)", nl[(c, t)], 30)
+            nl[("NL", t)] = drop_blips(f"NL {t}Y (Riksbank)", nl[("NL", t)], nl[("DE", t)])
         add(f"NL_{t}Y", series(f"NL_{t}Y", "yield", "NL", t, f"Netherlands {t}Y", nl[("NL", t)], 3, "riksbank_nl", kind="benchmark government bond yield", ref=f"DE_{t}Y_RB") if nl else None)
         add(f"DE_{t}Y_RB", series(f"DE_{t}Y_RB", "ref", "DE", t, f"Germany {t}Y, benchmark yield (Riksbank)", nl[("DE", t)], 3, "riksbank_nl", kind="benchmark government bond yield") if nl else None)
     for t in FR_TENORS:
@@ -321,10 +407,10 @@ def main():
         add(f"FR_{t}Y", series(f"FR_{t}Y", "yield", "FR", t, f"France {t}Y", fr[t], 3, "bdf_tec", kind="TEC constant-maturity index") if fr and fr.get(t) else None)
 
     last = max(s["dates"][-1] for s in out if s["group"] == "yield")
-    FOOTER = "Daily data from official sources. Every source, its status and the methods are listed under Sources. No data point is invented or filled in: everything else is computed from the published values."
+    FOOTER = "Daily data from public sources: central banks, debt agencies, Eurostat and Eurex. Every source, the status of its download and the methods are listed under Sources. No data point is invented or filled in: everything else is computed from the published values."
     now = dt.datetime.now(dt.timezone.utc)
     failed = [k for k, v in ok.items() if not v]
-    status = f"Updated {now:%d %b %Y %H:%M} UTC from official sources." + (f" Not refreshed this time: {', '.join(failed)}." if failed else "")
+    status = f"Updated {now:%d %b %Y %H:%M} UTC." + (f" Not refreshed this time: {', '.join(failed)}." if failed else "")
     json.dump(dict(generated=now.isoformat(timespec="seconds"), private=False, status=status,
                    footer=FOOTER, series=out), open(DATA / "market.json", "w"), separators=(",", ":"))
     log(f"market.json: {len(out)} series, last daily date {last}")
@@ -338,7 +424,8 @@ def main():
         for d, v in zip(s["dates"], s["values"]):
             if d in cur:
                 tot += 1
-                if abs(cur[d] - v) > 1e-9: bad += 1; ex.append((s["id"], d, v, cur[d]))
+                # German par yields are stored with four decimals from the curve parameters: the snapshot holds the published two decimals
+                if abs(cur[d] - v) > (0.005 + 1e-9 if s["id"].startswith("DE_") and not s["id"].endswith("_RB") else 1e-9): bad += 1; ex.append((s["id"], d, v, cur[d]))
     log(f"Against the double-read snapshot of 19 Nov 2026: {tot} common values, {bad} differences {ex[:10]}")
 
     # ---- news
@@ -350,9 +437,16 @@ def main():
         sys.path.insert(0, str(ROOT / 'pipeline')); import auctions; auctions.update(get, log)
     except Exception as e: log(f"auctions: FAILED ({e})")
 
+    # ---- short-rate futures, download only: their overnight path finances the futures basis to the delivery day (the figures of the screen come further down)
+    short = None
+    try:
+        import stir
+        short = stir.fetch(get, log, RAW)
+    except Exception as e: log(f"short-rate futures: download FAILED ({e!r})")
+
     # ---- futures
     fut = None
-    try: fut = build_futures(now_by)
+    try: fut = build_futures(now_by, short)
     except Exception as e: log(f"futures: FAILED ({e}); previous file kept")
 
     # ---- options on bond futures
@@ -379,7 +473,7 @@ def main():
         yl = {(s["country"], s["tenor"]): dict(zip(s["dates"], s["values"])) for s in out if s["group"] == "yield" and s.get("tenor") in stir.TENORS}
         opt = json.load(open(DATA / "options.json")) if (DATA / "options.json").exists() else None
         prev_s = json.load(open(DATA / "stir.json")) if (DATA / "stir.json").exists() else None
-        st = stir.build(get, log, RAW, meetings, ev.get("key_rates", []), yields=yl, sigma=schatz_vol(opt), prev=prev_s)
+        st = stir.build(get, log, RAW, meetings, ev.get("key_rates", []), yields=yl, sigma=schatz_vol(opt), prev=prev_s, fetched=short) if short else prev_s
         if st: stir.write(st, DATA / "stir.json")
     except Exception as e: log(f"short-rate futures: FAILED ({e!r}); previous file kept")
 
@@ -398,7 +492,7 @@ def main():
     # ---- Finland, United States, United Kingdom, Japan: benchmark yields from the Riksbank, with two official comparisons
     try:
         import world
-        wd = world.build(get, log, RAW)
+        wd = world.build(get, log, RAW, tec={t: now_by.get(f"FR_{t}Y") for t in (5, 10)})
         if wd: world.write(wd, DATA / "world.json")
     except Exception as e: log(f"other markets: FAILED ({e!r}); previous file kept")
     # ---- euro area yield curves of the ECB (AAA-rated issuers, all issuers), from the parameters the ECB publishes
@@ -441,23 +535,41 @@ def basket_of(baskets, code, expiry):
     return next((v for (p, e), v in baskets.items() if p == code and e.replace("-", "")[:6] == expiry[:6]), [])
 
 
-def basket_basis(basket, prices, F, expiry, busdate, estr):
+def coupon_dates(maturity, vd, deliv):
+    """Annual coupon schedule of a Federal bond around the delivery day: (coupon date in (vd, deliv] or None, last coupon date on or before deliv, the one after it)."""
+    mat = dt.date.fromisoformat(maturity) if isinstance(maturity, str) else maturity; k = 0
+    while _months_back(mat, 12 * (k + 1)) > deliv: k += 1          # mat - 12k months is the first coupon date after the delivery day
+    nxt, prev = _months_back(mat, 12 * k), _months_back(mat, 12 * (k + 1))
+    return (prev if vd < prev <= deliv else None), prev, nxt
+
+
+def basket_basis(basket, prices, F, expiry, busdate, rate):
     """Basis of each deliverable bond of one contract on one business day. The formulas live here and nowhere else:
     the snapshot of the latest day and every point of the history are made by this function.
     basket: [{isin, coupon, maturity, cf}]; prices: {isin: {"KCP": clean price, "KDP": dirty price, "REN": yield}} of that day;
-    F: settlement price of the future; estr: funding rate in %.
-    Returns one row per bond. A bond with a price gets price, gross_basis, yield, implied_repo and net_basis; a bond without one keeps
-    its four basket columns. The cheapest to deliver (highest implied repo among the bonds priced) gets ctd=True.
+    F: settlement price of the future; rate: financing rate in % from the value date to the delivery day (simple, actual/360).
+    For a bond with a price:
+      gross basis   clean price - conversion factor x F
+      implied repo  the rate r at which buying the bond, financing it and delivering it breaks even:
+                    (P + AI)(1 + r d1/360) = F x CF + AI at delivery + C (1 + r d2/360), C being a coupon paid before delivery, d2 days before it
+      net basis     gross basis - carry, carry = coupon income (actual/actual on the annual coupon periods) - cost of financing P + AI at `rate` (less C once it is paid)
+    so the net basis is zero when the implied repo equals the financing rate. A bond without a price keeps its four basket columns.
+    The cheapest to deliver (highest implied repo among the bonds priced) gets ctd=True.
     No figure when the value date is not before the delivery day (last trading day of a contract): the implied repo has no period."""
-    days = (delivery_day(expiry) - value_date(busdate)).days
+    vd, deliv = value_date(busdate), delivery_day(expiry); days = (deliv - vd).days
     rows = []
     for b in basket:
         row = dict(b); q = prices.get(b["isin"], {})
         if "KCP" in q and "KDP" in q and b["cf"] and days > 0:
-            ai = q["KDP"] - q["KCP"]; ai_del = ai + b["coupon"] * days / 365.0
-            row.update(price=q["KCP"], gross_basis=round(q["KCP"] - b["cf"] * F, 4), **({"yield": q["REN"]} if "REN" in q else {}),
-                       implied_repo=round(((F * b["cf"] + ai_del) / (q["KCP"] + ai) - 1) * 360 / days * 100, 3))
-            carry = b["coupon"] * days / 365.0 - (q["KCP"] + ai) * estr / 100 * days / 360.0
+            P, ai = q["KCP"], q["KDP"] - q["KCP"]; cd, prev, nxt = coupon_dates(b["maturity"], vd, deliv)
+            # coupon income from the value date to the delivery day, actual/actual on the annual periods; the accrued interest of the value date is the source's own
+            # (dirty minus clean price), so a bond in a long first coupon period is handled; an odd first coupon paid before delivery is not modelled
+            if cd: income = b["coupon"] * ((cd - vd).days / (cd - _months_back(cd, 12)).days + (deliv - cd).days / (nxt - cd).days)
+            else: income = b["coupon"] * days / (nxt - prev).days
+            C = b["coupon"] if cd else 0.0; d2 = (deliv - cd).days if cd else 0; ai_del = ai + income - C
+            row.update(price=P, accrued=round(ai, 4), gross_basis=round(P - b["cf"] * F, 4), **({"yield": q["REN"]} if "REN" in q else {}),
+                       implied_repo=round((F * b["cf"] + ai_del + C - (P + ai)) / ((P + ai) * days / 360.0 - C * d2 / 360.0) * 100, 3))
+            carry = income - ((P + ai) * days / 360.0 - C * d2 / 360.0) * rate / 100
             row["net_basis"] = round(row["gross_basis"] - carry, 4)
         rows.append(row)
     priced = [x for x in rows if "implied_repo" in x]
@@ -465,27 +577,41 @@ def basket_basis(basket, prices, F, expiry, busdate, estr):
     return rows
 
 
-def basis_history(settles, baskets, prices_by_isin, estr):
+def term_funding(estr, short=None):
+    """f(busdate, expiry) -> (financing rate in % from the value date to the delivery day, how, date of the fixing used).
+    how = "path": the overnight path priced that day by the ECB dated futures, compounded to the delivery day (short = result of stir.fetch);
+    how = "fixing": the euro short-term rate of the day (the latest earlier one when it is not published yet), when the path is not available."""
+    def f(busdate, expiry):
+        fix, fix_d = funding(estr, busdate)
+        if short and busdate in short["by"]:
+            import stir
+            r = stir.term_rate(busdate, short["by"][busdate], short["fix"], value_date(busdate), delivery_day(expiry))
+            if r is not None: return r, "path", fix_d
+        return fix, "fixing", fix_d
+    return f
+
+
+def basis_history(settles, baskets, prices_by_isin, fund):
     """Cheapest to deliver and its basis on every archived settlement date of each contract. Pure: no download, no clock, no file.
     settles: {(product, expiry): {busdate: settlement price}}; baskets: {(product, expiry): [{isin, coupon, maturity, cf}]};
-    prices_by_isin: {isin: {busdate: {"KCP": .., "KDP": .., "REN": ..}}}; estr: {date: rate in %}.
+    prices_by_isin: {isin: {busdate: {"KCP": .., "KDP": .., "REN": ..}}}; fund: the function of term_funding.
     Nothing is filled in: a bond without a price on a date is left out on that date and `priced` says how many bonds had one;
     a date on which no bond has a price keeps its settlement price and gets null figures.
-    Returns ({(product, expiry): {dates, settle, ctd, gross, net, irepo, priced, basket}}, dates financed at an earlier rate)."""
-    out, late = {}, set()
+    Returns ({(product, expiry): {dates, settle, ctd, gross, net, irepo, priced, rate, basket}}, dates financed at the fixing for want of a path)."""
+    out, flat = {}, set()
     for key, by_date in settles.items():
         bl = baskets.get(key) or []
-        H = dict(dates=[], settle=[], ctd=[], gross=[], net=[], irepo=[], priced=[], basket=len(bl))
+        H = dict(dates=[], settle=[], ctd=[], gross=[], net=[], irepo=[], priced=[], rate=[], basket=len(bl))
         for d in sorted(by_date):
-            rate, rate_d = funding(estr, d)
-            if rate_d != d: late.add(d)
+            rate, how, _ = fund(d, key[1])
+            if how != "path": flat.add(d)
             day_px = {b["isin"]: prices_by_isin[b["isin"]][d] for b in bl if d in prices_by_isin.get(b["isin"], {})}
             rows = basket_basis(bl, day_px, by_date[d], key[1], d, rate)
             ctd = next((r for r in rows if r.get("ctd")), {})
             for k, v in (("dates", d), ("settle", by_date[d]), ("ctd", ctd.get("isin")), ("gross", ctd.get("gross_basis")), ("net", ctd.get("net_basis")),
-                         ("irepo", ctd.get("implied_repo")), ("priced", sum("implied_repo" in r for r in rows))): H[k].append(v)
+                         ("irepo", ctd.get("implied_repo")), ("priced", sum("implied_repo" in r for r in rows)), ("rate", round(rate, 4))): H[k].append(v)
         out[key] = H
-    return out, sorted(late)
+    return out, sorted(flat)
 
 
 def _months_back(d, k):
@@ -620,7 +746,8 @@ def write_futures(obj, path):
     pathlib.Path(path).write_text(txt)
 
 
-def build_futures(now_by):
+def build_futures(now_by, short=None):
+    """short: the result of stir.fetch (archive of the short-rate futures and the ECB fixings), for the financing of the basis to the delivery day."""
     arch = eurex_archive()
     busdate = max(k[0] for k in arch)
     try: baskets = fetch_baskets()
@@ -631,7 +758,7 @@ def build_futures(now_by):
     if not baskets:  # previous baskets, without the price columns
         baskets = {(p["code"], c["expiry"]): [dict(isin=b["isin"], coupon=b["coupon"], maturity=b["maturity"], cf=b["cf"]) for b in c.get("basket", [])]
                    for p in prev["products"] for c in p["contracts"]}
-    estr, estr_d = funding(now_by["ESTR"], busdate)
+    fund = term_funding(now_by["ESTR"], short)
     # The first two German contracts of each product get a basis: every archived settlement of theirs, and the Bundesbank reference prices of their deliverable bonds
     listed = {code: sorted({k[2] for k in arch if k[1] == code and k[0] == busdate})[:2] for code, *_ in PRODUCTS}
     series_of = lambda code, e: {k[0]: float(r["settle"]) for k, r in arch.items() if k[1] == code and k[2] == e}
@@ -655,10 +782,10 @@ def build_futures(now_by):
     hist = {}
     if not no_hist:
         try:
-            hist, late = basis_history(settles, {k: basket_of(baskets, *k) for k in settles}, px_hist, now_by["ESTR"])
+            hist, flat = basis_history(settles, {k: basket_of(baskets, *k) for k in settles}, px_hist, fund)
             n = sorted(len(v) for v in px_hist.values())
-            log(f"Basis history since {first}: {n[0] if n else 0} to {n[-1] if n else 0} days of prices per bond; {len(late)} dates financed at the latest earlier euro short-term rate"
-                + (f" (no rate published for {', '.join(late[:6])}{' ...' if len(late) > 6 else ''})" if late else ""))
+            log(f"Basis history since {first}: {n[0] if n else 0} to {n[-1] if n else 0} days of prices per bond; financed to the delivery day at the overnight path priced each day"
+                + (f", except {len(flat)} dates financed at the fixing for want of ECB dated futures ({', '.join(flat[:6])}{' ...' if len(flat) > 6 else ''})" if flat else ""))
             for (code, e), H in hist.items():
                 full = sum(k == H["basket"] and k > 0 for k in H["priced"]); none = sum(not k for k in H["priced"]); seq = [i for i in H["ctd"] if i]
                 log(f"  {code} {e}: {len(H['dates'])} dates {H['dates'][0]} to {H['dates'][-1]}, all {H['basket']} bonds priced on {full}, part of the basket on {len(H['dates']) - full - none}, "
@@ -672,7 +799,8 @@ def build_futures(now_by):
         for expiry in exps[:2]:
             r = arch[(busdate, code, expiry)]; F = float(r["settle"])
             bl = basket_of(baskets, code, expiry)
-            rows = basket_basis(bl, px if (code, expiry) in settles else {}, F, expiry, busdate, estr)
+            rate, how, fix_d = fund(busdate, expiry)
+            rows = basket_basis(bl, px if (code, expiry) in settles else {}, F, expiry, busdate, rate)
             for row in rows:        # forward yield of each bond at the invoice price of the day
                 fy = bond_yield(F * row["cf"], row["coupon"], row["maturity"], delivery_day(expiry), coupons_per_year(row["isin"])) if row.get("cf") else None
                 if fy is not None: row["fwd_yield"] = round(fy, 3)
@@ -681,6 +809,7 @@ def build_futures(now_by):
             except Exception as e: log(f"  implied yield {code} {expiry}: LEFT OUT ({e!r})")
             contracts.append(dict(expiry=expiry, label=dt.date(int(expiry[:4]), int(expiry[4:6]), 1).strftime("%b %y"), delivery=delivery_day(expiry).isoformat(),
                                   settle=F, volume=int(r["volume"]), open_interest=int(r["open_interest"]), basket=rows,
+                                  **({"funding": dict(rate=round(rate, 4), how=how, fixing_date=fix_d)} if (code, expiry) in settles else {}),
                                   **({"history": hist[(code, expiry)]} if (code, expiry) in hist else {}), **({"implied": imp} if imp.get("dates") else {})))
         roll = roll_history(arch, code, exps[0], exps[1]) if len(exps) > 1 else None
         products.append(dict(code=code, name=name, country=country, notional_coupon=notional, term=list(TERMS[code]), contracts=contracts, **({"roll": roll} if roll and roll["dates"] else {})))
@@ -689,7 +818,10 @@ def build_futures(now_by):
             f"Basis, implied repo and cheapest-to-deliver are shown for the first two German contracts of each product. Bond prices are the Bundesbank reference prices of {bd:%d %b %Y}, "
             "set around midday in Frankfurt, while futures settle at 17:15 CET, so the basis is indicative. "
             f"Bond value date {bond_settle:%d %b %Y}, delivery on the 10th of the delivery month. "
-            f"Net basis finances the bond at the euro short-term rate ({estr:.3f} % on {dt.date.fromisoformat(estr_d):%d %b %Y}), not at a repo rate. "
+            "Net basis finances the bond from the value date to the delivery day at the overnight rate the market prices over that period (the path of the ECB dated futures, compounded; "
+            "the euro short-term rate of the day when that path is missing): a proxy for a term repo rate, which no free source gives. The rate used is shown with each basket. "
+            "A coupon paid before delivery is counted, with its reinvestment; accrued interest is actual/actual. "
+            "Implied repo is not shown in the last days before delivery: over a few days the gap between a midday bond price and a 17:15 settlement turns into tens of points of annual rate. "
             "No free price by bond is verified for the French, Italian, Spanish and European Union bonds: their baskets show conversion factors and the forward yield each bond "
             "would have at the invoice price (settlement price x conversion factor on the delivery day, annual compounding). "
             "A contract without open interest has a settlement price all the same: Eurex sets it, no trade made it.")

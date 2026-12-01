@@ -48,6 +48,17 @@ Bund 10 ans +7 pb à 3,3251 %, 2 ans à 3,1575 %. Site (Bundesbank, fixing de mi
 
 Rendement 10 ans Riksbank contre le taux à maturité constante de la Fed : +0,9 pb en moyenne, 3,3 pb au plus sur 18 jours ; corrélation des variations quotidiennes 0,96. Contrôle fait une fois : le site de la Fed de Saint-Louis interdit la lecture par programme sans son interface et une clé, et aucun fichier officiel américain n'a répondu aux tests.
 
+### Euribor et taux BCE (fichier quotidien de la Banco de España), 27 novembre 2026
+
+Le fichier de la Banco de España donne aussi les fixings Euribor (non affichés sur le site, licence EMMI) et les taux de la BCE. Ils servent ici de contrôle.
+
+| Chiffre | Fichier Banco de España | Site | Lecture |
+|---|---|---|---|
+| €STR | 2,44 % | 2,443 % (BCE) | identique |
+| Facilité de dépôt, opérations principales, prêt marginal | 2,50 %, 2,65 %, 2,90 % | 2,50 %, 2,65 %, 2,90 % | identiques |
+| Euribor 3 mois moins swap €STR 3 mois calculé | 2,79 % − 2,63 % = 16 pb | écart des futures Euribor et €STR du même trimestre : 19 à 21 pb | cohérent (les futures portent sur des trimestres à venir) |
+| Euribor 12 mois moins swap €STR 12 mois calculé | 3,34 % − 2,89 % = 45 pb | — | ordre de grandeur plausible, non recoupé ailleurs |
+
 ## 3. Ce que ces recoupements apprennent
 
 1. **Les spreads du site sont environ 5 pb plus serrés que ceux de la presse.** La jambe allemande est le taux au pair à 10,0 ans de la courbe Bundesbank, qui était 5 à 6 pb au-dessus du Bund benchmark fin novembre 2026. Les deux sont justes ; ce n'est pas la même mesure. C'est écrit dans Sources & methods.

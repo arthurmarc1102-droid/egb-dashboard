@@ -20,6 +20,31 @@ def later(d, months):
         try: return dt.date(y, m, day)
         except ValueError: pass
     return dt.date(y, m, min(d.day, 28))
+def term(day, rows, fix, a, b):
+    """Rate in % (simple, actual/360) of the overnight path priced on a settlement date, compounded from a to b (b excluded), with logarithms.
+    Fixings up to the latest one on or before the settlement date, then the level of each maintenance period of the ECB dated futures, to four decimals.
+    None when those futures do not reach b. Used by pipeline/verify.py to redo the financing of the futures basis."""
+    T = D(day); known = sorted(d for d in fix if d <= day)
+    if not known or not a < b: return None
+    last = fix[known[-1]]; mp = sorted((f"{k[:4]}-{k[4:6]}-{k[6:]}", v[0]) for k, v in rows.get("FEMP", {}).items()); fut = []
+    for (s, px), (e, _) in zip(mp, mp[1:]):
+        n = (D(e) - D(s)).days
+        if D(s) > T: fut.append((D(s), D(e), round(360 * (math.exp(math.log(1 + (100 - px) / 100 * n / 360) / n) - 1) * 100, 4)))
+    if not fut or b > fut[-1][1]: return None
+    total = 0.0; d = a
+    while d < b:
+        if d <= D(known[-1]):
+            x = d
+            while x.isoformat() not in fix and x.isoformat() >= known[0]: x -= dt.timedelta(days=1)
+            r = fix.get(x.isoformat(), last)
+        else:
+            r = last
+            for s, e, v in fut:
+                if s <= d: r = v
+        total += math.log1p(r / 36000); d += dt.timedelta(days=1)
+    return math.expm1(total) * 36000 / (b - a).days
+
+
 def one_day(day, rows, fix, sigma, yields):
     """rows = {product: {yyyymmdd: (settle, volume, open interest)}} -> figures of that settlement date."""
     T = D(day); known = sorted(d for d in fix if d <= day); last = fix[known[-1]]
@@ -74,7 +99,7 @@ def one_day(day, rows, fix, sigma, yields):
             if ldf(pay[-1]) is None: continue
             ann = sum((b - a).days / 360 * math.exp(ldf(b)) for a, b in zip([T] + pay, pay))
             ois[n] = (1 - math.exp(ldf(pay[-1]))) / ann * 100
-    spr = {(c, t): (ser[day] - ois[t]) * 100 for (c, t), ser in yields.items() if t in ois and day in ser}
+    spr = {(c, t): (ser[day] - ois[t] * 365 / 360) * 100 for (c, t), ser in yields.items() if t in ois and day in ser}        # swap rate on the bond basis
     money = {}                             # simple rates of one year and less: the path while it is known, the chain beyond
     for m in (1, 3, 6, 9, 12):
         e = later(T, m); n = (e - T).days

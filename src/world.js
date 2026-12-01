@@ -1,18 +1,19 @@
   // ===================================================================== 7.10 other markets and the euro area curves of the ECB
-  // Two optional data files. data/world.json (pipeline/world.py): benchmark yields of Finland, the United States, the United Kingdom and Japan,
-  // with the German yields of the same source. data/eacurve.json (pipeline/eacurve.py): par yields and forward rates of the two ECB curves.
+  // Two optional data files. data/world.json (pipeline/world.py): benchmark yields at the close of France, Finland, the United States, the United Kingdom
+  // and Japan, with the German yields of the same source. France also has its TEC indices in the main file: its ids here end in _RB and its names in "close". data/eacurve.json (pipeline/eacurve.py): par yields and forward rates of the two ECB curves.
   // Their structures join the universe (categories 'world' and 'euro'): the RV screen, the builder and the backtests treat them like any other.
-  const WORLD = ['FI', 'US', 'GB', 'JP'];
+  const WORLD = ['FR', 'FI', 'US', 'GB', 'JP'], wSuffix = id => (id.endsWith('_RB') ? '_RB' : ''), wClose = id => (id.endsWith('_RB') ? ' close' : '');
+  const wId = (c, t) => { const s = ((DATA.world && DATA.world.series) || []).find(x => x.country === c && x.tenor === t); return s ? s.id : `${c}_${t}Y`; };
   function worldStructures(W) {
     const out = [], refs = {};
     for (const r of (W && W.refs) || []) refs[r.id] = r;
     for (const s of (W && W.series) || []) {
       const src = W.sources ? [W.sources[0]] : ['riksbank_world'];
-      out.push({ id: s.id, cat: 'world', level: true, country: s.country, tenor: s.tenor, name: `${s.country} ${s.tenor}Y`, unit: 'pct', decimals: 3, dates: s.dates, values: s.values, src, long: `${s.name}: benchmark government bond yield` });
+      out.push({ id: s.id, cat: 'world', level: true, country: s.country, tenor: s.tenor, name: `${s.country} ${s.tenor}Y${wClose(s.id)}`, unit: 'pct', decimals: 3, dates: s.dates, values: s.values, src, long: `${s.name}: benchmark government bond yield at the close` });
       const ref = refs[s.ref]; if (!ref) continue;
       const j = join([s, ref], (a, b) => (a - b) * 100);
-      if (j.values.length > 1) out.push({ id: `${s.country}-DE_${s.tenor}Y`, cat: 'world', country: s.country, tenor: s.tenor, name: `${s.country}${DASH}DE ${s.tenor}Y`, unit: 'bp', ...j, src,
-        long: `${COUNTRIES[s.country]} ${s.tenor}Y minus Germany ${s.tenor}Y: benchmark yields of one source` });
+      if (j.values.length > 1) out.push({ id: `${s.country}-DE_${s.tenor}Y${wSuffix(s.id)}`, cat: 'world', country: s.country, tenor: s.tenor, name: `${s.country}${DASH}DE ${s.tenor}Y${wClose(s.id)}`, unit: 'bp', ...j, src,
+        long: `${COUNTRIES[s.country]} ${s.tenor}Y minus Germany ${s.tenor}Y: benchmark yields of one source, both at the close` });
     }
     return out;
   }
@@ -37,27 +38,31 @@
   function panelWorld() {
     const W = DATA.world; if (!W || !(W.series || []).length) return null;
     const n = WINDOWS[S.win], none = () => h('td', { class: 'muted' }, DASH), chg = (u, k, w) => (u && u.values.length > k ? heatCell(bp(change(u, k)), change(u, k), HEAT_BP[w]) : none());
-    const rows = WORLD.map(c => ({ c, y5: inst(`${c}_5Y`), y10: inst(`${c}_10Y`), s10: inst(`${c}-DE_10Y`), s5: inst(`${c}-DE_5Y`), ck: (W.checks || []).find(k => k.id === `${c}_10Y`) })).filter(r => r.y10);
+    const rows = WORLD.map(c => { const i5 = wId(c, 5), i10 = wId(c, 10); return { c, y5: inst(i5), y10: inst(i10), s10: inst(`${c}-DE_10Y${wSuffix(i10)}`), s5: inst(`${c}-DE_5Y${wSuffix(i5)}`), ck: (W.checks || []).find(k => k.id === i10) }; })
+      .filter(r => r.y10 && r.y10.cat === 'world');
     if (!rows.length) return null;
-    const late = u => (u && u.dates[u.dates.length - 1] < W.asof ? h('span', { class: 'muted' }, ' ' + fShort(parseD(u.dates[u.dates.length - 1]))) : null);
+    const end = u => u.dates[u.dates.length - 1], late = u => (u && end(u) < W.asof ? h('span', { class: 'muted' }, ' ' + fShort(parseD(end(u)))) : null);
+    // a spread stops on the last day both legs have: when that is not the day of the yield beside it, the cell carries its own date
+    const older = (u, ref) => (u && ref && end(u) !== end(ref) ? h('span', { class: 'muted lag', title: 'Last day with both yields: ' + day(end(u)) }, ' ' + fShort(parseD(end(u)))) : null);
     const table = h('div', { class: 'scroll' }, h('table', { class: 't' },
-      h('thead', null, h('tr', null, ['Market', '10Y', '1D bp', '1W bp', '1M bp', '10Y to Germany', '1D bp', '1W bp', 'Z ' + S.win, 'Percentile', '5Y', '1D bp', '5Y to Germany', 'Official 10Y, gap'].map(c => h('th', null, c)))),
+      h('thead', null, h('tr', null, ['Market', '10Y', '1D bp', '1W bp', '1M bp', '10Y to Germany', '1D bp', '1W bp', 'Z ' + S.win, 'Percentile', '5Y', '1D bp', '5Y to Germany', 'Yardstick 10Y, gap'].map(c => h('th', null, c)))),
       h('tbody', null, rows.map(r => { const st = r.s10 ? stats(r.s10, n) : null;
         return h('tr', r.s10 ? { class: 'click', onclick: () => go('rv', { rvSel: r.s10.id, rvCat: 'all' }) } : null,
           h('td', null, h('span', { class: 'name' }, r.c), ' ', h('span', { class: 'muted' }, COUNTRIES[r.c]), late(r.y10)),
           h('td', { class: 'lvl' }, level(r.y10) + ' %'), chg(r.y10, 1, '1D'), chg(r.y10, 5, '1W'), chg(r.y10, 21, '1M'),
-          r.s10 ? h('td', { class: 'lvl' }, level(r.s10) + ' bp') : none(), chg(r.s10, 1, '1D'), chg(r.s10, 5, '1W'),
+          r.s10 ? h('td', { class: 'lvl' }, level(r.s10) + ' bp', older(r.s10, r.y10)) : none(), chg(r.s10, 1, '1D'), chg(r.s10, 5, '1W'),
           h('td', null, st && Number.isFinite(st.z) ? zChip(st.z) : DASH), h('td', null, st ? num(st.pct, 0) : DASH),
-          r.y5 ? h('td', null, level(r.y5) + ' %') : none(), chg(r.y5, 1, '1D'), r.s5 ? h('td', null, level(r.s5) + ' bp') : none(),
+          r.y5 ? h('td', null, level(r.y5) + ' %') : none(), chg(r.y5, 1, '1D'), r.s5 ? h('td', null, level(r.s5) + ' bp', older(r.s5, r.y5)) : none(),
           r.ck ? h('td', { class: 'muted', title: `Riksbank minus the ${r.ck.against}: ${num(r.ck.mean_bp, 1, true)} bp on average and ${num(r.ck.max_bp, 1)} bp at most over ${r.ck.days} days, to ${day(r.ck.last)}` },
             `${num(r.ck.official, 3)} %, ${num(r.ck.last_bp, 1, true)} bp`) : none()); }))));
     const ck = (W.checks || []).filter(k => k.id.endsWith('_10Y'));
-    return panel({ id: 'p-world', span: 's12', title: 'Other markets', sub: `benchmark yields, ${day(W.asof)}`,
+    return panel({ id: 'p-world', span: 's12', title: 'Benchmark yields at the close', sub: `France and other markets, ${day(W.asof)}`,
       tools: csvButton('other_markets', () => { const us = rows.flatMap(r => [r.y5, r.y10, r.s5, r.s10].filter(Boolean)), days = [...new Set(us.flatMap(u => u.dates))].sort().reverse();
         const maps = us.map(u => ({ m: new Map(u.dates.map((d, i) => [d, u.values[i]])), dec: u.unit === 'bp' ? 1 : 4 }));
         return { head: ['date', ...us.map(u => u.id + (u.unit === 'bp' ? '_bp' : '_pct'))], rows: days.map(d => [d, ...maps.map(({ m, dec }) => { const v = m.get(d); return v == null ? '' : +v.toFixed(dec); })]) }; }),
-      foot: `Spread to Germany: against the German benchmark yield of the same source, so both legs are built the same way; z-score and percentile over ${S.win}. A row opens the 10-year spread in the RV screen. `
-        + (ck.length ? `Official 10Y, gap: the official yield of the latest common day (${ck.map(k => k.against.replace(/^(par|constant-maturity) yield of the /, '')).join(', ')}) and how far the Riksbank figure stands from it. ` : '')
+      foot: `Spread to Germany: against the German benchmark yield of the same source, so both legs are built the same way and taken at the close; z-score and percentile over ${S.win}. A row opens the 10-year spread in the RV screen. `
+        + (rows.some(r => r.c === 'FR') ? 'France: the closing level of the benchmark bond; the main tables use its TEC index, taken at 11:00, against the German midday curve. The two French spreads differ by a few basis points for that reason. ' : '')
+        + (ck.length ? `Yardstick 10Y, gap: the figure of another publisher on the latest common day (${[...new Set(ck.map(k => k.against.replace(/^(par|constant-maturity) yield of the /, '').replace(/ \(taken at 11:00\)$/, '')))].join(', ')}) and how far the Riksbank figure stands from it. ` : '')
         + 'Benchmark bonds, not fitted curves; each market keeps its own compounding convention. ' + sourceLine(W.sources || ['riksbank_world']) }, table);
   }
 
@@ -85,7 +90,7 @@
     const fwd = h('div', { class: 'scroll' }, h('table', { class: 't' },
       h('thead', null, h('tr', null, ['Forward rate', 'AAA', '1D bp', '1M bp', 'All issuers', '1D bp', '1M bp'].map(c => h('th', null, c)))),
       h('tbody', null, fw.map(f => { const x = c => ({ unit: 'pct', dates: c.dates, values: c.forward[f] }), a = x(A), b = x(B);
-        return h('tr', null, h('td', null, h('span', { class: 'name' }, f.toLowerCase()), ' ', h('span', { class: 'muted' }, `${f.split('Y')[1]} years in ${f.split('Y')[0]}`)),
+        return h('tr', null, h('td', null, h('span', { class: 'name' }, f.toLowerCase()), ' ', h('span', { class: 'muted' }, (([a, b]) => `${b} year${b === '1' ? '' : 's'} starting in ${a} year${a === '1' ? '' : 's'}`)(f.split('Y')))),
           h('td', { class: 'lvl' }, num(a.values[L], 3) + ' %'), chg(a, 1, '1D'), chg(a, 21, '1M'), h('td', { class: 'lvl' }, num(b.values[b.values.length - 1], 3) + ' %'), chg(b, 1, '1D'), chg(b, 21, '1M')); }))));
     const range = RANGES[S.range], shade = i => d3.interpolateRgb(COL.ink3, COL.ink)([0, .35, .7, 1][i] ?? 1);          // one neutral hue, lighter with maturity
     const spreadS = rows.map((r, i) => ({ ...tail(r.s, range), name: r.s.name, short: r.t + 'Y', color: shade(i) }));

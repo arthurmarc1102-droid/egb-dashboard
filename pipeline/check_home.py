@@ -53,8 +53,11 @@ for c in ORDER:
 for c in ORDER:
     if c != "DE":
         for a, b in SLOPES:
-            if all(k in Y.get(c, {}) for k in (a, b)) and de(c, a) is not None and de(c, b) is not None:
-                ds, v = joined([y(c, a), y(c, b), de(c, a), de(c, b)], lambda ca, cb, ra, rb: ((cb - ca) - (rb - ra)) * 100); add(id=f"{c}-DE_{a}s{b}s", name=f"{c}{DASH}DE {a}s{b}s box", cat="box", country=c, legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
+            if not all(k in Y.get(c, {}) for k in (a, b)): continue
+            # the two German legs of a box come from one source: the country's own German yields when both maturities name one, else the German curve for both
+            own = (c, a) in REF_OF and (c, b) in REF_OF; ga, gb = (de(c, a), de(c, b)) if own else (Y["DE"].get(a, (None,))[0], Y["DE"].get(b, (None,))[0])
+            if ga is not None and gb is not None:
+                ds, v = joined([y(c, a), y(c, b), ga, gb], lambda ca, cb, ra, rb: ((cb - ca) - (rb - ra)) * 100); add(id=f"{c}-DE_{a}s{b}s", name=f"{c}{DASH}DE {a}s{b}s box", cat="box", country=c, legs=f"{a}s{b}s", unit="bp", dates=ds, values=v)
 # ---- forward yields implied by the bond futures and their spreads, for the contract month the data file names as active.
 # Only a future with at least 10,000 contracts of open interest in that month gives structures; a spread needs both of its legs.
 FUTY = (("FGBS", "DE", "Schatz", None), ("FGBM", "DE", "Bobl", None), ("FGBL", "DE", "Bund", None), ("FGBX", "DE", "Buxl", None), ("FOAT", "FR", "OAT", "FGBL"),
@@ -88,7 +91,7 @@ if os.path.exists(_sp):
     _H = json.load(open(_sp)).get("history") or {}
     for k, arr in (_H.get("spreads") or {}).items():
         c, t = k.split("_"); pts = [(d, v) for d, v in zip(_H["dates"], arr) if v is not None]
-        add(id=f"SS_{c}_{t}Y", name=f"{c} {t}Y swap spread", cat="swap", country=c, unit="bp", dates=[d for d, _ in pts], values=[v for _, v in pts])
+        add(id=f"SS_{c}_{t}Y", name=f"{c} {t}Y to swap", cat="swap", country=c, unit="bp", dates=[d for d, _ in pts], values=[v for _, v in pts])
 # treasury bills against the swap curve, when their file exists: one spread per bill, on the dates that have one
 _bp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "bills.json")
 if os.path.exists(_bp):
@@ -120,9 +123,10 @@ _wp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "world.json")
 if os.path.exists(_wp):
     _W = json.load(open(_wp)); _refs = {r["id"]: dict(zip(r["dates"], r["values"])) for r in _W.get("refs", [])}
     for s in _W.get("series", []):
-        add(id=s["id"], name=f"{s['country']} {s['tenor']}Y", cat="world", level=True, country=s["country"], tenor=s["tenor"], unit="pct", dec=3, dates=s["dates"], values=s["values"])
+        sfx, cl = ("_RB", " close") if s["id"].endswith("_RB") else ("", "")          # a country that also has series in the main file (France)
+        add(id=s["id"], name=f"{s['country']} {s['tenor']}Y{cl}", cat="world", level=True, country=s["country"], tenor=s["tenor"], unit="pct", dec=3, dates=s["dates"], values=s["values"])
         if s.get("ref") in _refs:
-            ds, v = joined([dict(zip(s["dates"], s["values"])), _refs[s["ref"]]], lambda p, q: (p - q) * 100); add(id=f"{s['country']}-DE_{s['tenor']}Y", name=f"{s['country']}{DASH}DE {s['tenor']}Y", cat="world", country=s["country"], tenor=s["tenor"], unit="bp", dates=ds, values=v)
+            ds, v = joined([dict(zip(s["dates"], s["values"])), _refs[s["ref"]]], lambda p, q: (p - q) * 100); add(id=f"{s['country']}-DE_{s['tenor']}Y{sfx}", name=f"{s['country']}{DASH}DE {s['tenor']}Y{cl}", cat="world", country=s["country"], tenor=s["tenor"], unit="bp", dates=ds, values=v)
 BY = {u["id"]: u for u in U}
 CLOSE = max(u["dates"][-1] for u in U if u["cat"] == "outright")
 SEL = [c for c in P["countries"] if any(u["country"] == c and u["cat"] == "outright" for u in U)]
@@ -175,8 +179,9 @@ def future_sentence():
     if not p or not p["contracts"]: return None
     c0 = next((c for c in p["contracts"] if F.get("active") and c["expiry"].startswith(F["active"])), p["contracts"][0])       # the contract month followed
     ctd = next((b for b in c0.get("basket", []) if b.get("ctd")), None)
-    return (f"Bund future {c0['label']} settled at {num(c0['settle'], 2)}"
-            + (f"; cheapest to deliver {num(ctd['coupon'], 2)}% {dt.date.fromisoformat(ctd['maturity']).strftime('%b %Y')}, implied repo {num(ctd['implied_repo'], 2)} %" if ctd else "")
+    H = c0.get("implied") or {}; y = H["yield"][-1] if H.get("dates") and H["dates"][-1] == F.get("asof") else None
+    return (f"Bund future {c0['label']} settled at {num(c0['settle'], 2)}" + (f", implied yield {num(y, 3)} %" if y is not None else "")
+            + (f"; cheapest to deliver {num(ctd['coupon'], 2)}% {dt.date.fromisoformat(ctd['maturity']).strftime('%b %Y')}" if ctd else "")
             + (f" (settlement of {short(F['asof'])})" if F.get("asof") and F["asof"] != CLOSE else "") + ".")
 
 # ---- largest moves: one row per family, then the five largest

@@ -124,7 +124,7 @@
       drawable.length
         ? chartPanel({ id: 'p-opt-hist', span: 's5', title: 'At the money through time', sub: `${OPT_SHORT[sel.code] || sel.code} options, ${bpUnit ? 'yield vol in bp a year' : 'in % a year'}`,
             tools: seg([['price', 'Price vol'], ['bp', 'Yield vol']], bpUnit ? 'bp' : 'price', v => set({ optUnit: v }), 'Unit'),
-            draw: host => lineChart(host, { series: drawable, decimals: bpUnit ? 1 : 2, unit: bpUnit ? 'bp' : '%', height: 280, label: `At-the-money implied volatility of ${sel.name}, one line per expiry` }),
+            draw: host => lineChart(host, { series: drawable, gapDays: 7, decimals: bpUnit ? 1 : 2, unit: bpUnit ? 'bp' : '%', height: 280, label: `At-the-money implied volatility of ${sel.name}, one line per expiry` }),
             table: () => seriesTable(drawable, bpUnit ? 1 : 2), csvName: 'options_atm_history_' + sel.code,
             foot: `One line per expiry, never spliced: an expiry is followed from its own settlement prices${since ? ', archived since ' + day(since) : ''}. Expiries closer than five days are left out.` })
         : panel({ id: 'p-opt-hist', span: 's5', title: 'At the money through time', sub: OPT_SHORT[sel.code] || sel.code },

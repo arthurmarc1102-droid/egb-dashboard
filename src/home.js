@@ -62,8 +62,8 @@
   function futureSentence() {
     const F = DATA.futures, p = F && F.products && F.products.find(x => x.code === 'FGBL'); if (!p || !p.contracts.length) return null;
     const c0 = (F.active && p.contracts.find(x => x.expiry.startsWith(F.active))) || p.contracts[0];          // the contract month followed: the one with the larger open interest
-    const ctd = (c0.basket || []).find(x => x.ctd);
-    return `Bund future ${c0.label} settled at ${num(c0.settle, 2)}` + (ctd ? `; cheapest to deliver ${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}, implied repo ${num(ctd.implied_repo, 2)} %` : '') +
+    const ctd = (c0.basket || []).find(x => x.ctd), H = c0.implied, L = H ? H.dates.length - 1 : -1, y = L >= 0 && H.dates[L] === F.asof ? H.yield[L] : null;
+    return `Bund future ${c0.label} settled at ${num(c0.settle, 2)}` + (y != null ? `, implied yield ${num(y, 3)} %` : '') + (ctd ? `; cheapest to deliver ${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}` : '') +
       (F.asof && F.asof !== lastDate() ? ` (settlement of ${fShort(parseD(F.asof))})` : '') + '.';
   }
 
@@ -125,7 +125,7 @@
   function panelMovers(span) {
     const n = WINDOWS[S.win], list = movers(n, 5);
     return panel({ id: 'p-movers', span, title: 'Largest moves of the day', sub: `the biggest in each family, against its usual daily move`,
-      foot: `Families: a country's 2, 5, 10 and 30-year yields, its spreads to Germany, its slopes, its futures-implied spreads. Std dev = 1-day change divided by the standard deviation of the last ${n} daily changes. Butterflies and boxes are left out because German yields are published to the basis point.` },
+      foot: `Families: a country's 2, 5, 10 and 30-year yields, its spreads to Germany, its slopes, its futures-implied spreads. Std dev = 1-day change divided by the standard deviation of the last ${n} daily changes. Butterflies and boxes are left out: the Spanish, Belgian and Portuguese curves are published to the basis point, the size of a usual daily move of a butterfly.` },
       list.length ? h('div', { class: 'scroll' }, h('table', { class: 't' },
         h('thead', null, h('tr', null, ['Structure', 'Level', '1D bp', 'Std dev'].map(x => h('th', null, x)))),
         h('tbody', null, list.map(({ u, m }) => h('tr', { class: 'click', onclick: () => go('rv', { rvSel: u.id, rvCat: 'all' }) },
@@ -163,8 +163,10 @@
     const table = h('table', { class: 't ladder-t', style: `width:${W}px` }, h('colgroup', null, h('col', { style: `width:${lab}px` }), tenors.map(() => h('col'))),
       h('thead', null, h('tr', null, h('th', null, 'Maturity'), tenors.map((t, i) => keep(i, h('th', null, t + 'Y'))))),
       h('tbody', null, rows.map(r => [
-        h('tr', { class: 'lv' }, h('td', null, narrow ? ctry(r.c) : ctryRow(r.c)), r.p.map((p, i) => keep(i, p ? h('td', { class: 'lvl' }, level(p.u)) : h('td', { class: 'muted' }, DASH)))),
-        h('tr', { class: 'chg' }, h('td', { class: 'muted' }, S.horizon + ', bp'), r.p.map((p, i) => keep(i, p ? heatCell(bp(p.d), p.d, HEAT_BP[S.horizon]) : h('td', { class: 'muted' }, DASH))))])));
+        h('tr', { class: 'lv' }, h('td', null, ctry(r.c, !narrow)), r.p.map((p, i) => keep(i, p ? h('td', { class: 'lvl' }, level(p.u)) : h('td', { class: 'muted' }, DASH)))),
+        // a country whose last value is older than the page date says so on its second line, where there is room for it
+        h('tr', { class: 'chg' }, h('td', { class: 'muted' }, (() => { const d = lagCtry(r.c); return d ? (narrow ? fShort(parseD(d)) : `${S.horizon}, bp, to ${fShort(parseD(d))}`) : S.horizon + ', bp'; })()),
+          r.p.map((p, i) => keep(i, p ? heatCell(bp(p.d), p.d, HEAT_BP[S.horizon]) : h('td', { class: 'muted' }, DASH))))])));
     host.append(table);
     const tip = tooltip(host); let cur = -1;
     function on(i, withTip) {
@@ -196,14 +198,15 @@
     // the contract month followed (larger open interest in the Bund), for the futures the market holds: a thin contract is on the futures screen only
     const pick = p => (F.active && p.contracts.find(x => x.expiry.startsWith(F.active))) || p.contracts[0];
     const list = F.products.filter(p => p.contracts.length).map(p => ({ p, c: pick(p) })).filter(x => x.c.open_interest >= FIRM_OI);
-    const rows = list.map(({ p, c }) => { const ctd = (c.basket || []).find(x => x.ctd), H = c.implied, L = H ? H.yield.length - 1 : -1, d1 = L > 0 && H.dates[L] === F.asof ? (H.yield[L] - H.yield[L - 1]) * 100 : NaN;
+    const rolled = p => { const R = p.roll, i = R ? R.dates.length - 1 : -1, s = i >= 0 ? R.front_oi[i] + R.next_oi[i] : 0; return s > 0 && R.dates[i] === F.asof ? 100 * R.next_oi[i] / s : NaN; };
+    const rows = list.map(({ p, c }) => { const ctd = (c.basket || []).find(x => x.ctd), H = c.implied, L = H ? H.yield.length - 1 : -1, d1 = L > 0 && H.dates[L] === F.asof ? (H.yield[L] - H.yield[L - 1]) * 100 : NaN, r = rolled(p);
       return h('tr', { class: 'click', onclick: () => go('futures', { futSel: p.code + ' ' + c.label }) }, h('td', null, h('span', { class: 'name' }, p.name), ' ', h('span', { class: 'muted' }, c.label)),
         h('td', { class: 'lvl' }, num(c.settle, HALF_TICK.includes(p.code) ? 3 : 2)), h('td', null, L >= 0 && H.dates[L] === F.asof ? num(H.yield[L], 3) + ' %' : DASH),
         Number.isFinite(d1) ? heatCell(bp(d1), d1, HEAT_BP['1D']) : h('td', { class: 'muted' }, DASH),
-        h('td', null, ctd ? `${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}` : DASH), h('td', null, ctd ? num(ctd.implied_repo, 2) + ' %' : DASH), h('td', null, ctd ? num(ctd.net_basis, 3) : DASH)); });
+        h('td', null, ctd ? `${num(ctd.coupon, 2)}% ${fMonY(parseD(ctd.maturity))}` : DASH), h('td', null, Number.isFinite(r) ? num(r, 1) + ' %' : DASH)); });
     return panel({ id: 'p-fut-mini', span, title: 'Bond futures', sub: F.asof ? 'Eurex settlement, ' + day(F.asof) : null, tools: h('a', { href: '#futures' }, 'Baskets, basis and roll'),
-      foot: 'Implied yield = lowest forward yield of the deliverable bonds at the invoice price. Cheapest to deliver = highest implied repo, for the German contracts only (no free price by bond elsewhere). Basis is indicative: bond prices are midday reference prices, futures settle at 17:15 CET.' },
-      h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Contract', 'Settle', 'Implied yield', '1D bp', 'Cheapest to deliver', 'Implied repo', 'Net basis'].map(x => h('th', null, x)))), h('tbody', null, rows))));
+      foot: 'Implied yield = lowest forward yield of the deliverable bonds at the invoice price. Cheapest to deliver: for the German contracts only (no free price by bond elsewhere). Rolled = share of the open interest of the first two months held in the second.' },
+      h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', null, h('tr', null, ['Contract', 'Settle', 'Implied yield', '1D bp', 'Cheapest to deliver', 'Rolled'].map(x => h('th', null, x)))), h('tbody', null, rows))));
   }
   function panelResultsMini(span) {
     const A = DATA.auctions, res = A ? (A.results || []).filter(a => shown(a.country)).slice(0, 4) : [];
@@ -233,6 +236,6 @@
       h('h2', { class: 'kicker' }, 'Daily note, ' + fDow(parseD(lastDate()))),
       h('p', { class: 'headline' }, nb(closeSentence(focus) || `${COUNTRIES[focus]}: not enough history to describe the day.`)),
       h('dl', { class: 'lines' }, lines.map(([k, label, text]) => [h('dt', null, label), h('dd', { 'data-k': k }, nb(text))])),
-      h('p', { class: 'by' }, 'Written by the page from the data at each load. Moves run from one official daily fixing to the next, not from close to close. This is not a forecast or a recommendation.'));
+      h('p', { class: 'by' }, 'Written by the page from the data at each load. Moves run from one daily fixing to the next, not from close to close. This is not a forecast or a recommendation.'));
     return h('div', { class: 'grid' }, note, panelLadder('s7'), panelMovers('s4'), panelExtremes('s4', 6), panelNext('s4'), panelFuturesMini('s8'), panelResultsMini('s6'), panelHeadlines('s6'));
   }

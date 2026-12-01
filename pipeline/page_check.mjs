@@ -41,6 +41,12 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     if (!n) errors.push(`${vp.width}px ${t}: no panel`);
     if (await page.$('#p-error')) errors.push(`${vp.width}px ${t}: the screen could not be drawn`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (wide > 2) errors.push(`${vp.width}px ${t}: page wider than the screen by ${wide}px`);
+    // on a desktop a table must fit its panel: a few pixels can come from the typeface that loaded and are only reported, a table far wider than its panel is a broken layout
+    if (vp.width === 1440) {
+      const inner = await page.$$eval('#view .scroll', ss => ss.map(s => ({ d: s.scrollWidth - s.clientWidth, id: (s.closest('.panel') || {}).id || '?' })).filter(x => x.d > 2));
+      if (inner.length) out.push(`1440px ${t}: table wider than its panel: ${inner.map(x => `#${x.id} by ${x.d}px`).join(', ')}`);
+      for (const x of inner) if (x.d > 120) errors.push(`1440px ${t}: the table of #${x.id} is ${x.d}px wider than its panel`);
+    }
   }
   const bar = await page.$eval('#spaces', e => getComputedStyle(e).position);
   check(vp.width > 900 ? bar !== 'fixed' : bar === 'fixed', `${vp.width}px: spaces ${vp.width > 900 ? 'in the masthead' : 'in a bar at the bottom of the screen'}`);
@@ -131,7 +137,7 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   check(await wide() <= 2, `${w}: no sideways overflow with the basis history (${await wide()}px)`);
   const [dl] = await Promise.all([fp.waitForEvent('download', { timeout: 5000 }).catch(() => null), fp.click('#p-fut-hist button:has-text("CSV")')]);
   const rowsCsv = dl ? fs.readFileSync(await dl.path(), 'utf8').split('\n') : [];
-  check(rowsCsv.length === pick.dates + 1 && rowsCsv[0] === 'date,settle,ctd_isin,ctd,gross_basis,net_basis,implied_repo_pct,bonds_priced,basket', `${w}: CSV of the basis history, ${rowsCsv.length - 1} rows`);
+  check(rowsCsv.length === pick.dates + 1 && rowsCsv[0] === 'date,settle,ctd_isin,ctd,gross_basis,net_basis,implied_repo_pct,financing_rate_pct,bonds_priced,basket', `${w}: CSV of the basis history, ${rowsCsv.length - 1} rows`);
   await fp.click('#p-fut-hist button:has-text("Table")'); await fp.waitForTimeout(400);
   const trs = await fp.$$eval('#p-fut-hist .scroll tbody tr', r => r.length);
   check(trs === pick.dates && await wide() <= 2, `${w}: table twin of the basis history, ${trs} rows inside its scroll container`);
@@ -296,7 +302,7 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
     check(br.length === BILLS.rows.length && !bb.length, `${w}: ${br.length} bills, yield and swap rate equal to the data file, their difference equal to a second calculation${bb.length ? ': ' + bb.slice(0, 3).join('; ') : ''}`);
     check((await sp.$$eval('#p-stir-billchart svg', x => x.length)) === 1, `${w}: history of the bill spreads drawn`);
   } else out.push(`${w}: no bills file, its panel is hidden and its checks are skipped`);
-  for (const b of ['ECB periods', 'Swap spreads', 'Swap rates']) { await sp.click(`#p-stir-hist button:has-text("${b}")`); await sp.waitForTimeout(300); }
+  for (const b of ['ECB periods', 'Yield minus swap', 'Swap rates']) { await sp.click(`#p-stir-hist button:has-text("${b}")`); await sp.waitForTimeout(300); }
   check((await sp.$$eval('#p-stir-hist svg, #p-stir-hist .empty', x => x.length)) === 1, `${w}: history panel answers to its three views`);
   const [dl] = await Promise.all([sp.waitForEvent('download', { timeout: 5000 }).catch(() => null), sp.click('#p-stir-strip button:has-text("CSV")')]);
   const csv = dl ? fs.readFileSync(await dl.path(), 'utf8').trim().split('\n') : [];
@@ -317,8 +323,11 @@ if (hasWorld || hasEa) for (const vp of [{ width: 1440, height: 900 }, { width: 
   await wp.goto('http://localhost:8765/'); await wp.waitForSelector('#spaces button', { timeout: 20000 }); await wp.waitForTimeout(500);
   if (hasWorld) {
     const w = vp.width + 'px other markets'; await nav(wp, 'monitor'); await wp.waitForSelector('#p-world');
-    const rows = await cells('#p-world'), want = ['FI', 'US', 'GB', 'JP'].map(c => WLD.series.find(s => s.id === c + '_10Y')).filter(Boolean), bad = [];
-    want.forEach((s, i) => { const c = rows[i] || [], ref = WLD.refs.find(r => r.id === s.ref), sp = fx(lastCommon(s, ref, (a, b) => (a - b) * 100), 1) + ' bp';
+    const rows = await cells('#p-world'), want = ['FR', 'FI', 'US', 'GB', 'JP'].map(c => WLD.series.find(s => s.country === c && s.tenor === 10)).filter(Boolean), bad = [];
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], short = d => `${d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
+    const lastDay = (a, b) => { const sb = new Set(b.dates); for (let i = a.dates.length - 1; i >= 0; i--) if (sb.has(a.dates[i])) return a.dates[i]; return ''; };
+    // the spread carries its own date when it stops before the yield beside it (the German leg of the source can be a day behind)
+    want.forEach((s, i) => { const c = rows[i] || [], ref = WLD.refs.find(r => r.id === s.ref), dsp = lastDay(s, ref), sp = fx(lastCommon(s, ref, (a, b) => (a - b) * 100), 1) + ' bp' + (dsp !== s.dates[s.dates.length - 1] ? ' ' + short(dsp) : '');
       if (!(c[0] || '').startsWith(s.country) || c[1] !== fx(s.values[s.values.length - 1], 3) + ' %' || c[5] !== sp) bad.push(`${s.id}: page ${c[1]} and ${c[5]}, file ${s.values[s.values.length - 1]} and ${sp}`); });
     check(rows.length === want.length && !bad.length, `${w}: ${rows.length} markets, 10-year yield equal to the data file and spread to Germany equal to a second calculation${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
     const wide = await wp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -31,7 +31,7 @@ def carry_per_day(c, t):
         j = bisect.bisect_right(EST_D, d) - 1; s = next((x for x in shorter if d in Y[c][x]), None)
         if j < 0 or s is None: continue
         yd = y / 100; D = (1 - (1 + yd) ** -t) / yd if yd > 1e-9 else t        # par bond paying once a year; maturity when the yield is not positive
-        out[d] = ((y - EST[EST_D[j]]) / D + (y - Y[c][s][d]) / (t - s)) * 100 / 365
+        out[d] = ((y - EST[EST_D[j]] * 365 / 360) / D + (y - Y[c][s][d]) / (t - s)) * 100 / 365        # the overnight rate is quoted on actual/360
     return out
 def structure_carry(legs, ds):
     net = {}
@@ -136,10 +136,19 @@ def fly_weights(ts, vec, a, b, c):
     i, j, k = ts.index(a), ts.index(b), ts.index(c); A = np.array([[vec[i, 0], vec[k, 0]], [vec[i, 1], vec[k, 1]]]); wa, wc = np.linalg.solve(A, [vec[j, 0], vec[j, 1]])
     return 2 * wa, 2 * wc
 
+def funding_to(h):
+    """Funding to a horizon in % on the bond basis: the swap rate against the euro short-term rate of that horizon from the short-rate file
+    next to the market file when it has it, else the latest fixing; both are quoted on actual/360, hence x 365/360."""
+    import os
+    p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "stir.json"); months = round(h * 12)
+    if os.path.exists(p):
+        m = next((x for x in json.load(open(p)).get("money", []) if x["months"] == months), None)
+        if m: return m["rate"] * 365 / 360
+    estr = MM["ESTR"]; return estr[max(estr)] * 365 / 360
 def carry_roll(c, h):
-    estr = MM["ESTR"]; fund = estr[max(estr)]; ts = sorted(Y[c]); y = np.array([Y[c][t][max(Y[c][t])] for t in ts]); out = []
+    fund = funding_to(h); ts = sorted(Y[c]); y = np.array([Y[c][t][max(Y[c][t])] for t in ts]); out = []
     for t, yt in zip(ts, y):
-        yd = yt / 100; D = (1 - (1 + yd) ** -t) / yd; carry = (yt - fund) * 100 * h / D
+        yd = yt / 100; left = t - h; D = (1 - (1 + yd) ** -left) / yd if left > 1e-9 else None; carry = (yt - fund) * 100 * h / D if D else None        # duration left at the horizon
         r = t - h; roll = (yt - np.interp(r, ts, y)) * 100 if ts[0] <= r <= ts[-1] else None
         out.append((t, carry, roll))
     return out
