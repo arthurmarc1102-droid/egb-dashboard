@@ -1,7 +1,7 @@
-Checks of 2026-12-01 21:38 UTC
+Checks of 2026-12-01 22:13 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted and in range; 41 of the daily series fresh
-OK    German par yields: 45375 values within 0.50 bp of the published two decimals; 44902 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp)
-OK    market against the double-read snapshot of 19 Nov 2026: 6723 values, 0 differences
+OK    German par yields: 45225 values within 0.50 bp of the published two decimals; 44752 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 1148 days judged against the German bonds of the day, 10 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
+OK    market against the double-read snapshot of 19 Nov 2026: 6696 values, 0 differences
 OK    futures: 92 basket bonds checked against the Eurex file, gross basis and CTD recomputed
 OK    futures basis: implied repo of 30 bonds within 0.000 point and net basis within 0.0001 of a second calculation (break-even by bisection, coupon income accumulated day by day from the source's own accrued interest); financing to the delivery day at the overnight path priced by the ECB dated futures, 8 rates recomputed
 OK    futures history: 8 German contracts, 352 dated points, dates sorted and unique, every CTD in its basket, last point equal to the snapshot
@@ -15,7 +15,7 @@ OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods,
 OK    Eurosystem holdings to 2026-10-31: 19 countries over 140 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,137.9 bn, last month -28.8 bn
 OK    other markets to 2026-12-01: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.7 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.0 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.5 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
 OK    euro area curves to 2026-11-30: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.6 bp from the Bundesbank German one on average over 250 days (+2.7 bp on 2026-11-30)
-OK    German bonds against the curve on 2026-12-01: 67 bonds, 250 days; 1632 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.010 bp of the published yield; residual +0.05 bp on average, 2.76 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.4 bp, cheapest Bund 3.25% 04 Jul 2042 +6.1 bp
+OK    German bonds against the curve on 2026-12-01: 67 bonds, 247 days (3 more left out for a poor fit of the curve); 1630 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.009 bp of the published yield; residual +0.05 bp on average, 2.76 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.4 bp, cheapest Bund 3.25% 04 Jul 2042 +6.1 bp
 OK    bills against the swap curve to 2026-11-30: 5 bills, 193 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +7.9 bp, BE_6M +17.2 bp, BE_12M +28.7 bp, ES_6M +9.5 bp, ES_12M +17.1 bp
 OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 164 items
 PAGE  ok   1440px: the page opens on the brief
@@ -74,11 +74,11 @@ PAGE  ok   builder: saved structure listed
 PAGE  ok   builder: preview level −23.2bp
 PAGE  ok   RV screen: custom structure in category Custom
 PAGE  ok   backtest opened on the custom structure (Test fly)
-PAGE  ok   backtest reruns when a rule changes (+80.3bp -> +105.7bp)
-PAGE  ok   backtest scan lists 162 structures
+PAGE  ok   backtest reruns when a rule changes (Total P&L +86.3bp | Per year +7.4bp | Trades 59 | Hit ratio  -> Total P&L +86.3bp | Per year +7.4bp | Trades 151 | Hit ratio)
+PAGE  ok   backtest scan lists 227 structures
 PAGE  ok   backtest: carry switched on (carry shown in the results)
 PAGE  ok   walk-forward: 10 figures, 11 blocks, 1 chart
-PAGE  ok   CSV download of trades (101 rows)
+PAGE  ok   CSV download of trades (96 rows)
 PAGE  ok   custom range 2022: 260 rows, 03 Jan 2022 to 30 Dec 2022
 PAGE  ok   workbench: yields and bp structures on two charts (2)
 PAGE  ok   workbench: change since start on one chart
