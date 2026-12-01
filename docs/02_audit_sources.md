@@ -1,6 +1,6 @@
 # EGB Dashboard — Audit des sources
 
-Audit du 19 novembre 2026 : 6 agents de recherche en parallèle, puis un agent de complément (France, Italie, Espagne) et 5 agents de lecture de données.
+Audit du 19 novembre 2026 : 6 agents de recherche en parallèle, puis un agent de complément (France, Italie, Espagne) et 5 agents de lecture de données. **Complété les 26 novembre et 1er décembre 2026 par de vrais tests de téléchargement sur GitHub : voir la section 6, qui remplace les sections 2 à 5 là où elles se contredisent.**
 
 ## 1. Comment lire cet audit
 
@@ -172,3 +172,55 @@ Le « taux limite » n'est publié que par l'Espagne. L'Italie adjuge à prix un
 - Le résultat de l'adjudication française du 19/11/2026 ; le taux de couverture AFT du 05/11/2026 ; le calendrier italien.
 - L'heure de publication de chaque source.
 - Les cours de compensation des options Eurex.
+
+## 6. Compléments des 26 novembre et 1er décembre 2026 : téléchargements réels
+
+Depuis le 20/11, chaque source est testée par un vrai téléchargement lancé sur GitHub (`pipeline/probe.py`, rapport dans `probe/report.md`). « VÉRIFIÉ » veut dire ici : le fichier a été téléchargé par script et lu par le pipeline.
+
+### 6.1 Sources ajoutées
+
+| Besoin | Source | Adresse ou jeu de données | Historique, fréquence | Conditions | Statut |
+|---|---|---|---|---|---|
+| Belgique, courbe quotidienne | Banque nationale de Belgique | `DF_IROLOBE2` (NBB.Stat, SDMX-CSV) | 1 à 30 ans, quotidien depuis 2015 | réutilisation avec source | VÉRIFIÉ, utilisé |
+| Portugal, quotidien | Banco de Portugal (BPstat) | domaine 26, jeu `690b7b36…` | 2 à 10 ans, quotidien ; fichier rafraîchi chaque semaine | données d'origine LSEG | VÉRIFIÉ, utilisé |
+| Pays-Bas, Finlande, États-Unis, Royaume-Uni, Japon | Sveriges Riksbank (SWEA) | `Observations/{série}/{du}/{au}` ; groupes 99 (5 ans) et 100 (10 ans) | quotidien depuis 1987 ; lu depuis 2015 | données d'origine LSEG ; quelques appels par minute | VÉRIFIÉ, utilisé |
+| Royaume-Uni, série officielle (étalon) | Bank of England | base IADB, séries `IUDSNPY`, `IUDMNPY` | quotidien, environ 2 jours de retard | — | VÉRIFIÉ, sert de contrôle |
+| Japon, série officielle (étalon) | Ministère des Finances | `jgbcme_all.csv`, `jgbcme.csv` | quotidien depuis 1974 | — | VÉRIFIÉ, sert de contrôle |
+| Courbes zone euro | BCE, jeu `YC` | 6 paramètres de Svensson, courbes AAA (`G_N_A`) et tous émetteurs (`G_N_C`) | quotidien depuis septembre 2004, publié le lendemain vers midi | réutilisation libre avec source | VÉRIFIÉ, utilisé |
+| €STR complet | BCE, jeu `EST` | fixing, volume, percentiles, moyennes composées | quotidien depuis octobre 2019 | idem | VÉRIFIÉ, utilisé |
+| Détentions de l'Eurosystème | BCE | `PSPP_breakdown_history.csv`, `PEPP_public_sector_securities_breakdown_history.csv` | mensuel depuis mars 2015 | idem | VÉRIFIÉ, utilisé |
+| Inflation zone euro | Eurostat `prc_hicp_minr` | IPCH hors tabac | mensuel | CC BY 4.0 | VÉRIFIÉ, utilisé |
+| Obligations allemandes indexées | Bundesbank `BBSSY` | prix et rendement réel par ISIN | quotidien | source citée | VÉRIFIÉ, utilisé |
+| Bons du Trésor belges | Banque nationale de Belgique | `DF_IRTRCERT` | 1 à 12 mois, quotidien depuis 2015 | réutilisation avec source | VÉRIFIÉ, utilisé |
+| Bons du Trésor espagnols | Banco de España | table 1.3 (`ead002.csv`), colonnes Letras 6 mois et 1 an | quotidien, 2 jours de retard | mention imposée | VÉRIFIÉ, utilisé |
+| Options sur futures | Eurex | statistiques quotidiennes par prix d'exercice | environ 44 séances | accord écrit de Deutsche Börse (indiqué par Arthur, non vu) | VÉRIFIÉ, utilisé |
+| Futures de taux courts | Eurex | FEMP (datés BCE), FST3 (€STR 3 mois), FEU3 (Euribor 3 mois) | environ 44 séances | idem | VÉRIFIÉ, utilisé |
+| 4 futures obligataires de plus | Eurex | FBTS, FBTM, FBON, FBEU | environ 44 séances | idem | VÉRIFIÉ, utilisé |
+| Actualités | BCE (statistiques, blog), Agence belge de la dette, Fed | flux RSS | continu | titres et liens | VÉRIFIÉ, utilisé |
+
+### 6.2 Sources testées et écartées
+
+| Source | Résultat du test | Décision |
+|---|---|---|
+| OeNB (Autriche), série UDRB | répond, mais moyenne lissée de toutes les maturités (13,85 ans en moyenne) | non chargée : un spread serait biaisé |
+| Banca d'Italia, table quotidienne | autorisation écrite exigée | demande à envoyer (statistiche@bancaditalia.it) |
+| EMMI (Euribor) | conditions relues le 01/12 : données différées gratuites sur son site pour un usage non commercial ; la diffusion, même différée, demande une licence | fixings non affichés ; seuls les futures Euribor Eurex le sont |
+| Trésor américain (courbe au pair) | 404 pour les adresses documentées, depuis GitHub | écarté |
+| Federal Reserve, téléchargement H.15 | réponse vide | écarté |
+| FRED (Fed de Saint-Louis) | répond, mais ses conditions interdisent la lecture par programme hors de son interface avec clé | utilisé une seule fois à la main pour un contrôle ; non automatisé |
+| Banque de Finlande, Trésor finlandais, NTMA et banque centrale d'Irlande, PDMA (Grèce), IGCP (Portugal), OeBFA | pages introuvables ou sans fichier | rien retenu |
+| Banque de Grèce | 403 | non contourné |
+| Bundesbank, liste des séries `BBSSY` (pour les bons allemands) | 400 | bons allemands non couverts |
+| Eurex, future OAT moyen terme (FOAM) | identifiant de statistiques introuvable | non chargé |
+| Flux RSS : AFT, Banque de France (403), MEF, Tesoro, DSTA, OeBFA, IGCP, Commission européenne, ESM, Finanzagentur (404) | absents ou fermés | non retenus |
+| Flux RSS : opérations de marché BCE, Bank of England, Bank of Japan, BRI, Eurostat | répondent, mais trop d'éléments sans rapport | non retenus |
+| TradingView, Trading Economics, Investing, Stooq, Borsa Italiana, BME | conditions : reprise interdite | jamais utilisés comme source ; la presse sert seulement à recouper (voir `04_recoupements.md`) |
+
+### 6.3 Ce qui reste sans source gratuite réutilisable
+
+- Courbe italienne et autrichienne quotidienne par maturité ; Irlande, Finlande (hors 10 ans), Grèce.
+- Prix par obligation hors Allemagne (donc pas de base ni de CTD pour les paniers OAT, BTP, Bono).
+- Swaps et asset swaps cotés ; taux de repo ; volatilités implicites cotées.
+- Obligations indexées françaises et italiennes.
+- Résultats d'adjudication français par script.
+

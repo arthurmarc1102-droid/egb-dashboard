@@ -1,6 +1,6 @@
 # EGB Dashboard — Architecture, plan et journal
 
-Mis à jour le 25 novembre 2026.
+Mis à jour le 1er décembre 2026.
 
 ## 1. Ce qui existe aujourd'hui
 
@@ -8,31 +8,43 @@ Un site public, hébergé gratuitement sur GitHub Pages : https://arthurmarc1102
 
 **Autorisations.** Arthur indique avoir obtenu les autorisations écrites d'Euronext Paris (indices TEC) et de Deutsche Börse (Eurex). Ces accords n'ont pas été vus par Claude : leurs conditions exactes (mention à afficher, délai, périmètre) restent à reporter sur la page.
 
-Depuis la refonte du 25/11/2026, la page s'ouvre sur le **Brief** et range 13 écrans dans 5 espaces, en anglais :
+Au 1er décembre 2026, la page s'ouvre sur le **Brief** et range **17 écrans dans 5 espaces**, en anglais :
 
 | Espace | Écrans | Contenu |
 |---|---|---|
-| Brief | Brief | Note du jour écrite par la page à partir des données, courbes au dernier fixing avec leur tableau, plus forts mouvements, z-scores extrêmes, prochains événements, futures, dernières adjudications, titres |
-| Markets | Monitor, Curves, Rates | Taux et variations par pays, spreads, pentes, historiques par maturité, €STR et taux directeurs BCE |
-| Relative value | RV screen, Builder, Analysis, PCA & carry, Backtest | Structures triables avec z-score et percentile, structures sur mesure, régressions, bêtas, corrélations, ACP, carry et roll-down, rich/cheap, backtests de z-score |
-| Futures & supply | Futures, Auctions | Cours de compensation Eurex, paniers livrables, base, repo implicite, CTD ; calendrier et résultats des adjudications |
-| News & sources | News & calendar, Sources & methods | Titres officiels, calendrier, taux BCE ; statut de chaque source, méthodes, limites connues |
+| Brief | Brief | Note du jour écrite par la page à partir des données, courbes au dernier fixing, plus forts mouvements, z-scores extrêmes, prochains événements, futures, dernières adjudications, titres |
+| Markets | Monitor, Curves, Rates, Short rates, Inflation | Taux et spreads par pays (6 pays en quotidien), autres marchés (Finlande, États-Unis, Royaume-Uni, Japon), courbes zone euro de la BCE (AAA et tous émetteurs), €STR et taux BCE, décisions BCE dans les prix, courbe de swaps €STR calculée, swap spreads, bons du Trésor contre swaps, obligations allemandes indexées (taux réels, points morts) |
+| Relative value | RV screen, Builder, Analysis, PCA & carry, Backtest | Toutes les structures avec z-score et percentile (y compris futures, swaps, inflation, zone euro, autres marchés), structures sur mesure, régressions, ACP, carry et roll-down, rich/cheap, backtests |
+| Futures & supply | Futures, Options, Auctions, Eurosystem | 10 futures Eurex (cours, paniers, base, repo implicite, CTD, taux implicites, roll), options (volatilité implicite, smile, risk reversal), adjudications, détentions de l'Eurosystème par pays (PSPP, PEPP) |
+| News & sources | News & calendar, Sources & methods | Titres officiels (7 flux), calendrier, taux BCE ; statut de chaque source, méthodes, limites connues |
 
 Filtres communs : pays, fenêtre de z-score (1, 3, 6, 12, 24 mois), période des graphiques (avec plage libre). Sur téléphone, les cinq espaces sont dans une barre fixe en bas de l'écran et les filtres se replient dans un bouton.
 
 ## 2. Architecture
 
 ```
-index.html          interface + moteur de calcul (HTML, CSS, JavaScript, graphiques D3)
-data/market.json    séries : taux quotidiens, taux mensuels par pays, €STR
-data/auctions.json  résultats et calendrier des adjudications
-data/news.json      titres et liens
-data/events.json    calendrier, taux directeurs BCE
-data/futures.json   Eurex : cours, paniers, base, CTD (aperçu privé)
-data/sources.json   statut de chaque source, limites
+index.html            interface + moteur de calcul (HTML, CSS, JavaScript, graphiques D3)
+data/market.json      taux quotidiens par pays et maturité, 10 ans mensuel, €STR
+data/futures.json     Eurex : 10 futures, paniers, base, CTD, taux implicites, roll
+data/options.json     options sur futures : volatilités implicites, smile, historique
+data/inflation.json   obligations allemandes indexées : taux réels, points morts, IPCH hors tabac
+data/stir.json        futures de taux courts : décisions BCE, swaps €STR, swap spreads
+data/bills.json       bons du Trésor belges et espagnols contre les swaps
+data/eacurve.json     courbes zone euro de la BCE (AAA, tous émetteurs)
+data/world.json       Finlande, États-Unis, Royaume-Uni, Japon (5 et 10 ans)
+data/eurosystem.json  détentions de l'Eurosystème par pays et par mois
+data/auctions.json    résultats et calendrier des adjudications
+data/news.json        titres et liens
+data/events.json      calendrier, taux directeurs BCE
+data/sources.json     statut de chaque source, méthodes, limites
+data/raw/             archives (Eurex, Riksbank, fichiers BCE) et journaux du dernier passage
 ```
 
-Sources de la page dans `src/` : `index.html` (gabarit), `style.css`, `app.js` (moteur et écrans), `home.js` (Brief), `lab.js` (builder, ACP, carry, backtests). `python3 build.py` les assemble en un seul `index.html`. `preview.png` est l'image affichée quand le lien est partagé ; le pipeline la redessine à chaque nouvelle date de données.
+Sources de la page dans `src/` : `index.html` (gabarit), `style.css`, `app.js` (moteur et écrans), `home.js` (Brief), `lab.js` (builder, ACP, carry, backtests), `options.js`, `inflation.js`, `stir.js`, `eurosystem.js`, `world.js`. `python3 build.py` les assemble en un seul `index.html`.
+
+Pipeline dans `pipeline/` : `update.py` (cœur : taux, futures, actualités), un module par section optionnelle (`options.py`, `inflation.py`, `stir.py`, `bills.py`, `eurosystem.py`, `world.py`, `eacurve.py`), `auctions.py`, `sources.py`, et pour chaque module un contrôle indépendant `verify_*.py`. `probe.py` sert à tester un téléchargement sur GitHub avant d'utiliser une source.
+
+**Sections optionnelles.** Chaque fichier optionnel est vérifié à part. Si un de ses contrôles échoue, seul ce fichier est retiré (le précédent est remis), l'écran correspondant disparaît ou garde les données de la veille, et le reste est publié. Un échec du cœur bloque toute la publication.
 
 Trois choix à retenir :
 
@@ -63,6 +75,14 @@ Groupes : `yield` (quotidien, par pays et maturité), `yield_m` (10 ans mensuel 
 | Repo implicite | ((future × facteur + coupon couru à la livraison) / (prix + coupon couru au règlement) − 1) × 360 / jours |
 | Base nette | base brute − portage, avec un financement à l'€STR (pas un taux de repo) |
 | CTD | obligation au repo implicite le plus élevé |
+| Taux implicite d'un future | plus bas des taux à terme des obligations du panier au prix de facturation (cours × facteur) à la date de livraison |
+| Roll | part de la position ouverte du mois suivant dans les deux mois ; écart de prix échéance proche moins suivante |
+| Volatilité implicite | Black-76 sans actualisation (prime payée comme un future) ; forward par la parité call-put ; ATM, 25 delta, risk reversal, butterfly ; vol de taux = vol de prix × prix / DV01 |
+| Point mort d'inflation | taux nominal de l'obligation comparable moins taux réel de l'indexée |
+| Décision BCE dans les prix | niveau au jour le jour de la période de réserves qui suit la réunion moins celui de la période d'avant (futures datés BCE) |
+| Swap €STR | chaîne des futures €STR 3 mois en facteurs d'actualisation, correction de convexité (Ho-Lee), taux au pair annuel ; sous un an, taux simple sur le chemin au jour le jour |
+| Swap spread, spread de bon | taux de l'obligation ou du bon moins taux de swap de même maturité |
+| Courbes BCE | taux au pair à coupon annuel et taux à terme calculés à partir des 6 paramètres de Svensson publiés |
 
 Couleurs : rouge = taux plus haut, spread plus large, niveau bon marché (cheap) ; bleu = l'inverse (rich). Une couleur fixe par pays.
 
@@ -86,46 +106,40 @@ Contrôle supplémentaire pour la France : 296 valeurs sur 33 jours comparées a
 
 Les scripts de construction sont dans l'espace de travail de la session : `real/build_market.py`, `real/build_futures.py`, `real/build_static.py`, `real/build_sources.py`, et les sources de la page dans `src/`.
 
-## 5. Architecture cible, gratuite
+## 5. Hébergement et mise à jour (en place depuis le 20/11/2026)
 
-```
-Dépôt GitHub public "egb-dashboard"
-├── index.html, data/            ← servis par GitHub Pages (lien public)
-├── pipeline/fetch_*.py          ← un module par source
-├── pipeline/build.py            ← contrôles, calculs de base/CTD, écriture des JSON
-└── .github/workflows/daily.yml  ← GitHub Actions, chaque jour ouvré vers 7 h (Paris)
-```
+- Dépôt GitHub public `arthurmarc1102-droid/egb-dashboard`. GitHub Pages sert `index.html` et `data/`. Coût : zéro.
+- GitHub Actions (`.github/workflows/update.yml`) lance le pipeline chaque jour ouvré vers 19 h 17 et 6 h 23 UTC, et à chaque envoi de code : téléchargement, contrôles des données, contrôle de la page dans un navigateur, comparaison avec les calculs Python indépendants, puis publication. Un passage dure 8 à 12 minutes.
+- Le dépôt sert aussi d'archive. C'est nécessaire : Eurex ne sert qu'environ 44 séances, les flux d'actualités 10 à 20 éléments, les paniers livrables ne sont pas historisés.
+- `.github/workflows/probe.yml` lance `pipeline/probe.py` : un test de téléchargement, dont le rapport est écrit dans `probe/report.md`. Toute nouvelle source passe par là avant d'être utilisée.
 
-- GitHub Actions télécharge les fichiers bruts (aucune restriction réseau), les valide, écrit `data/*.json` et les enregistre dans le dépôt. GitHub Pages sert la page. Coût : zéro.
-- Le dépôt sert aussi d'archive. C'est nécessaire : Eurex ne garde que 36 jours, les flux d'actualités 10 à 20 éléments, les paniers livrables ne sont pas historisés.
-- La page actuelle se copie telle quelle dans le dépôt.
-- **Ce qu'il faut de toi : un compte GitHub**, connecté à Claude ou un dépôt vide créé à la main.
+## 6. Où en est le plan en 3 versions
 
-Alternative sans GitHub, une tâche planifiée Claude qui relit les sources chaque matin : possible mais fragile (quota de lecture, sites refusés, retranscription au lieu de fichiers bruts). Non recommandée.
+### v1 — courbes, spreads, z-scores, adjudications : fait
+- 6 pays en quotidien depuis 2015 : Allemagne (15 maturités), France (TEC, 10 maturités), Espagne, Belgique (1 à 30 ans), Portugal (2 à 10 ans), Pays-Bas (5 et 10 ans). Italie et Autriche : moyenne mensuelle seulement.
+- Adjudications : Allemagne, Espagne, Italie automatiques ; France figée au 19/11 (site de l'AFT fermé aux scripts).
+- Manque : une courbe italienne quotidienne officielle (autorisation de la Banca d'Italia à demander), l'Autriche (aucune série quotidienne par maturité), l'historique des adjudications françaises.
 
-## 6. Plan en 3 versions, révisé après l'audit
+### v2 — futures et options : fait
+- 10 futures Eurex : Schatz, Bobl, Bund, Buxl, OAT, BTP court, moyen et long, Bono, obligations UE. Base, repo implicite et CTD pour les contrats allemands (seuls à avoir un prix par obligation gratuit). Taux implicites et spreads pour tous ; roll.
+- Options sur les 6 futures principaux : volatilité à la monnaie, smile, risk reversal et butterfly 25 delta, historique.
+- Manque : prix par obligation pour les paniers français, italiens et espagnols (aucune source gratuite réutilisable) ; future OAT moyen terme (page de statistiques introuvable) ; un taux de repo (le financement est à l'€STR).
 
-### v1 — courbes, spreads, z-scores, adjudications
-- Fait : interface complète ; Allemagne (9 maturités, 15 mois) ; France (9 maturités, 15 mois, version privée) ; Espagne (4 maturités, 7 semaines) ; 10 ans mensuel pour 8 pays ; adjudications des 4 pays ; blotter ; €STR et taux BCE.
-- **Ce qui manque pour une version publique complète :**
-  1. France : autorisation écrite d'Euronext Paris pour republier les indices TEC. Sans elle, la France reste en mensuel dans la version publique.
-  2. Italie : aucune courbe quotidienne vérifiée. Pistes : table BMK0200 de la Banca d'Italia (à tester par script, conditions restrictives), ou taux implicite du future BTP (accord Deutsche Börse).
-  3. Espagne : passer du PDF (7 semaines) au fichier CSV complet du Banco de España ; la série reste bruitée et sans 2 ans ni 30 ans.
-- Reste à faire : pipeline quotidien sur GitHub ; adjudications automatisées et archivées (Italie par le MEF) ; suivi des taux avant et après chaque adjudication.
+### v3 — analyse avancée : fait pour l'essentiel
+- Carry et roll-down, ACP, backtests, rich/cheap : faits le 21/11.
+- Inflation : obligations allemandes indexées (taux réels, points morts). Manque : OATi, OAT€i, BTP€i (pas de prix gratuit).
+- Taux courts : décisions BCE dans les prix, swaps €STR calculés (1 mois à 5 ans), swap spreads, bons belges et espagnols contre swaps. Les fixings Euribor ne sont pas affichés (licence EMMI). Pas de swaps cotés.
+- Ajouts hors plan : courbes zone euro de la BCE, autres marchés (Finlande, États-Unis, Royaume-Uni, Japon), détentions de l'Eurosystème.
 
-### v2 — futures
-- Fait en aperçu privé : cours de compensation des 6 contrats, paniers, facteurs de conversion, base, repo implicite et CTD des 4 contrats allemands.
-- Reste : archiver chaque jour (36 jours seulement chez Eurex) ; spreads entre futures (BTP contre Bund) en taux implicite ; prix par obligation pour les paniers OAT et BTP ; **accord écrit de Deutsche Börse avant toute publication** ; options ensuite.
+## 7. Décisions à prendre (Arthur)
 
-### v3 — analyse avancée
-- Carry et roll-down (courbe zéro-coupon Bundesbank, financement à l'€STR) ; ACP de la courbe ; backtests de signaux de z-score ; inflation ; Euribor et asset swaps approximatifs si les licences le permettent.
-
-## 7. Décisions à prendre
-
-1. **Nom affiché** : depuis le 25/11, le pied de page indique « Built by Arthur Marc » avec un lien vers le dépôt GitHub. À confirmer par Arthur (ajouter LinkedIn, ou retirer).
-2. **Mentions Euronext et Eurex** : reporter sur la page les conditions exactes des autorisations (non vues par Claude).
-3. **Euribor** : demander confirmation à l'EMMI pour un affichage non commercial avec un jour de retard. Non chargé en attendant.
-4. **AFT** : le site refuse les scripts. Demander à l'AFT un accès ou un fichier ; sinon les résultats français restent ceux lus le 19/11.
+1. **Outil personnel ou vitrine publique.** Le site est public aujourd'hui. Pour une vitrine montrée à des desks, les points 2 à 4 comptent.
+2. **Autorisations Euronext et Eurex** : Arthur indique les avoir ; Claude ne les a pas vues. Reporter sur la page leurs conditions exactes (mention, délai, périmètre : les options et les futures de taux courts sont-ils couverts ?).
+3. **Séries d'origine LSEG** (Portugal, Pays-Bas, Finlande, États-Unis, Royaume-Uni, Japon), redistribuées par la Banco de Portugal et la Riksbank : les garder ou non dans une version publique.
+4. **Banca d'Italia** : envoyer la demande d'autorisation pour la courbe italienne quotidienne (statistiche@bancaditalia.it).
+5. **Nom affiché** : le pied de page indique « Built by Arthur Marc » avec un lien vers le dépôt. À confirmer (ajouter LinkedIn, ou retirer).
+6. **Clé FRED** (gratuite) : si Arthur en crée une, le contrôle des taux américains contre la Fed devient quotidien.
+7. **AFT** : demander un accès ou un fichier pour les résultats d'adjudication français.
 
 ## 8. Journal
 
@@ -175,4 +189,31 @@ Alternative sans GitHub, une tâche planifiée Claude qui relit les sources chaq
 - États : écran d'erreur avec remise à zéro des réglages, message si les données ne se chargent pas, états vides explicites, focus clavier visible, lien d'évitement, animations coupées si le système le demande.
 - Partage : balises Open Graph, icône, image `preview.png` (le Brief en 1200 × 630).
 - Vérifications avant l'envoi : `pipeline/check_home.py` réécrit le Brief en Python, sans reprendre le code de la page ; comparaison mot pour mot (351 éléments avec le réglage par défaut, 0 écart ; 4 autres réglages de pays et de fenêtre, 0 écart). Contrôle navigateur réécrit pour la nouvelle navigation : 13 écrans à 1440 px et 390 px, aucun débordement horizontal, alignement graphique / tableau, builder, backtest, CSV, plage libre, bouton retour. Largeurs de 360 à 1200 px testées en local avec les vraies polices : aucun débordement. États testés : un seul pays, pays sans données quotidiennes, anciens réglages enregistrés, réglages cassés, fichier de données absent, navigation au clavier.
+
+**26/11/2026 — trois pays de plus**
+- Belgique : taux quotidiens des OLO de 1 à 30 ans (Banque nationale de Belgique, depuis 2015).
+- Portugal : 2 à 10 ans (Banco de Portugal ; données d'origine LSEG, fichier rafraîchi une fois par semaine).
+- Pays-Bas : 5 et 10 ans (Riksbank ; données d'origine LSEG). Le spread néerlandais est calculé contre le rendement allemand de la même source.
+- Cherché sans succès : Autriche, Italie, Irlande, Finlande, Grèce en quotidien officiel par maturité. La Banca d'Italia demande une autorisation écrite.
+
+**01/12/2026 — « fais tout ce qu'il reste à faire »**
+
+Matin et après-midi :
+- Futures : historique de la base (CTD, base brute, base nette, repo implicite) à chaque date archivée depuis le 30/09 ; taux implicites des futures et spreads entre futures, d'où la seule série italienne quotidienne du site ; DV01 du future.
+- Options sur futures (Schatz, Bobl, Bund, Buxl, OAT, BTP) : volatilité implicite Black-76, smile par prix d'exercice et par delta, risk reversal et butterfly 25 delta, volatilité de taux en pb, historique. Archive de 44 séances. Second calcul indépendant : 617 volatilités à 0,0005 point près.
+- Inflation : trois obligations allemandes indexées (2030, 2033, 2046), taux réels, points morts, ratio d'indexation, IPCH hors tabac (Eurostat).
+- Autriche : le service de données de l'OeNB répond, mais ne donne qu'une moyenne lissée toutes maturités. Non chargée, raison écrite dans Sources.
+- Taux courts : futures datés BCE (décisions dans les prix), futures €STR 3 mois (courbe de swaps 1 à 5 ans avec correction de convexité), futures Euribor (écart Euribor–€STR), swap spreads par pays. Conditions EMMI relues : les fixings Euribor ne sont pas affichés.
+
+Soir (après « continue à fond, le plus complet possible, des sources, recoupe sur internet ») :
+- Futures : 4 contrats de plus (BTP court, BTP moyen, Bono, obligations UE), soit 10. Coupons notionnels vérifiés par le calcul des facteurs de conversion (écart 0,0003 au plus). Un contrat de moins de 10 000 lots de position ouverte est affiché sur l'écran Futures seulement, avec une étiquette. Prix du Schatz et du BTP court à 3 décimales (pas de 0,005). Nouveau tableau du roll : part de la position ouverte déjà dans le mois suivant, écart de prix entre les deux mois.
+- Eurosystème : détentions PSPP et PEPP par pays, variation mensuelle, baisse depuis le pic, maturité moyenne (deux fichiers BCE, 19 pays, depuis mars 2015). Sommes vérifiées, seconde lecture des fichiers.
+- Actualités : 7 flux officiels au lieu de 3 (BCE presse, statistiques et blog, Bundesbank, Banco de España, Agence belge de la dette, Fed). 20 autres flux testés : absents, fermés aux scripts ou sans intérêt ici.
+- Courbes zone euro de la BCE (AAA et tous émetteurs) : taux au pair à coupon annuel et taux à terme calculés à partir des paramètres de Svensson. La convention de la BCE (capitalisation continue, taux au pair en flux continu) a été trouvée en testant 5 conventions contre ses chiffres publiés ; écart 0,0000 pb.
+- Autres marchés : Finlande 10 ans, États-Unis, Royaume-Uni, Japon 5 et 10 ans (Riksbank, données LSEG), spread à l'Allemagne sur la même source. Écart mesuré chaque jour contre la Bank of England et le ministère des Finances japonais.
+- Taux de swap sous un an (1, 3, 6, 9 mois) et bons du Trésor belges et espagnols contre ces swaps.
+- Recoupements avec la presse (clôtures des 18, 26 et 30 novembre, 1er décembre) : voir `docs/04_recoupements.md`. Deux enseignements écrits sur la page : les spreads du site sont environ 5 pb plus serrés que ceux de la presse (jambe allemande au pair, pas le Bund benchmark) ; les fixings de midi manquent les mouvements de l'après-midi.
+- Sources testées et écartées : Trésor américain (introuvable par script), Fed (téléchargement vide), FRED (lecture par programme interdite sans clé), banques centrales de Finlande, d'Irlande, de Grèce (pages introuvables ou fermées), prix des bons allemands (clés non listables), future OAT moyen terme (identifiant introuvable).
+- Relecture indépendante de tout le site par un agent : voir la suite du journal.
+- État en fin de journée : 17 écrans, 0 contrôle en échec, 791 chiffres de la page identiques au calcul Python indépendant.
 
