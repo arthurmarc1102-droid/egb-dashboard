@@ -1,56 +1,50 @@
 """Download test run on GitHub (the working machine cannot reach the data hosts). Writes probe/report.md and samples under probe/raw/.
-Round 6 of 1 Dec 2026: the Svensson parameters of the Bundesbank term structure (to compute German par yields at full precision
-instead of the published two decimals)."""
-import datetime as dt, json, pathlib, time, urllib.request
+Round 7 of 1 Dec 2026: does the ECB Data Portal publish daily benchmark government bond yields by country (dataset FM, financial market data)?
+The site has no daily Italian or Austrian yield; the ECB interface is already used for the euro short-term rate and the euro area curves."""
+import csv, datetime as dt, io, pathlib, time, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]; raw = ROOT / "probe" / "raw"; raw.mkdir(parents=True, exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 (compatible; egb-dashboard/1.0; +https://github.com/arthurmarc1102-droid/egb-dashboard)"}
-BBK = "https://api.statistiken.bundesbank.de/rest/data"
-out = [f"# Download test, round 6, {dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC", ""]
+ECB = "https://data-api.ecb.europa.eu/service/data"
+out = [f"# Download test, round 7, {dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC", ""]
 
 
-def get(url, accept=None, timeout=90):
-    req = urllib.request.Request(url, headers={**UA, **({"Accept": accept} if accept else {})})
-    with urllib.request.urlopen(req, timeout=timeout) as r: return r.read()
+def get(url, timeout=120):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r: return r.read()
 
 
-def series(t):
-    """sdmx_json -> {tuple of dimension values: {date: value}}, with the names of the dimension values seen."""
-    js = json.loads(t); S = js["data"]["structure"]["dimensions"]["series"]; O = js["data"]["structure"]["dimensions"]["observation"][0]["values"]; res = {}
-    for key, s in js["data"]["dataSets"][0]["series"].items():
-        ids = tuple(S[i]["values"][int(k)]["id"] for i, k in enumerate(key.split(":")))
-        res[ids] = {O[int(i)]["id"]: v[0] for i, v in s["observations"].items() if v and v[0] is not None}
-    names = {v["id"]: v.get("name", "") for d in S for v in d["values"]}
-    return res, names
-
-
-def test(title, url, save=None):
+def test(title, url, save=None, show=60):
+    """One call in csvdata format: the series keys found, with their titles, their span and their last value."""
     try:
-        t0 = time.time(); b = get(url); t = b.decode("utf-8", "replace"); res, names = series(t)
+        t0 = time.time(); b = get(url); t = b.decode("utf-8", "replace")
         if save: (raw / save).write_text(t)
-        out.append(f"- OK {title}: {len(b)} bytes in {time.time() - t0:.1f} s, {len(res)} series")
-        for ids, obs in sorted(res.items()):
-            ds = sorted(obs); out.append(f"  - {'.'.join(ids)} | {names.get(ids[2], '')[:50]} / {names.get(ids[3], '')[:60]} / {names.get(ids[8], '')[:30]} | {len(ds)} obs {ds[0] if ds else ''} to {ds[-1] if ds else ''}, last {obs[ds[-1]] if ds else ''}")
-        return res
+        rows = list(csv.DictReader(io.StringIO(t))); by = {}
+        for r in rows: by.setdefault(r.get("KEY", "?"), []).append(r)
+        out.append(f"- OK {title}: {len(b)} bytes in {time.time() - t0:.1f} s, {len(by)} series, {len(rows)} rows")
+        for k in sorted(by)[:show]:
+            rs = sorted(by[k], key=lambda r: r.get("TIME_PERIOD", "")); last = rs[-1]
+            out.append(f"  - {k} | {(last.get('TITLE') or last.get('TITLE_COMPL') or '')[:110]} | {len(rs)} obs {rs[0].get('TIME_PERIOD')} to {last.get('TIME_PERIOD')}, last {last.get('OBS_VALUE')}")
+        if len(by) > show: out.append(f"  - ... and {len(by) - show} more")
+        return by
     except Exception as e:
         out.append(f"- FAILED {title}: {e!r} ({url})"); return None
 
 
-out += ["## Bundesbank BBSIS: what else the term-structure dataflow holds", ""]
-tail = "EUR.S1311.B.A604"
-test("item ZST, any valuation, no maturity (parameters?)", f"{BBK}/BBSIS/D.I.ZST..{tail}._Z.R.A.A._Z._Z.A?format=sdmx_json&lang=en&lastNObservations=300", save="bbk_bbsis_params.json")
-time.sleep(1)
-test("any item, any valuation, no maturity", f"{BBK}/BBSIS/D.I...{tail}._Z.R.A.A._Z._Z.A?format=sdmx_json&lang=en&lastNObservations=3")
-time.sleep(1)
-test("item ZST (spot rates?), valuation ZI, 1, 2, 5, 10, 30 years", f"{BBK}/BBSIS/D.I.ZST.ZI.{tail}.R01XX+R02XX+R05XX+R10XX+R30XX.R.A.A._Z._Z.A?format=sdmx_json&lang=en&lastNObservations=3")
-time.sleep(1)
-test("item ZAR (par yields), valuation ZI, 1, 2, 5, 10, 30 years", f"{BBK}/BBSIS/D.I.ZAR.ZI.{tail}.R01XX+R02XX+R05XX+R10XX+R30XX.R.A.A._Z._Z.A?format=sdmx_json&lang=en&lastNObservations=300", save="bbk_bbsis_par300.json")
-time.sleep(1)
-test("any item, any valuation, 10 years", f"{BBK}/BBSIS/D.I...{tail}.R10XX.R.A.A._Z._Z.A?format=sdmx_json&lang=en&lastNObservations=3")
-time.sleep(1)
-out += ["", "## Old database BBK01: parameters of the Svensson curve (WZ9801 to WZ9806)", ""]
-for k in ("WZ9801", "WZ9802", "WZ9803", "WZ9804", "WZ9805", "WZ9806"):
-    test(f"BBK01.{k}", f"{BBK}/BBK01/{k}?format=sdmx_json&lang=en&lastNObservations=3"); time.sleep(0.5)
-
+q = "?lastNObservations=2&format=csvdata"
+out += ["## ECB dataset FM: benchmark government bond yields", ""]
+test("euro area 10-year benchmark yield, business daily", f"{ECB}/FM/B.U2.EUR.4F.BB.U2_10Y.YLD{q}")
+test("euro area 10-year benchmark yield, daily", f"{ECB}/FM/D.U2.EUR.4F.BB.U2_10Y.YLD{q}")
+test("Italy 10-year, monthly, ECB provider", f"{ECB}/FM/M.IT.EUR.4F.BB.IT10YT_RR.YLD{q}")
+test("every business-daily benchmark bond series, any country and provider", f"{ECB}/FM/B..EUR..BB..YLD{q}", save="ecb_fm_bb_daily.csv", show=120)
+test("every daily benchmark bond series, any country and provider", f"{ECB}/FM/D..EUR..BB..YLD{q}", show=120)
+test("Italy, any frequency, any provider, benchmark bonds", f"{ECB}/FM/.IT.EUR..BB..{q}", show=80)
+test("Austria, any frequency, any provider, benchmark bonds", f"{ECB}/FM/.AT.EUR..BB..{q}", show=40)
+test("Italy, business daily, any instrument", f"{ECB}/FM/B.IT....{q}", show=60)
+test("Italy, daily, any instrument", f"{ECB}/FM/D.IT....{q}", show=60)
+out += ["", "## ECB dataset IRS: long-term interest rate statistics (convergence criterion)", ""]
+test("Italy, any frequency", f"{ECB}/IRS/.IT.L.L40.CI.0000.EUR.N.Z{q}", show=10)
+test("daily, any country", f"{ECB}/IRS/D..L.L40.CI.0000.EUR.N.Z{q}", show=40)
+out += ["", "## ECB dataset YC: is there a curve by country?", ""]
+test("yield curve parameters, any area, 10-year spot rate", f"{ECB}/YC/B..EUR.4F.G_N_A.SV_C_YM.SR_10Y{q}", show=40)
 (ROOT / "probe" / "report.md").write_text("\n".join(out) + "\n")
-print("\n".join(out)[:12000])
+print("\n".join(out))
