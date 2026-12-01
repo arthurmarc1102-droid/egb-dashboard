@@ -1,12 +1,13 @@
-Checks of 2026-12-01 18:56 UTC
+Checks of 2026-12-01 19:20 UTC
 OK    market: 41 daily series and 8 monthly series present, sorted, in range and fresh
 OK    market against the double-read snapshot of 19 Nov 2026: 6723 values, 0 differences
-OK    futures: 47 basket bonds checked against the Eurex file, gross basis and CTD recomputed
+OK    futures: 92 basket bonds checked against the Eurex file, gross basis and CTD recomputed
 OK    futures history: 8 German contracts, 352 dated points, dates sorted and unique, every CTD in its basket, last point equal to the snapshot
 OK    auctions: 203 results, cover = bids / allotted checked on 194; 12 upcoming
+OK    futures roll: 10 products, front month minus next month and the open interest of both, last point equal to the snapshot
 OK    bond yield calculation: within 0.71 bp of the Bundesbank yield on 30 German bonds (independent closed-form version)
-OK    futures-implied yields: 12 contracts, last point equal to the lowest forward yield of the basket and within 0.049 bp of an independent calculation; active month 202612; price value of a basis point of 12 contracts within 0.002 % of an independent calculation
-OK    options: 18 expiries of 6 products on 2026-11-30, 617 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 722 history points recomputed from the archive
+OK    futures-implied yields: 20 contracts, last point equal to the lowest forward yield of the basket and within 0.049 bp of an independent calculation; active month 202612; price value of a basis point of 20 contracts within 0.002 % of an independent calculation
+OK    options: 18 expiries of 6 products on 2026-11-30, 617 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 740 history points recomputed from the archive
 OK    inflation: 3 linkers on 2026-12-01, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
 OK    short-rate futures on 2026-11-30: 31 three-month contracts, 7 ECB periods and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.14 bp; 15 swap spreads, 44 history dates recomputed
 OK    calendar: 69 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 110 items
@@ -23,7 +24,7 @@ PAGE  1440px builder: 4 panels, empty: Build a structure above and save it: it w
 PAGE  1440px analysis: 3 panels
 PAGE  1440px curvelab: 8 panels
 PAGE  1440px backtest: 8 panels, empty: The scan runs the current rules on every structure: about one second. | Click Run walk-forward. Before each block, the 25 pairs of z window and entry level are 
-PAGE  1440px futures: 6 panels
+PAGE  1440px futures: 8 panels
 PAGE  1440px options: 5 panels
 PAGE  1440px auctions: 2 panels
 PAGE  1440px blotter: 3 panels
@@ -43,7 +44,7 @@ PAGE  390px builder: 4 panels, empty: Build a structure above and save it: it wi
 PAGE  390px analysis: 3 panels
 PAGE  390px curvelab: 8 panels
 PAGE  390px backtest: 8 panels, empty: The scan runs the current rules on every structure: about one second. | Click Run walk-forward. Before each block, the 25 pairs of z window and entry level are 
-PAGE  390px futures: 6 panels
+PAGE  390px futures: 8 panels
 PAGE  390px options: 5 panels
 PAGE  390px auctions: 2 panels
 PAGE  390px blotter: 3 panels
@@ -84,16 +85,24 @@ PAGE  ok   390px futures: no sideways overflow with the basis history (0px)
 PAGE  ok   390px futures: CSV of the basis history, 44 rows
 PAGE  ok   390px futures: table twin of the basis history, 44 rows inside its scroll container
 PAGE  ok   brief, Italy: futures-implied spread to Germany 94.5 bp on the Dec 26 contracts, 3.3 bp tighter. Settlement of 30 Nov.
-PAGE  ok   futures-implied yields: DE Euro-Bund Dec 26 3.220 %; FR Euro-OAT Dec 26 4.549 %; IT Long-Term Euro-BTP Dec 26 4.165 %
+PAGE  ok   futures-implied yields, 10 rows equal to the data file: FGBS 3.070 %; FGBM 3.098 %; FGBL 3.220 %; FGBX 3.673 %; FOAT 4.549 %; FBTS 3.384 %; FBTM 3.713 %; FBTP 4.165 %; FBON 3.712 %; FBEU 3.693 %
+PAGE  ok   futures-implied spreads to the German future, 6 equal to a second calculation: FOAT 132.9 bp to Bund; FBTS 31.4 bp to Schatz; FBTM 61.5 bp to Bobl; FBTP 94.5 bp to Bund; FBON 49.2 bp to Bund; FBEU 47.3 bp to Bund
+PAGE  ok   futures: 7 rows open the RV screen; FBTM, FBON, FBEU marked as held by nobody or thin and kept out of it
 PAGE  ok   futures-implied spreads: one chart
+PAGE  ok   futures: no horizontal overflow at 1440px
 PAGE  ok   a futures row opens the RV screen on that structure
+PAGE  ok   futures roll, 10 rows equal to a second calculation: FGBS 13.9 %; FGBM 13.2 %; FGBL 7.8 %; FGBX 9.2 %; FOAT 3.6 %; FBTS 11.2 %; FBTM –; FBTP 4.2 %; FBON 4.4 %; FBEU 0.0 %
+PAGE  ok   futures roll: one chart
+PAGE  ok   futures roll: the chart is redrawn on the share rolled (Rolled of the Euro-Bund future, Dec 26 and Mar 27, 30 Sep 2026 to 30 Nov 2026)
+PAGE  ok   futures roll: a click on a row draws that future (Roll of the Euro-Bobl future)
+PAGE  ok   futures roll: no horizontal overflow at 1440px
 PAGE  ok   1440px options: at-the-money table equal to the data file, 144 figures over 3 expiries
 PAGE  ok   1440px options: a click on OBTP opens its strikes (Options on Long-Term Euro-BTP futures: Jan 27), 19 volatilities and deltas equal to the file
 PAGE  ok   1440px options: All strikes lists the 43 strikes of the file (43 rows)
 PAGE  ok   1440px options: smile of OBTP drawn with 3 lines by strike and 3 by delta
 PAGE  ok   1440px options: smile tooltip reads Call delta 0.53 Feb 27, expiry 22 Jan, strike 113.0 6.35 % Mar 27, expiry 19 Feb, strike 113.0 7.07 %
 PAGE  ok   1440px options: table twin of the smile, 45 strikes
-PAGE  ok   1440px options: history of OBTP in yield volatility, 43 dates, latest 30 Nov 2026 – – 83.1 88.5 98.8
+PAGE  ok   1440px options: history of OBTP in yield volatility, 44 dates, latest 30 Nov 2026 – – 83.1 88.5 98.8
 PAGE  ok   1440px options: CSV of the at-the-money figures, 18 rows
 PAGE  ok   1440px options: no sideways overflow (0px)
 PAGE  ok   390px options: at-the-money table equal to the data file, 144 figures over 3 expiries
@@ -102,7 +111,7 @@ PAGE  ok   390px options: All strikes lists the 43 strikes of the file (43 rows)
 PAGE  ok   390px options: smile of OBTP drawn with 3 lines by strike and 3 by delta
 PAGE  ok   390px options: smile tooltip reads Call delta 0.53 Jan 27, expiry 23 Dec, strike 113.0 6.01 % Feb 27, expiry 22 Jan, strike 113.0 6.35 % Mar 27, expiry 19 
 PAGE  ok   390px options: table twin of the smile, 45 strikes
-PAGE  ok   390px options: history of OBTP in yield volatility, 43 dates, latest 30 Nov 2026 – – 83.1 88.5 98.8
+PAGE  ok   390px options: history of OBTP in yield volatility, 44 dates, latest 30 Nov 2026 – – 83.1 88.5 98.8
 PAGE  ok   390px options: CSV of the at-the-money figures, 18 rows
 PAGE  ok   390px options: no sideways overflow (0px)
 PAGE  ok   1440px inflation: 3 linkers, real yield, breakeven, nominal yield and index ratio equal to the data file
