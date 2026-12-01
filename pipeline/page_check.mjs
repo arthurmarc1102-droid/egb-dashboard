@@ -17,7 +17,8 @@ const check = (ok, what) => { out.push(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!
 const readData = name => { const f = path.join(root, 'data', name + '.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const OPT = readData('options'), hasOpt = !!(OPT && (OPT.products || []).some(p => (p.expiries || []).length));
 const INF = readData('inflation'), hasInf = !!(INF && (INF.bonds || []).length);
-const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0);   // the options and inflation sections exist only when their data files carry figures
+const STIR = readData('stir'), hasStir = !!(STIR && (STIR.strip || []).length && STIR.estr && STIR.history);
+const SECTIONS = 13 + (hasOpt ? 1 : 0) + (hasInf ? 1 : 0) + (hasStir ? 1 : 0);   // the options, inflation and short-rate sections exist only when their data files carry figures
 /** Go to a section the way a person does: the space first, then the section inside it. */
 async function nav(page, id) {
   const sp = await page.$$eval('#spaces button', (bs, id) => { const x = bs.find(e => (e.dataset.tabs || '').split(',').includes(id)); return x ? x.id : null; }, id);
@@ -231,6 +232,36 @@ else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }
   const last = INF.bonds[INF.bonds.length - 1], picked = await ip.evaluate(() => ({ hash: location.hash, sel: (JSON.parse(localStorage.getItem('egb-state') || '{}')).rvSel }));
   check(picked.hash === '#rv' && picked.sel === 'BE_DE_' + last.id, `${w}: a row opens the RV screen on its breakeven (${picked.sel})`);
   await ip.close();
+}
+// ---- short rates: ECB decisions priced, strip, swap curve and swap spreads as in data/stir.json
+if (!hasStir) out.push('short rates: no data file, the section is hidden and its checks are skipped');
+else for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const sp = await newPage(vp), w = vp.width + 'px short rates', M = '−', D = '–';
+  const fx = (x, d, sign) => { const t = Math.abs(x).toFixed(d), zero = Number(t) === 0; return (x < 0 && !zero ? M : (sign && !zero ? '+' : '')) + t; };
+  const cells = sel => sp.$$eval(sel + ' tbody tr', trs => trs.map(tr => [...tr.querySelectorAll('td')].map(td => td.innerText.replace(/\s+/g, ' ').trim())));
+  await sp.goto('http://localhost:8765/'); await sp.waitForSelector('#spaces button', { timeout: 20000 }); await sp.waitForTimeout(500);
+  await nav(sp, 'stir'); await sp.waitForSelector('#p-stir-strip');
+  let bad = [];
+  const ecb = await cells('#p-stir-ecb');
+  if (ecb.length !== STIR.meetings.length) bad.push(`${ecb.length} rows for ${STIR.meetings.length} periods`);
+  STIR.meetings.forEach((m, i) => { const c = ecb[i] || []; if (c[2] !== fx(m.level, 3) + ' %' || c[3] !== fx(m.step, 1, true) + ' bp' || c[5] !== fx(m.cum, 1, true) + ' bp') bad.push(`period from ${m.start}: page ${c[2]} ${c[3]} ${c[5]}, file ${m.level} ${m.step} ${m.cum}`); });
+  check(!bad.length, `${w}: ${ecb.length} ECB periods, level, change priced and cumulative equal to the data file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  const q = STIR.strip.filter(r => r.quarterly).slice(0, 10), strip = await cells('#p-stir-strip'); bad = [];
+  q.forEach((r, i) => { const c = strip[i] || []; if (c[0] !== r.contract || c[3] !== fx(r.rate, 4) + ' %' || (r.basis != null && c[10] !== fx(r.basis, 1) + ' bp')) bad.push(`${r.contract}: page ${c[0]} ${c[3]} ${c[10]}, file ${r.rate} ${r.basis}`); });
+  check(strip.length === q.length && !bad.length, `${w}: ${strip.length} quarterly contracts, rate and Euribor difference equal to the data file${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+  const ois = await cells('#p-stir-ois'); bad = [];
+  STIR.ois.forEach((o, i) => { const c = ois[i] || []; if (c[0] !== o.tenor + 'Y' || c[1] !== fx(o.rate, 3) + ' %') bad.push(`${o.tenor}Y: page ${c[1]}, file ${o.rate}`); });
+  const spr = await cells('#p-stir-spreads'), shown = spr.flatMap(r => r.slice(1)).filter(x => x !== D), want = STIR.spreads.map(x => fx(x.spread, 1, true)).sort();
+  check(ois.length === STIR.ois.length && !bad.length && JSON.stringify(shown.slice().sort()) === JSON.stringify(want), `${w}: ${ois.length} swap rates and ${shown.length} swap spreads equal to the data file${bad.length ? ': ' + bad.join('; ') : ''}`);
+  check((await sp.$$eval('#p-stir-path svg', x => x.length)) === 1, `${w}: path of the overnight rate drawn`);
+  for (const b of ['ECB periods', 'Swap spreads', 'Swap rates']) { await sp.click(`#p-stir-hist button:has-text("${b}")`); await sp.waitForTimeout(300); }
+  check((await sp.$$eval('#p-stir-hist svg, #p-stir-hist .empty', x => x.length)) === 1, `${w}: history panel answers to its three views`);
+  const [dl] = await Promise.all([sp.waitForEvent('download', { timeout: 5000 }).catch(() => null), sp.click('#p-stir-strip button:has-text("CSV")')]);
+  const csv = dl ? fs.readFileSync(await dl.path(), 'utf8').trim().split('\n') : [];
+  check(csv.length === 1 + STIR.strip.length && csv[0].startsWith('contract,start,end,settle,rate_pct'), `${w}: CSV of the futures, ${csv.length - 1} contracts`);
+  const wide = await sp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(wide <= 2, `${w}: no sideways overflow (${wide}px)`);
+  await sp.close();
 }
 // ---- picture shown when the link is shared: the brief at 1200 x 630, redrawn when new daily fixings are published
 if (process.env.PREVIEW) {

@@ -79,6 +79,13 @@ if os.path.exists(_ip):
     for (ya, a), (yb, b) in zip(_be[1:], _be):
         ds, v = joined([dict(zip(a["dates"], a["values"])), dict(zip(b["dates"], b["values"]))], lambda p, q: p - q)
         add(id=f"{a['id']}-{yb}", name=f"DE breakeven {ya}{DASH}{yb}", cat="inflation", country="DE", unit="bp", dates=ds, values=v)
+# swap spreads (government par yield minus the swap against the overnight rate), when the short-rate file exists: structures in bp like any spread
+_sp = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "stir.json")
+if os.path.exists(_sp):
+    _H = json.load(open(_sp)).get("history") or {}
+    for k, arr in (_H.get("spreads") or {}).items():
+        c, t = k.split("_"); pts = [(d, v) for d, v in zip(_H["dates"], arr) if v is not None]
+        add(id=f"SS_{c}_{t}Y", name=f"{c} {t}Y swap spread", cat="swap", country=c, unit="bp", dates=[d for d, _ in pts], values=[v for _, v in pts])
 BY = {u["id"]: u for u in U}
 CLOSE = max(u["dates"][-1] for u in U if u["cat"] == "outright")
 SEL = [c for c in P["countries"] if any(u["country"] == c and u["cat"] == "outright" for u in U)]

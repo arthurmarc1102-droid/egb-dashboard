@@ -361,6 +361,18 @@ def main():
         inf = inflation.build(get, log, bond_prices, value_date, prev_i)
         if inf: inflation.write(inf, DATA / "inflation.json")
     except Exception as e: log(f"inflation: FAILED ({e!r}); previous file kept")
+
+    # ---- short-rate futures: ECB decisions priced, swap curve against the overnight rate, swap spreads
+    try:
+        import stir
+        ev = json.load(open(DATA / "events.json")) if (DATA / "events.json").exists() else {}
+        meetings = sorted(e["date"] for e in ev.get("events", []) if e.get("kind") == "ECB")
+        yl = {(s["country"], s["tenor"]): dict(zip(s["dates"], s["values"])) for s in out if s["group"] == "yield" and s.get("tenor") in stir.TENORS}
+        opt = json.load(open(DATA / "options.json")) if (DATA / "options.json").exists() else None
+        prev_s = json.load(open(DATA / "stir.json")) if (DATA / "stir.json").exists() else None
+        st = stir.build(get, log, RAW, meetings, ev.get("key_rates", []), yields=yl, sigma=schatz_vol(opt), prev=prev_s)
+        if st: stir.write(st, DATA / "stir.json")
+    except Exception as e: log(f"short-rate futures: FAILED ({e!r}); previous file kept")
     (RAW / "update_log.txt").write_text(f"Run {now:%Y-%m-%d %H:%M} UTC\n" + "\n".join(LOG) + "\n")
 
 
@@ -507,6 +519,20 @@ def implied_history(by_date, basket, expiry):
         if not ys or dt.date.fromisoformat(d) >= deliv: continue
         y, isin = min(ys); H["dates"].append(d); H["yield"].append(round(y, 3)); H["bond"].append(isin); H["dv01"].append(round(future_dv01(y, by[isin], deliv), 6))
     return H
+
+
+def schatz_vol(opt):
+    """date -> yield volatility of the Schatz options in bp a year (nearest expiry with a figure), from data/options.json:
+    the figure of that date, or the latest earlier one within ten days. None when unknown."""
+    p = next((p for p in (opt or {}).get("products", []) if p["code"] == "OGBS"), None); by = {}
+    for H in (p or {}).get("history", []):                 # sorted by expiry: the first hit of a date is its nearest expiry
+        for d, v in zip(H["dates"], H["atm_bp"]):
+            if v is not None and d not in by: by[d] = v
+    days = sorted(by)
+    def at(d):
+        older = [x for x in days if x <= d]
+        return by[older[-1]] if older and (dt.date.fromisoformat(d) - dt.date.fromisoformat(older[-1])).days <= 10 else None
+    return at
 
 
 def dv01_lookup(arch, baskets):

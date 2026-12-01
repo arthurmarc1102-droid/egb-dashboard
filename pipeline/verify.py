@@ -196,6 +196,23 @@ if IF and (D / "inflation.json").exists():
 elif IF: WARN += [f"inflation: {x}" for x in IF[:6]]
 else: OK += IO
 WARN += IW
+# ---------------- short-rate futures: optional section, withdrawn alone when a check fails
+SF, SW, SO = [], [], []
+try:
+    import verify_stir
+    verify_stir.run(D, SF, SW, SO, TODAY, bdays)
+except Exception as e: SF.append(f"the checks could not run ({e!r})")
+if SF and (D / "stir.json").exists():
+    import subprocess
+    (D / "raw" / "stir_rejected.json").write_text((D / "stir.json").read_text())
+    old = subprocess.run(["git", "show", "HEAD:data/stir.json"], capture_output=True, text=True, cwd=ROOT)
+    if old.returncode == 0 and old.stdout.strip(): (D / "stir.json").write_text(old.stdout)
+    else: (D / "stir.json").unlink()
+    WARN.append(f"short-rate futures: {len(SF)} checks failed, the file of this run is NOT published (kept in data/raw/stir_rejected.json). First: {SF[0]}")
+    WARN += [f"short-rate futures, rejected file: {x}" for x in SF[1:6]]
+elif SF: WARN += [f"short-rate futures: {x}" for x in SF[:6]]
+else: OK += SO
+WARN += SW
 # ---------------- calendar and news
 E = json.load(open(D / "events.json"))
 if not any(e["kind"] == "ECB" and e["date"] >= TODAY.isoformat() for e in E["events"]): FAIL.append("calendar: no upcoming ECB meeting")

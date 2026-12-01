@@ -8,7 +8,7 @@
   'use strict';
 
   // ===================================================================== 1. constants and state
-  const COUNTRIES = { DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria', PT: 'Portugal' };
+  const COUNTRIES = { DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', BE: 'Belgium', AT: 'Austria', PT: 'Portugal', EA: 'Euro area' };   // EA is not a country of the filter (see ORDER)
   const ORDER = ['DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'PT'];
   const REF = 'DE';                                   // spreads and boxes are quoted against Germany
   const SLOPES = [[2, 10], [5, 30], [2, 5], [5, 10], [10, 30], [2, 30]];
@@ -19,13 +19,14 @@
   const HORIZONS = { '1D': 1, '1W': 5, '1M': 21, 'YTD': 'ytd' };
   const HEAT_BP = { '1D': 10, '1W': 20, '1M': 40, 'YTD': 80 };           // change (bp) at which the tint saturates
   const HEAT_RET = { '1D': 0.5, '1W': 1, '1M': 2, 'YTD': 4 };            // same, for approximate returns (%)
-  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', inflation: 'Inflation', custom: 'Custom' };
+  const CATS = { all: 'All', outright: 'Outright', spread: 'Spread', slope: 'Slope', fly: 'Fly', box: 'Box', futures: 'Futures', swap: 'Swaps', inflation: 'Inflation', custom: 'Custom' };
   // Sections: id -> [label, what the screen is for, filters it uses]
   const TAB = {
     home: ['Brief', 'The latest fixings in one screen: what moved, what looks stretched, what comes next.', ['countries', 'win']],
     monitor: ['Monitor', 'Yields, changes and spreads to Germany at the latest fixing.', ['countries', 'win', 'range']],
     curves: ['Curves', 'Curve snapshots and the history of yields, slopes and spreads.', ['countries', 'range']],
     rates: ['Rates', 'The euro short-term rate and the ECB policy rates.', ['range']],
+    stir: ['Short rates', 'Short-rate futures: the ECB decisions they price, the swap curve against the overnight rate and swap spreads.', ['range']],
     inflation: ['Inflation', 'German inflation-linked bonds: real yields, breakevens and the price index they follow.', ['win', 'range']],
     rv: ['RV screen', 'Every spread, slope, butterfly and box, ranked by z-score.', ['countries', 'win', 'range']],
     builder: ['Builder', 'Build any weighted structure, save it, and chart anything against anything.', ['win', 'range']],
@@ -39,20 +40,20 @@
     sources: ['Sources & methods', 'Where every number comes from, how it is computed, and what it cannot tell.', []],
   };
   // Spaces: [id, label, short label for the phone bar, sections]
-  const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates', 'inflation']],
+  const SPACES = [['home', 'Brief', 'Brief', ['home']], ['markets', 'Markets', 'Markets', ['monitor', 'curves', 'rates', 'stir', 'inflation']],
     ['relval', 'Relative value', 'RV', ['rv', 'builder', 'analysis', 'curvelab', 'backtest']],
     ['supply', 'Futures & supply', 'Futures', ['futures', 'options', 'auctions']], ['news', 'News & sources', 'News', ['blotter', 'sources']]];
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const COL = {};                                     // resolved colours, filled at start-up
-  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null };
+  const DATA = { market: null, auctions: null, news: null, events: null, sources: null, futures: null, options: null, inflation: null, stir: null };
   let U = [];                                         // universe of structures built from the yield series
   let BYID = new Map();
 
   const S = Object.assign({
     tab: 'home', last: {}, countries: null, win: '3M', range: '1Y', horizon: '1D', metric: 'bp', tenor: 10,
     shape: 'level', compare: 'none', slope: '2s10s', rvCat: 'all', rvSort: 'absz', rvDir: -1, rvSel: null,
-    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
+    pairA: null, pairB: null, regY: null, regX: null, corrSet: null, aucCountry: 'all', futSel: null, futHist: null, futMeas: 'net', stirHist: 'swaps', optSel: null, optRank: 0, optX: 'strike', optUnit: 'price', optAll: false, tables: {},
     from: '', to: '', bDraft: null, bEdit: null, wbIds: null, wbMode: 'level', bt: null, btSel: null, clC: null, clWin: '1Y', clHor: '3M', clFly: null
   }, restore());
 
@@ -251,7 +252,7 @@
   const availCountries = () => ORDER.filter(c => hasDaily(c) || monthly().some(x => x.country === c));
   const DC = () => S.countries.filter(hasDaily);       // selected countries that have daily yields
   const dailyNames = () => { const n = ORDER.filter(hasDaily).map(c => COUNTRIES[c]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(''); };
-  const visible = () => U.filter(u => u.cat === 'custom' || shown(u.country));
+  const visible = () => U.filter(u => u.cat === 'custom' || u.country === 'EA' || shown(u.country));     // EA: euro area items, shown whatever the countries selected
   const tenorsAvail = () => [...new Set(U.filter(u => u.cat === 'outright').map(u => u.tenor))].sort((a, b) => a - b);
   const level = u => num(u.values[u.values.length - 1], u.unit === 'pct' ? (u.decimals || 3) : 1);
   const unitLabel = u => (u.unit === 'pct' ? '%' : 'bp');
@@ -986,6 +987,7 @@
 
 /*__OPTIONS__*/
 /*__INFLATION__*/
+/*__STIR__*/
   // ---------- 7.6 auctions
   function viewAuctions() {
     const A = DATA.auctions;
@@ -1067,7 +1069,8 @@
   function hasGroup(g) { return DATA.market && DATA.market.series.some(s => s.group === g); }
   const tabOK = id => !!TAB[id] && (id === 'rates' ? hasGroup('mm') : id === 'futures' ? !!(DATA.futures && DATA.futures.products && DATA.futures.products.length)
     : id === 'options' ? !!(DATA.options && Array.isArray(DATA.options.products) && DATA.options.products.some(p => p.expiries && p.expiries.length))
-    : id === 'inflation' ? !!(DATA.inflation && Array.isArray(DATA.inflation.bonds) && DATA.inflation.bonds.length) : true);
+    : id === 'inflation' ? !!(DATA.inflation && Array.isArray(DATA.inflation.bonds) && DATA.inflation.bonds.length)
+    : id === 'stir' ? !!(DATA.stir && Array.isArray(DATA.stir.strip) && DATA.stir.strip.length && DATA.stir.estr && DATA.stir.history) : true);
   const spaceOf = tab => SPACES.find(s => s[3].includes(tab)) || SPACES[0];
   let filtersOpen = false;                             // phone only: the filter row folds into one button
 
@@ -1099,7 +1102,7 @@
   function render() {
     redraws.length = 0; if (!tabOK(S.tab)) S.tab = 'home'; renderShell();
     const v = { home: viewHome, builder: viewBuilder, curvelab: viewCurveLab, backtest: viewBacktest, monitor: viewMonitor, curves: viewCurves, rv: viewRV, analysis: viewAnalysis, auctions: viewAuctions, blotter: viewBlotter, sources: viewSources,
-      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions, inflation: viewInflation }[S.tab] || viewHome;
+      rates: () => groupView('mm', 'Money market and policy rates', '', '%', 3), futures: viewFutures, options: viewOptions, inflation: viewInflation, stir: viewStir }[S.tab] || viewHome;
     let node;
     try { node = v(); } catch (e) {
       // A screen that fails says so and offers the usual cure (settings saved by an older version); the error still reaches the console.
@@ -1130,16 +1133,16 @@
 
   async function start() {
     for (const c of ORDER) COL[c] = css('--c-' + c);
-    Object.assign(COL, { up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
-    const [market, auctions, news, events, sources, futures, options, inflation] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation'].map(loadJSON));
-    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation });
+    Object.assign(COL, { EA: css('--ink-2'), up: css('--up'), down: css('--down'), flat: css('--flat'), ink: css('--ink'), ink2: css('--ink-2'), ink3: css('--ink-3'), rule: css('--rule'), axis: css('--axis'), surface: css('--surface') });
+    const [market, auctions, news, events, sources, futures, options, inflation, stir] = await Promise.all(['market', 'auctions', 'news', 'events', 'sources', 'futures', 'options', 'inflation', 'stir'].map(loadJSON));
+    Object.assign(DATA, { market, auctions, news, events, sources, futures, options, inflation, stir });
     if (!market || !market.series || !market.series.length) {
       root().replaceChildren(h('div', { class: 'grid' }, panel({ id: 'p-missing', title: 'Market data did not load' },
         h('div', { class: 'empty' }, 'The page could not read its data file, so there is nothing to show yet. Check the connection and reload. If it still fails, the daily update may be running: try again in a few minutes.'),
         h('div', { class: 'row-actions' }, h('button', { class: 'btn primary', type: 'button', onclick: () => location.reload() }, 'Reload')))));
       return;
     }
-    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
+    U = buildUniverse(market).concat(futuresStructures(futures), inflationStructures(inflation), stirStructures(stir)); BYID = new Map(U.map(u => [u.id, u])); initLab(market);
     const avail = availCountries();
     S.countries = (S.countries || avail).filter(c => avail.includes(c)); if (!S.countries.length) S.countries = avail;
     const tn = tenorsAvail(); if (!tn.includes(S.tenor)) S.tenor = tn.includes(10) ? 10 : tn[tn.length - 1];
