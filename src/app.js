@@ -636,7 +636,7 @@
     const n = WINDOWS[S.win];
     const list = visible().filter(ranked).map(u => ({ u, st: stats(u, n) })).filter(o => Number.isFinite(o.st.z)).sort((a, b) => Math.abs(b.st.z) - Math.abs(a.st.z)).slice(0, k || 9);
     const body = list.length ? h('div', { class: 'zlist' }, list.map(({ u, st }) => [
-      h('a', { class: 'zn', href: '#rv', title: u.long, onclick: e => { e.preventDefault(); go('rv', { rvSel: u.id, rvCat: 'all' }); } }, u.name),
+      h('a', { class: 'zn', href: '#rv', title: u.long, onclick: e => { e.preventDefault(); go('rv', { rvSel: u.id, rvCat: 'all' }); } }, u.name, lagTag(u)),
       h('div', { class: 'ztrack' }, h('div', { class: 'zbar ' + (st.z >= 0 ? 'pos' : 'neg'), style: `width:${(50 * Math.min(3, Math.abs(st.z)) / 3).toFixed(1)}%` })),
       h('div', { class: 'zv' }, num(st.z, 2, true))]))
       : h('div', { class: 'empty' }, `No z-score yet: the loaded history is shorter than the ${S.win} window.`);
@@ -699,7 +699,8 @@
     for (const c of DC()) {
       const outs = U.filter(u => u.cat === 'outright' && u.country === c);
       if (cmp) curves.push({ name: c, color: COL[c], faded: true, points: outs.filter(u => u.values.length > cmp).map(u => ({ t: u.tenor, v: u.values[u.values.length - 1 - cmp] })) });
-      curves.push({ name: COUNTRIES[c], color: COL[c], points: outs.map(u => ({ t: u.tenor, v: u.values[u.values.length - 1] })) });
+      const lag = lagCtry(c);           // a curve older than the page's date carries its date (Italy: monthly file; Portugal: weekly)
+      curves.push({ name: COUNTRIES[c] + (lag ? ', ' + fShort(parseD(lag)) : ''), color: COL[c], points: outs.map(u => ({ t: u.tenor, v: u.values[u.values.length - 1] })) });
     }
     const outs = visible().filter(u => u.cat === 'outright' && u.tenor === S.tenor), ySeries = countrySeries(outs, RANGES[S.range]);
     const slopeIds = [...new Set(U.filter(u => u.cat === 'slope' || u.cat === 'fly').map(u => u.legs))];
@@ -709,7 +710,7 @@
       chartPanel({ id: 'p-curve', span: 's6', title: 'Curve snapshot', sub: 'yield in %, by maturity point',
         tools: seg([['none', 'Today'], ['1W', 'vs 1W'], ['1M', 'vs 1M'], ['3M', 'vs 3M']], S.compare, v => set({ compare: v }), 'Compare with'),
         draw: host => curveChart(host, { curves, fadedLabel: S.compare + ' ago', decimals: (U.find(u => u.cat === 'outright') || {}).decimals }),
-        table: () => ({ head: ['Country', ...tenorsAvail().map(t => t + 'Y')], rows: DC().map(c => [COUNTRIES[c], ...tenorsAvail().map(t => { const u = inst(`${c}_${t}Y`); return u ? level(u) : DASH; })]) }),
+        table: () => ({ head: ['Country', ...tenorsAvail().map(t => t + 'Y')], rows: DC().map(c => [COUNTRIES[c] + (lagCtry(c) ? ', ' + fShort(parseD(lagCtry(c))) : ''), ...tenorsAvail().map(t => { const u = inst(`${c}_${t}Y`); return u ? level(u) : DASH; })]) }),
         foot: sourceLine(U.filter(u => u.cat === 'outright' && shown(u.country)).flatMap(u => u.src)) }),
       chartPanel({ id: 'p-yield-hist', span: 's6', title: `${S.tenor}-year yields`, sub: '%', tools: tenorSeg(),
         draw: host => lineChart(host, { series: ySeries, decimals: (outs[0] && outs[0].decimals) || 3, unit: '%', label: 'Yield history by country' }), table: () => seriesTable(ySeries, (outs[0] && outs[0].decimals) || 3), foot: sourceLine(outs.flatMap(u => u.src)) }),
@@ -1137,7 +1138,7 @@
       h('h3', null, 'How the numbers are built'),
       h('p', null, 'Spreads, slopes, butterflies, z-scores, regressions, the principal components and the backtests are computed in the browser from the daily yields of the data files. Yields implied by the futures, the basis figures, option volatilities, swap rates built from futures, breakevens and the figures of the euro area curves are computed by the daily script, and a second calculation redoes them before a run is published. Changes are in basis points.'),
       h('ul', null,
-        h('li', null, h('code', null, 'Fixing'), ' = the reference yield of a day as its publisher sets it, during the trading day and not at the close. Germany: curve estimated by the Bundesbank, online the same afternoon. France: TEC indices, from prices taken at 11:00 and published around 11:30. Spain: yields from the trades of the day, published two business days later. Belgium, Portugal and the Netherlands: daily yields published or redistributed by a central bank (see the table above). A 1-day change runs from one fixing to the next, so a move of the afternoon shows in the next day\'s figure.'),
+        h('li', null, h('code', null, 'Fixing'), ' = the reference yield of a day as its publisher sets it, during the trading day and not at the close. Germany: curve estimated by the Bundesbank, online the same afternoon. France: TEC indices, from prices taken at 11:00 and published around 11:30. Spain: yields from the trades of the day, published two business days later. Italy: benchmark BTP yields computed by Banca d\'Italia from MTS prices, published once a month with the values to the end of the month before. Belgium, Portugal and the Netherlands: daily yields published or redistributed by a central bank (see the table above). A 1-day change runs from one fixing to the next, so a move of the afternoon shows in the next day\'s figure.'),
         h('li', null, h('code', null, 'Spread'), ' = country yield minus German yield at the same maturity, in bp. The German leg is the par yield of the Bundesbank curve, not the benchmark Bund: see the known limits below for the difference with spreads quoted in the press.'),
         h('li', null, h('code', null, 'Slope'), ' = long yield minus short yield, in bp (2s10s = 10-year minus 2-year).'),
         h('li', null, h('code', null, 'Butterfly'), ' = 2 x body minus the two wings, in bp (2s5s10s = 2 x 5-year minus 2-year minus 10-year).'),

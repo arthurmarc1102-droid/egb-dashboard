@@ -154,14 +154,16 @@ def close_sentence(c):
     elif not shape: verb = ("rallied" if mid < 0 else "sold off") + " in a parallel move"
     else: verb = shape if still(mid) else ("bull-" if mid < 0 else "bear-") + shape
     return f"{BOND[c]}{' ' + verb if verb else ''}: {ten}, 2s10s {'unchanged' if still(ds) else bpw(ds) + (' steeper' if ds > 0 else ' flatter')} at {lv(sl['values'][-1])} bp.{late}"
+def spread_unit(c): return BY.get(f"{c}-DE_10Y") or next((x for x in U if x["cat"] == "spread" and x["country"] == c), None)
+def fut_unit(c): return next((x for x in U if x["cat"] == "futures" and not x.get("level") and x["country"] == c and x["id"].endswith("-FGBL")), None)
 def spread_sentence(c):
-    u = BY.get(f"{c}-DE_10Y") or next((x for x in U if x["cat"] == "spread" and x["country"] == c), None)
+    u = spread_unit(c)
     if not u: return None
     st, d = stats(u), change(u)
     return (f"{u['tenor']}-year spread to Germany {lv(u['values'][-1])} bp, {'unchanged' if still(d) else bpw(d) + (' wider' if d > 0 else ' tighter')}"
             + (f", {LABEL} z-score {num(st['z'], 2, True)}" if st and st["z"] == st["z"] else "") + (f". Data to {short(u['dates'][-1])}." if u["dates"][-1] < CLOSE else "."))
 def fut_sentence(c):
-    u = next((x for x in U if x["cat"] == "futures" and not x.get("level") and x["country"] == c and x["id"].endswith("-FGBL")), None)
+    u = fut_unit(c)
     if not u: return None
     st, d = stats(u), change(u)
     return (f"futures-implied spread to Germany {lv(u['values'][-1])} bp on the {u['contract']} contracts, {'unchanged' if still(d) else bpw(d) + (' wider' if d > 0 else ' tighter')}"
@@ -203,11 +205,14 @@ focus = "DE" if "DE" in SEL else SEL[0]
 lines = {}
 for c in P["countries"]:
     if c not in (focus, "DE"):
-        t = spread_sentence(c) if c in SEL else fut_sentence(c)
+        # the spread from the daily yields, unless the futures-implied spread has a later day (Italy: the Banca d'Italia file is monthly)
+        a, f = (spread_unit(c) if c in SEL else None), fut_unit(c)
+        t = fut_sentence(c) if f and (not a or f["dates"][-1] > a["dates"][-1]) else spread_sentence(c) if a else None
         if t: lines[NAME[c]] = t
 lines["Curve"] = shape_sentence(focus)
 rz = ranked_z()
-if rz: lines["Stretched"] = f"{rz[0][0]['name']} is the most stretched level on a {LABEL} window: z-score {num(rz[0][1]['z'], 2, True)}, percentile {num(rz[0][1]['pct'], 0)}."
+if rz: lines["Stretched"] = (f"{rz[0][0]['name']} is the most stretched level on a {LABEL} window: z-score {num(rz[0][1]['z'], 2, True)}, percentile {num(rz[0][1]['pct'], 0)}."
+                             + (f" Data to {short(rz[0][0]['dates'][-1])}." if rz[0][0]["dates"][-1] < CLOSE else ""))
 def bond_sentence():
     """German bonds against the Bundesbank curve, from the bonds file next to the market file: richest, cheapest, and the most unusual against its own history."""
     p = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "bonds.json")
@@ -240,4 +245,5 @@ for c in SEL:
     ladder.append([level(u) if u else DASH for u in us]); ladder.append([bp(change(u)) if u else DASH for u in us])
 print(json.dumps(dict(close=CLOSE, headline=close_sentence(focus), lines=lines,
     movers=[[u["name"], level(u) + (" %" if u["unit"] == "pct" else " bp"), bp(m[0]), num(m[1], 1, True)] for u, m in movers],
-    extremes=[[u["name"], num(s["z"], 2, True)] for u, s in rz[:6]], tenors=[f"{t}Y" for t in tenors], ladder=ladder), ensure_ascii=False))
+    extremes=[[u["name"] + (f" {short(u['dates'][-1])}" if u["dates"][-1] < CLOSE else ""), num(s["z"], 2, True)] for u, s in rz[:6]],      # a line older than the page shows its date
+    tenors=[f"{t}Y" for t in tenors], ladder=ladder), ensure_ascii=False))

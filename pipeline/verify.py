@@ -12,7 +12,8 @@ def bdays(a, b):
 # ---------------- market data
 M = json.load(open(D / "market.json")); S = {s["id"]: s for s in M["series"]}
 need = {**{f"DE_{t}Y": 6 for t in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30)}, **{f"FR_{t}Y": 6 for t in (1, 2, 3, 5, 7, 10, 15, 20, 25, 30)},
-        **{f"ES_{t}Y": 8 for t in (3, 5, 10)}, **{f"BE_{t}Y": 6 for t in (1, 2, 5, 10, 30)}, **{f"PT_{t}Y": 12 for t in (2, 5, 10)}, **{f"NL_{t}Y": 6 for t in (5, 10)}, **{f"DE_{t}Y_RB": 6 for t in (5, 10)}, "ESTR": 6}
+        **{f"ES_{t}Y": 8 for t in (3, 5, 10)}, **{f"BE_{t}Y": 6 for t in (1, 2, 5, 10, 30)}, **{f"PT_{t}Y": 12 for t in (2, 5, 10)}, **{f"NL_{t}Y": 6 for t in (5, 10)}, **{f"DE_{t}Y_RB": 6 for t in (5, 10)}, "ESTR": 6,
+        **{f"IT_{t}Y": 35 for t in (3, 5, 10, 30)}}          # Italy: Banca d'Italia refreshes its file once a month, with the values to the end of the month before
 # A structural fault of any series stops the run. Staleness stops it for Germany, France and the overnight rate only: when another country's source is late,
 # the rest is published and the page shows the date of that country's last value beside its name.
 CORE = ("DE_", "FR_", "ESTR"); late = []
@@ -32,6 +33,60 @@ for g in ("DE", "FR", "IT", "ES", "NL", "BE", "AT", "PT"):
     if not s: FAIL.append(f"{g}_10Y_M: missing")
     elif (TODAY - dt.date.fromisoformat(s["dates"][-1])).days > 75: WARN.append(f"{g}_10Y_M: monthly average older than 75 days ({s['dates'][-1]})")
 OK.append(f"market: {len(need)} daily series and 8 monthly series present, sorted and in range; {len(need) - len(late)} of the daily series fresh")
+# Italy (Banca d'Italia, table BMK0200), shown exactly as published. (1) Every stored value is the value of the archived file, and on the same dates.
+# (2) The bank's monthly table BMK0100 is, by its own description, the average of the daily values: checked month by month, which also shows that no day
+# of the bank is missing here. (3) The monthly average of the 10-year against Eurostat's Maastricht yield for Italy, a separate publication of the same
+# benchmark: a gap above 1 bp is reported.
+def it_checks():
+    fp, fm = D / "raw" / "bdi_bmk0200.csv", D / "raw" / "bdi_bmk0100.csv"
+    if not fp.exists(): FAIL.append("Italy: archive of the published values (data/raw/bdi_bmk0200.csv) missing"); return
+    rows = [ln.strip().split(";") for ln in open(fp) if not ln.startswith("#")]; ten = [int(x) for x in rows[0][1:]]
+    pub = {t: {r[0]: float(r[1 + i]) for r in rows[1:] if r[1 + i] != ""} for i, t in enumerate(ten)}
+    n = bad = 0
+    for t in ten:
+        s = S.get(f"IT_{t}Y")
+        if not s: FAIL.append(f"IT_{t}Y: series missing"); return
+        if s["dates"] != sorted(pub[t]): FAIL.append(f"IT_{t}Y: dates differ from the published file ({len(s['dates'])} against {len(pub[t])})")
+        for d, v in zip(s["dates"], s["values"]):
+            n += 1
+            if abs(pub[t].get(d, float("nan")) - v) > 1e-9 or d not in pub[t]: bad += 1
+    if bad: FAIL.append(f"Italy: {bad} of {n} stored values differ from the published file")
+    k, worst, off = 0, 0.0, []
+    if fm.exists():
+        mrows = [ln.strip().split(";") for ln in open(fm) if not ln.startswith("#")]; mten = [int(x) for x in mrows[0][1:]]
+        for r in mrows[1:]:
+            for i, t in enumerate(mten):
+                if r[1 + i] == "" or t not in pub: continue
+                vals = [v for d, v in pub[t].items() if d[:7] == r[0]]
+                if not vals: continue
+                gap = abs(sum(vals) / len(vals) - float(r[1 + i])); k += 1; worst = max(worst, gap)
+                if gap > 2e-5: off.append(f"{t}Y {r[0]}: {sum(vals) / len(vals):.5f} against {r[1 + i]}")
+        if off: WARN.append(f"Italy: {len(off)} monthly averages of Banca d'Italia differ from the average of its daily values here: {off[:4]}")
+    else: WARN.append("Italy: monthly table BMK0100 not archived, the check against it was not made")
+    e = S.get("IT_10Y_M"); gaps = []
+    if e:
+        for d, v in zip(e["dates"], e["values"]):
+            vals = [x for dd, x in pub.get(10, {}).items() if dd[:7] == d[:7]]
+            if len(vals) >= 15: gaps.append((v - sum(vals) / len(vals)) * 100)
+        big = [g for g in gaps if abs(g) > 1]
+        if big: WARN.append(f"Italy: the 10-year monthly average differs from Eurostat's Maastricht yield by more than 1 bp in {len(big)} months")
+    # (4) against the Treasury's auctions of 3, 5, 10 and 30-year BTPs (data/raw/auctions_it.csv): the benchmark yield of the day minus the auction yield.
+    # A gap of several bp is a day on which the bank's benchmark is not the bond auctioned (a new bond still behind the old one, or another choice of bond).
+    au, seen = [], set()
+    fa = D / "raw" / "auctions_it.csv"
+    if fa.exists():
+        for r in csv.DictReader(open(fa)):
+            u, key = r.get("url", ""), (r.get("date"), r.get("isin"))
+            m = None if "residual" in u else next((t for t in ten if f"btp_{t}_anni/" in u), None)          # an older line reopened at a shorter term is not the benchmark
+            if key in seen or m is None or not r.get("avg_yield") or r["date"] not in pub[m]: continue
+            seen.add(key); au.append((r["date"], m, (pub[m][r["date"]] - float(r["avg_yield"])) * 100))
+    near = sum(abs(g) <= 3 for _, _, g in au); far = [f"{t}Y {d} {g:+.1f} bp" for d, t, g in sorted(au) if abs(g) > 3]
+    last = max(max(v) for v in pub.values() if v)
+    OK.append(f"Italy: {n} benchmark yields stored as published by Banca d'Italia (3, 5, 10, 30 years, last value {last})"
+              + (f"; against {len(au)} Treasury auctions of the same maturity, within 3 bp of the auction yield {near} times, otherwise {', '.join(far[-6:])}" if au else "")
+              + (f"; its monthly table is the average of its daily values on {k} month-maturities, worst gap {worst:.6f} pp" if k else "")
+              + (f"; 10-year monthly average against Eurostat's Maastricht yield for Italy: mean {statistics.mean(gaps):+.2f} bp, largest {max(abs(g) for g in gaps):.2f} bp over {len(gaps)} months" if gaps else ""))
+it_checks()
 # German par yields: stored with four decimals from the Bundesbank's curve parameters. Each value must stay within half a basis point of the published
 # two-decimal figure, and a second calculation (the coupon that prices an annual bond at par, found by bisection) must give the stored value.
 def de_curve():

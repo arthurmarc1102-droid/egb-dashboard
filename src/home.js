@@ -36,7 +36,7 @@
     return { u, text: `${u.tenor}-year spread to Germany ${lv(st.last)} bp, ${still(d) ? 'unchanged' : bpw(d) + (d > 0 ? ' wider' : ' tighter')}` +
       (Number.isFinite(st.z) ? `, ${S.win} z-score ${num(st.z, 2, true)}` : '') + (dateOf(u) < lastDate() ? `. Data to ${fShort(parseD(dateOf(u)))}.` : '.') };
   }
-  /** A country without a daily curve (Italy): its spread to Germany implied by the 10-year futures, both legs from Eurex settlement prices. */
+  /** A country whose daily yields are older than the futures (Italy): its spread to Germany implied by the 10-year futures, both legs from Eurex settlement prices. */
   function futSpreadSentence(c, n) {
     const u = U.find(x => x.cat === 'futures' && !x.level && x.country === c && x.id.endsWith('-FGBL'));
     if (!u || u.values.length < 2) return null;
@@ -236,10 +236,12 @@
       panel({ id: 'p-note', span: 's12', title: 'Daily note' }, h('div', { class: 'empty' }, `The note needs daily yields, which are loaded for ${dailyNames()} only. Select one of them in Countries.`)),
       panelNext('s4'), panelResultsMini('s4'), panelHeadlines('s4'));
     const lines = [], link = (label, tab, patch) => h('a', { href: '#' + tab, onclick: e => { e.preventDefault(); go(tab, patch); } }, label);
-    for (const c of S.countries) if (c !== focus && c !== REF) { const s = hasDaily(c) ? spreadSentence(c, n) : futSpreadSentence(c, n); if (s) lines.push([COUNTRIES[c], link(COUNTRIES[c], 'rv', { rvSel: s.u.id, rvCat: 'all' }), s.text]); }
+    // a country's line is its spread from the daily yields, unless the futures give a later day (Italy: Banca d'Italia publishes its yields once a month)
+    const pick = c => { const a = hasDaily(c) ? spreadSentence(c, n) : null, f = futSpreadSentence(c, n); return f && (!a || dateOf(f.u) > dateOf(a.u)) ? f : a; };
+    for (const c of S.countries) if (c !== focus && c !== REF) { const s = pick(c); if (s) lines.push([COUNTRIES[c], link(COUNTRIES[c], 'rv', { rvSel: s.u.id, rvCat: 'all' }), s.text]); }
     const shape = shapeSentence(focus); if (shape) lines.push(['Curve', link('Curve', 'curves'), shape]);
     const top = stretched(n)[0];
-    if (top) lines.push(['Stretched', link('Stretched', 'rv', { rvSel: top.u.id, rvCat: 'all' }), `${top.u.name} is the most stretched level on a ${S.win} window: z-score ${num(top.st.z, 2, true)}, percentile ${num(top.st.pct, 0)}.`]);
+    if (top) lines.push(['Stretched', link('Stretched', 'rv', { rvSel: top.u.id, rvCat: 'all' }), `${top.u.name} is the most stretched level on a ${S.win} window: z-score ${num(top.st.z, 2, true)}, percentile ${num(top.st.pct, 0)}.` + (dateOf(top.u) < lastDate() ? ` Data to ${fShort(parseD(dateOf(top.u)))}.` : '')]);
     const bnd = bondSentence(); if (bnd) lines.push(['Bonds', link('Bonds', 'bonds'), bnd]);
     const fut = futureSentence(); if (fut) lines.push(['Futures', link('Futures', 'futures'), fut]);
     const ecb = ecbSentence(); if (ecb) lines.push(['ECB', link('ECB', 'stir'), ecb]);

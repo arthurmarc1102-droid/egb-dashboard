@@ -6,7 +6,7 @@
 4. Compares the result with the double-read snapshot of 19 Nov 2026 and writes data/raw/update_log.txt.
 A source that fails keeps its previous values: nothing is filled in or estimated.
 """
-import csv, datetime as dt, io, json, math, pathlib, re, sys, time, urllib.request, xml.etree.ElementTree as ET
+import csv, datetime as dt, io, json, math, pathlib, re, sys, time, urllib.request, zipfile, xml.etree.ElementTree as ET
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -51,6 +51,11 @@ DE_TENORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30]
 FR_TENORS = [1, 2, 3, 5, 7, 10, 15, 20, 25, 30]
 BE_TENORS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30]
 ES_CODES = {"D_G0B1F0ZN": 3, "D_G0B1F0ZO": 5, "D_G0B1F0ZP": 10, "D_G0B1F0ZQ": 15}
+# Banca d'Italia, table BMK0200: gross yield to maturity of the benchmark BTP of each maturity, daily. Codes checked on 2 Dec 2026 against the text of
+# "Mercato finanziario" of 15 Oct 2026 (September averages of the 3, 10 and 30-year benchmarks: 3.56, 4.36 and 5.01 %, the monthly table BMK0100 rounded);
+# 205 is the 5-year by the same code pattern. The CTZ series (001A) stops in August 2021 and the CCT (035A) is a floating-rate note: neither is loaded.
+IT_CODES = {"MFN_BMK.D.020.922.0.EUR.203": 3, "MFN_BMK.D.020.922.0.EUR.205": 5, "MFN_BMK.D.020.922.0.EUR.210": 10, "MFN_BMK.D.020.922.0.EUR.230": 30}
+BDI = "https://a2a.bancaditalia.it/infostat/dataservices/export/EN/CSV/DATA/CUBE/BANKITALIA/DIFF/{}"
 EZ = ["DE", "FR", "IT", "ES", "NL", "BE", "AT", "PT"]
 
 
@@ -181,6 +186,43 @@ def fetch_nl():
             out[(c, t)] = {r["date"]: float(r["value"]) for r in rows if r.get("value") is not None}
             time.sleep(1.2)
     if not all(out.values()): raise RuntimeError("no Dutch or German yield in the answer")
+    return out
+
+
+def bdi_table(cube):
+    """Banca d'Italia, statistical database (BDS): one table from its export service, a zip holding one CSV file (';' separated, dates YYYY/MM/DD, newest
+    first, one column per series, values as published). Returns ({series code: {date: value}}, name of the file in the zip, which starts with the time the
+    bank produced it)."""
+    z = zipfile.ZipFile(io.BytesIO(get(BDI.format(cube), binary=True)))
+    name = z.namelist()[0]; rows = list(csv.reader(io.StringIO(z.read(name).decode("utf-8-sig")), delimiter=";"))
+    head, out = rows[0], {h: {} for h in rows[0][1:]}
+    for r in rows[1:]:
+        if not r or not re.fullmatch(r"\d{4}/\d{2}/\d{2}", r[0]): continue
+        for h, v in zip(head[1:], r[1:]):
+            if v.strip(): out[h][r[0].replace("/", "-")] = float(v)
+    return out, name
+
+
+def fetch_it():
+    """Banca d'Italia, table BMK0200: daily gross yields of the benchmark BTPs at 3, 5, 10 and 30 years (elaborations of the bank on prices of the MTS market).
+    The bank refreshes the file once a month, with the values to the end of the month before. Its monthly table BMK0100 (the average of the daily values,
+    as the bank describes it) is read too and archived for the checks. Both are archived as read, from 2015, in data/raw/."""
+    tab, name = bdi_table("BMK0200")
+    out = {t: {d: v for d, v in tab.get(code, {}).items() if d >= START} for code, t in IT_CODES.items()}
+    if not all(out.values()): raise RuntimeError(f"no Italian yield in the answer ({name})")
+    made = re.match(r"(\d{8})_(\d{6})", name)
+    try:
+        mon, mname = bdi_table("BMK0100")
+        with open(RAW / "bdi_bmk0100.csv", "w") as f:
+            f.write(f"# Banca d'Italia, table BMK0100, monthly averages of the benchmark yields, in %, as published (file {mname})\nmonth;" + ";".join(str(t) for t in IT_CODES.values()) + "\n")
+            mcodes = [c.replace(".D.", ".M.") for c in IT_CODES]
+            for m in sorted({d for c in mcodes for d in mon.get(c, {}) if d >= START}):
+                f.write(m[:7] + ";" + ";".join("" if m not in mon.get(c, {}) else repr(mon[c][m]) for c in mcodes) + "\n")
+    except Exception as e: log(f"  Italy: monthly table BMK0100 not read ({e!r}); the check against it uses the archive")
+    with open(RAW / "bdi_bmk0200.csv", "w") as f:
+        f.write(f"# Banca d'Italia, table BMK0200, gross yields of the benchmark BTPs, in %, as published (file {name})\ndate;" + ";".join(str(t) for t in IT_CODES.values()) + "\n")
+        for d in sorted({x for v in out.values() for x in v}): f.write(d + ";" + ";".join("" if d not in out[t] else repr(out[t][d]) for t in IT_CODES.values()) + "\n")
+    log(f"  Italy: file {name} of Banca d'Italia" + (f", produced on {made.group(1)[:4]}-{made.group(1)[4:6]}-{made.group(1)[6:]}" if made else ""))
     return out
 
 
@@ -351,6 +393,7 @@ def main():
     es = run("Spain (Banco de Espana)", fetch_es)
     be = run("Belgium (National Bank of Belgium)", fetch_be)
     pt = run("Portugal (Banco de Portugal)", fetch_pt)
+    it = run("Italy (Banca d'Italia)", fetch_it)
     nl = run("Netherlands (Riksbank)", fetch_nl)
     estr = run("ESTR (Bundesbank)", fetch_estr)
     mo = run("Monthly 10Y (Eurostat)", fetch_monthly)
@@ -412,6 +455,13 @@ def main():
         # and not with the midday curve of the Bundesbank, 0.49). At 5 and 10 years the spread to Germany therefore uses that German yield (ref).
         add(f"PT_{t}Y", series(f"PT_{t}Y", "yield", "PT", t, f"Portugal {t}Y", pt[t], 2, "bdp_yields", kind="fixed-rate Treasury bonds at a residual maturity",
                                **({"ref": f"DE_{t}Y_RB"} if t in (5, 10) else {})) if pt and pt.get(t) else None)
+    for t in IT_CODES.values():
+        # Italian benchmark yields are shown exactly as Banca d'Italia publishes them (its terms: source cited, content unchanged), so no value is left out here.
+        # They are taken during the day, not at the close (measured on 2 Dec 2026 over the 500 days to 30 Oct 2026: daily changes of the 10-year have a
+        # correlation of 0.74 with the Bundesbank curve, 0.55 with the German close of the Riksbank and 0.28 with that close one day earlier): the spread
+        # uses the Bundesbank curve, like France, Spain and Belgium.
+        if it and it.get(t): checks(f"IT {t}Y", it[t], 40)
+        add(f"IT_{t}Y", series(f"IT_{t}Y", "yield", "IT", t, f"Italy {t}Y", it[t], 3, "bdi_bmk", keep=5, kind="benchmark BTP, gross yield to maturity") if it and it.get(t) else None)
     for t in (5, 10):
         if nl:
             for c in ("NL", "DE"): nl[(c, t)] = drop_spikes(f"{c} {t}Y (Riksbank)", nl[(c, t)]); checks(f"{c} {t}Y (Riksbank)", nl[(c, t)], 30)

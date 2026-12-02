@@ -508,9 +508,9 @@
   let WFRES = null;                                         // result of the last walk-forward run and the settings it belongs to
   /** What limits a test on this structure, from its sources: two fixings taken at different times of day, and sources published late.
       A structure built on one source (a slope or a butterfly of one curve, a futures spread, a Dutch spread) returns nothing. */
-  const LATE_SRC = { bde_yields: 'Spanish yields are published two business days after the day they describe', bdp_yields: 'Portuguese yields reach the public file once a week' };
+  const LATE_SRC = { bde_yields: 'Spanish yields are published two business days after the day they describe', bdp_yields: 'Portuguese yields reach the public file once a week', bdi_bmk: 'Italian yields reach the public file once a month, after the month ends' };
   // when each source takes its figure: two sources of one time of day (two Bundesbank files, two closing levels of LSEG) are one fixing
-  const FIX_TIME = { bbk_curve: 'midday, Frankfurt', bbk_prices: 'midday, Frankfurt', bdf_tec: '11:00, Paris', bde_yields: 'average of the day', nbb_olo: 'Brussels', nbb_tc: 'Brussels', bdp_yields: 'close', riksbank_nl: 'close', riksbank_world: 'close',
+  const FIX_TIME = { bbk_curve: 'midday, Frankfurt', bbk_prices: 'midday, Frankfurt', bdf_tec: '11:00, Paris', bde_yields: 'average of the day', bdi_bmk: 'during the day, MTS', nbb_olo: 'Brussels', nbb_tc: 'Brussels', bdp_yields: 'close', riksbank_nl: 'close', riksbank_world: 'close',
     eurex: '17:15', eurex_stir: '17:15', eurex_options: '17:15' };
   const mixed = u => u.cat !== 'custom' && new Set((u.src || []).map(s => FIX_TIME[s] || s)).size > 1;
   function caveats(u) {
