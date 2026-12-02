@@ -95,8 +95,8 @@ Jusqu'au 6 octobre, la Banca d'Italia et la presse parlent du même titre. Depui
 3. **Les fixings de midi manquent les mouvements de l'après-midi** (1er décembre : +2 pb au fixing, +7 pb à la clôture). Les futures Eurex (17 h 15) et les rendements Riksbank (clôture) n'ont pas ce défaut.
 4. Les rendements redistribués par la Riksbank (données LSEG) sont à quelques points de base des séries officielles britannique, japonaise et américaine.
 5. **Une courbe publiée peut être fausse un jour donné.** La comparer aux obligations sur lesquelles elle est estimée le montre sans source extérieure : 13 jours sur 2 821 depuis 2015. Sans ce contrôle, trois jours d'août 2026 donnaient un spread France–Allemagne faux de 9 pb et des z-scores faussés pendant des mois.
-7. **Un « benchmark » dépend de qui le choisit.** Le 10 ans italien de la Banca d'Italia n'est pas, depuis le 7 octobre 2026, le titre que cite la presse : 13 à 16 pb d'écart. Les comparaisons avec les adjudications du Trésor le détectent à chaque mise à jour.
 6. **Chaque source a son heure.** Mesuré par la corrélation des variations quotidiennes : le Portugal et les Pays-Bas sont des clôtures, la France (TEC), la Belgique et l'Italie (Banca d'Italia) sont proches de midi, l'Espagne est une moyenne de la journée. Un spread doit prendre la jambe allemande de la même heure.
+7. **Un « benchmark » dépend de qui le choisit.** Le 10 ans italien de la Banca d'Italia n'est pas, depuis le 7 octobre 2026, le titre que cite la presse : 13 à 16 pb d'écart. Les comparaisons avec les adjudications du Trésor le détectent à chaque mise à jour.
 
 ## 4. Pas encore recoupé
 
