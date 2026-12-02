@@ -123,10 +123,10 @@ Ce chargement initial a été fait à la main, une fois. Depuis le 20/11/2026 to
 ## 6. Où en est le plan en 3 versions
 
 ### v1 — courbes, spreads, z-scores, adjudications : fait
-- 6 pays en quotidien depuis 2015 : Allemagne (15 maturités, 4 décimales recalculées à partir des paramètres de la Bundesbank), France (TEC, 10 maturités, et rendement benchmark de clôture à 5 et 10 ans), Espagne, Belgique (1 à 30 ans), Portugal (2 à 10 ans), Pays-Bas (5 et 10 ans). Italie et Autriche : moyenne mensuelle seulement.
-- Chaque spread utilise la jambe allemande prise à la même heure que le pays : courbe Bundesbank (midi) pour la France, l'Espagne et la Belgique ; clôture pour le Portugal (5 et 10 ans) et les Pays-Bas.
+- 7 pays en quotidien depuis 2015 : Allemagne (15 maturités, 4 décimales recalculées à partir des paramètres de la Bundesbank), France (TEC, 10 maturités, et rendement benchmark de clôture à 5 et 10 ans), Italie (BTP benchmark de la Banca d'Italia à 3, 5, 10 et 30 ans, fichier mensuel, depuis le 02/12/2026), Espagne, Belgique (1 à 30 ans), Portugal (2 à 10 ans), Pays-Bas (5 et 10 ans). Autriche : moyenne mensuelle seulement.
+- Chaque spread utilise la jambe allemande prise à la même heure que le pays : courbe Bundesbank (midi) pour la France, l'Italie, l'Espagne et la Belgique ; clôture pour le Portugal (5 et 10 ans) et les Pays-Bas.
 - Adjudications : Allemagne, Espagne, Italie automatiques ; France figée au 19/11 (site de l'AFT fermé aux scripts).
-- Manque : une courbe italienne quotidienne officielle (autorisation de la Banca d'Italia à demander), l'Autriche (aucune série quotidienne par maturité), l'historique des adjudications françaises.
+- Manque : les derniers jours italiens (la Banca d'Italia publie une fois par mois : les futures BTP les couvrent), l'Autriche (aucune série quotidienne par maturité), l'historique des adjudications françaises.
 
 ### v2 — futures et options : fait
 - 10 futures Eurex : Schatz, Bobl, Bund, Buxl, OAT, BTP court, moyen et long, Bono, obligations UE. Base, repo implicite et CTD pour les contrats allemands (seuls à avoir un prix par obligation gratuit). Taux implicites et spreads pour tous ; roll.
@@ -144,7 +144,7 @@ Ce chargement initial a été fait à la main, une fois. Depuis le 20/11/2026 to
 1. **Outil personnel ou vitrine publique.** Le site est public aujourd'hui. Pour une vitrine montrée à des desks, les points 2 à 4 comptent.
 2. **Autorisations Euronext et Eurex** : Arthur indique les avoir ; Claude ne les a pas vues. Reporter sur la page leurs conditions exactes (mention, délai, périmètre : les options et les futures de taux courts sont-ils couverts ?).
 3. **Séries d'origine LSEG** (Portugal, Pays-Bas, France en clôture, Finlande, États-Unis, Royaume-Uni, Japon), redistribuées par la Banco de Portugal et la Riksbank : les garder ou non dans une version publique.
-4. **Banca d'Italia** : envoyer la demande d'autorisation pour la courbe italienne quotidienne (statistiche@bancaditalia.it).
+4. **Banca d'Italia** : la courbe est chargée depuis le 02/12/2026 sur la base de ses conditions pour les statistiques (source citée, chiffres inchangés). Reste à confirmer, par un courriel à statistiche@bancaditalia.it, que des élaborations sur des prix MTS en font partie.
 5. **Nom affiché** : le pied de page indique « Built by Arthur Marc » avec un lien vers le dépôt. À confirmer (ajouter LinkedIn, ou retirer).
 6. **Clé FRED** (gratuite) : si Arthur en crée une, le contrôle des taux américains contre la Fed devient quotidien.
 7. **AFT** : demander un accès ou un fichier pour les résultats d'adjudication français.
@@ -275,3 +275,13 @@ Un agent qui n'avait pas vu la construction a relu tout le site (données, formu
 
 **État en fin de nuit (passage de 22 h 49 UTC).** 18 écrans. 19 contrôles de données et 142 contrôles de la page au vert, 795 chiffres de la page identiques au calcul Python indépendant, aucun avertissement.
 
+
+
+**02/12/2026 — « pourquoi l'Italie, on n'a pas de truc ? »**
+
+- La table BMK0200 de la Banca d'Italia (BTP benchmark 3, 5, 10, 30 ans, quotidien depuis 1988) avait été écartée le 25/11 sur la foi des conditions générales du site. La page propre aux statistiques (conditions du SEBC) permet l'usage gratuit, commercial ou non, avec la source citée et le contenu inchangé ; elle exclut les données de tiers. Les rendements sont des élaborations de la banque sur des prix MTS : chargés sur cette base, retirés sur demande (interrupteur `ITALY`).
+- Téléchargement par le service d'export de la banque (zip contenant un CSV ; la forme SDMX est refusée). Tests 12 et 13 sur GitHub. Fichier mensuel : produit le 11/11, valeurs jusqu'au 30/10.
+- Contrôles ajoutés à `verify.py` : valeurs égales au fichier archivé ; moyennes mensuelles publiées = moyenne des quotidiens (1 689 mois-maturités, 0,0000065 point au plus) ; Eurostat Maastricht à 0,55 pb près (142 mois) ; adjudications du Trésor de 2026 à 3 pb près 24 fois sur 28.
+- Heure mesurée : en séance (corrélation 0,74 avec la courbe Bundesbank, 0,55 avec la clôture) : jambe allemande = courbe Bundesbank.
+- Trouvaille : depuis le 7 octobre 2026, le 10 ans de la banque est 13 à 16 pb au-dessus du 10 ans de la presse (BTP 4 % 10/2036). Elle a changé d'obligation de référence sans dire laquelle ; le BTP Green 10/2038 émis le 29/09 correspondrait (non vérifié). Écrit sur la page.
+- Page : l'Italie a ses courbes, spreads, pentes, papillons et boîtes, avec la date de la dernière valeur partout où elle est plus ancienne que la page (y compris la légende de la courbe du jour et la liste des z-scores). La ligne Italie de la note du jour garde l'écart des futures quand il est plus récent. Backtests : la source est signalée comme publiée en retard.

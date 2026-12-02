@@ -1,6 +1,6 @@
 # EGB Dashboard — Point d'étape et reprise
 
-État au 1er décembre 2026, fin de soirée. Ce document remplace le point d'étape du 25 novembre.
+État au 2 décembre 2026, fin d'après-midi (Italie ajoutée). Ce document remplace le point d'étape du 25 novembre.
 
 Site : https://arthurmarc1102-droid.github.io/egb-dashboard/ — dépôt : `arthurmarc1102-droid/egb-dashboard` (public).
 
@@ -33,9 +33,17 @@ Soirée et nuit :
 9. Une ligne « Bonds » dans le Brief : l'obligation allemande la plus chère, la moins chère, et la plus inhabituelle par rapport à son propre historique.
 10. 8 valeurs néerlandaises aberrantes écartées par une règle écrite.
 
+## 2 bis. Ce qui a été fait le 2 décembre : l'Italie
+
+- **BTP benchmark 3, 5, 10 et 30 ans de la Banca d'Italia** (table BMK0200), en quotidien depuis 2015 sur le site, depuis 1988 à la source. Courbe, spreads contre l'Allemagne, pentes, papillons et boîtes italiens sur tous les écrans, backtests compris.
+- Base légale : conditions de la Banca d'Italia pour les statistiques (source citée, contenu inchangé). La page générale du site, lue le 25/11, avait fait écarter la table à tort. Réserve : les données de tiers sont exclues, et les rendements sont calculés sur des prix MTS. La table est affichée comme statistique de la banque, retirée sur demande.
+- Limite : fichier mensuel, données jusqu'au 30/10/2026 aujourd'hui, prochaine mise à jour attendue vers le 11/12. La date est affichée partout. La note du jour prend l'écart des futures BTP pour l'Italie.
+- Contrôles automatiques : moyennes mensuelles de la banque = moyenne des quotidiens ; Eurostat à 0,55 pb près ; adjudications du Trésor à 3 pb près 24 fois sur 28.
+- À savoir : depuis le 7/10/2026, le 10 ans de la banque est 13 à 16 pb au-dessus du 10 ans de la presse (autre obligation de référence, non précisée).
+
 ## 3. Vérifié / non vérifié
 
-Vérifié à chaque passage (résultat dans `data/raw/verify.txt`) : 19 contrôles de données, 142 contrôles de la page dans un navigateur (1440 px et 390 px), 795 chiffres de la page comparés à un calcul Python indépendant, 0 écart.
+Vérifié à chaque passage (résultat dans `data/raw/verify.txt`) : 21 contrôles de données, 142 contrôles de la page dans un navigateur (1440 px et 390 px), 813 chiffres de la page comparés à un calcul Python indépendant, 0 écart (passage du 2 décembre, 16 h 22 UTC).
 
 Non vérifié, à savoir :
 
@@ -45,14 +53,15 @@ Non vérifié, à savoir :
 - Les taux sont des fixings de milieu de journée (sauf Portugal, Pays-Bas, France en clôture) : un mouvement de l'après-midi n'apparaît que le lendemain.
 - Avant juin 2022, la courbe allemande est jugée sur moins d'obligations (12 un jour médian, prix pied de coupon seulement) ; les jours de 2015 à 2017 qui ont moins de 8 titres ne sont pas jugés.
 - Résultats d'adjudication français : figés au 19 novembre (le site de l'AFT refuse les scripts ; la page le dit en tête du tableau).
-- Pas de taux italien ou autrichien quotidien : cherché de nouveau à la BCE le 1er décembre (jeux `FM`, `IRS`, `YC`), rien.
+- Italie : la lecture des conditions de la Banca d'Italia (élaborations sur prix MTS incluses) n'est pas confirmée par la banque ; l'obligation que la banque prend comme 10 ans depuis le 7 octobre n'est pas connue.
+- Pas de taux autrichien quotidien par maturité.
 
 ## 4. Décisions à prendre (Arthur)
 
 1. **Outil personnel ou vitrine publique ?** Le site est techniquement public. Pour le montrer à des desks, les points 2 à 4 comptent.
 2. **Périmètre des autorisations Eurex** : couvrent-elles les options et les futures de taux courts ? Si oui, me le dire et je remets la mention ; sinon, demander l'extension ou retirer ces deux écrans.
 3. **Données d'origine LSEG** redistribuées par la Banco de Portugal et la Riksbank (Portugal, Pays-Bas, France en clôture, Finlande, États-Unis, Royaume-Uni, Japon) : les garder dans une version publique ou non.
-4. **Banca d'Italia** : envoyer la demande d'autorisation pour la courbe italienne quotidienne (statistiche@bancaditalia.it). C'est le manque le plus visible pour un desk EGB.
+4. **Banca d'Italia** : la courbe est en ligne depuis le 2 décembre. Un courriel à statistiche@bancaditalia.it confirmerait que les élaborations sur prix MTS sont couvertes, et dirait quelle obligation sert de 10 ans. Sans réponse, le site garde la lecture actuelle ; `ITALY = False` dans `pipeline/sources.py` retire tout.
 5. **Pied de page** « Built by Arthur Marc » : garder, ajouter LinkedIn, ou retirer.
 6. **Clé FRED** gratuite : permettrait un contrôle quotidien des taux américains.
 7. **AFT** : demander un accès ou un fichier pour les résultats d'adjudication français ; sinon je peux les relire à la main quand tu es là pour approuver la lecture de la page.
@@ -66,7 +75,7 @@ Non vérifié, à savoir :
 
 ## 6. Idées suivantes, par utilité
 
-1. Courbe italienne quotidienne (dépend de l'autorisation de la Banca d'Italia).
+1. Italie : lire la composition des benchmarks (quelle obligation par maturité) si une table de la banque la donne, pour expliquer les sauts au changement de référence.
 2. Résultats d'adjudication français, concession avant adjudication (écart du titre à la courbe dans les jours qui précèdent : possible pour l'Allemagne avec l'écran Bonds).
 3. Historique plus long des écarts obligation par obligation (250 jours aujourd'hui).
 4. Obligations indexées françaises et italiennes : pas de prix gratuit.

@@ -1,6 +1,6 @@
 # EGB Dashboard — Recoupements avec des sources extérieures
 
-Mis à jour le 1er décembre 2026 (nuit).
+Mis à jour le 2 décembre 2026 (Italie).
 
 But : vérifier que les chiffres du site sont ceux que le marché a vus, en les comparant à des sources que le site n'utilise pas (presse, autres banques centrales, sites tiers). Ces sources servent à contrôler, pas à alimenter le site. Chaque ligne dit ce qui a été comparé, l'écart, et son explication quand il y en a une.
 
@@ -21,6 +21,7 @@ But : vérifier que les chiffres du site sont ceux que le marché a vus, en les 
 | €STR (BCE) | copie de la Bundesbank | identiques |
 | Futures datés BCE (sans position ouverte) | futures €STR 3 mois (négociés) | 0,14 pb au plus |
 | Détentions de l'Eurosystème : somme des mois | cumul publié par la BCE ; pays contre total | à 12 M€ près (arrondis) |
+| Rendements italiens (Banca d'Italia, BMK0200) | Moyennes mensuelles publiées par la banque (BMK0100) ; taux Maastricht d'Eurostat ; taux d'adjudication du Trésor | moyennes égales à 0,0000065 point près (1 689 mois-maturités) ; Eurostat à 0,55 pb près (142 mois) ; adjudications 2026 à 3 pb près 24 fois sur 28 |
 | Volatilités implicites, swaps, spreads de bons, taux implicites des futures, roll | second calcul indépendant, autre méthode numérique | voir `data/raw/verify.txt` |
 
 ## 2. Contrôles faits à la main
@@ -76,6 +77,17 @@ Les 27 et 28 août et le 1er septembre 2026, la courbe publiée par la Bundesban
 
 La courbe baisse quand l'obligation benchmark monte, et tout revient le jour suivant : c'est la courbe de ces jours-là qui est fausse, pas le marché. Ces jours sont retirés des taux allemands.
 
+### Italie, octobre 2026 (presse ANSA via Soldionline, adjudications du Trésor)
+
+| Date | Presse, BTP 10 ans | Adjudication du BTP 4 % 10/2036 | Banca d'Italia, 10 ans | Spread presse | Spread du site |
+|---|---|---|---|---|---|
+| 29 sept. | — | 4,58 % | 4,593 % | — | — |
+| 26 oct. | 4,48 % | — | 4,637 % | 112 pb | 123,7 pb |
+| 29 oct. | 4,49 % | 4,49 % | 4,631 % | 114 pb | 124,2 pb |
+| 30 oct. | 4,51 % | — | 4,643 % | 118 pb (Teleborsa 116,8) | 126,8 pb |
+
+Jusqu'au 6 octobre, la Banca d'Italia et la presse parlent du même titre. Depuis le 7 octobre, la banque prend une autre obligation comme 10 ans, 13 à 16 pb plus haut. Il reste environ −4 pb dus à la jambe allemande (taux au pair Bundesbank contre Bund benchmark). Les 3 et 5 ans de la banque sont à 1 ou 2 pb des adjudications d'octobre (3 ans le 13/10 : 3,702 % contre 3,69 % ; 5 ans le 29/10 : 4,036 % contre 4,02 %).
+
 ## 3. Ce que ces recoupements apprennent
 
 1. **Les spreads du site sont environ 5 pb plus serrés que ceux de la presse.** La jambe allemande est le taux au pair à 10,0 ans de la courbe Bundesbank, qui était 5 à 6 pb au-dessus du Bund benchmark fin novembre 2026. Les deux sont justes ; ce n'est pas la même mesure. C'est écrit dans Sources & methods.
@@ -83,7 +95,8 @@ La courbe baisse quand l'obligation benchmark monte, et tout revient le jour sui
 3. **Les fixings de midi manquent les mouvements de l'après-midi** (1er décembre : +2 pb au fixing, +7 pb à la clôture). Les futures Eurex (17 h 15) et les rendements Riksbank (clôture) n'ont pas ce défaut.
 4. Les rendements redistribués par la Riksbank (données LSEG) sont à quelques points de base des séries officielles britannique, japonaise et américaine.
 5. **Une courbe publiée peut être fausse un jour donné.** La comparer aux obligations sur lesquelles elle est estimée le montre sans source extérieure : 13 jours sur 2 821 depuis 2015. Sans ce contrôle, trois jours d'août 2026 donnaient un spread France–Allemagne faux de 9 pb et des z-scores faussés pendant des mois.
-6. **Chaque source a son heure.** Mesuré par la corrélation des variations quotidiennes : le Portugal et les Pays-Bas sont des clôtures, la France (TEC) et la Belgique sont proches de midi, l'Espagne est une moyenne de la journée. Un spread doit prendre la jambe allemande de la même heure.
+7. **Un « benchmark » dépend de qui le choisit.** Le 10 ans italien de la Banca d'Italia n'est pas, depuis le 7 octobre 2026, le titre que cite la presse : 13 à 16 pb d'écart. Les comparaisons avec les adjudications du Trésor le détectent à chaque mise à jour.
+6. **Chaque source a son heure.** Mesuré par la corrélation des variations quotidiennes : le Portugal et les Pays-Bas sont des clôtures, la France (TEC), la Belgique et l'Italie (Banca d'Italia) sont proches de midi, l'Espagne est une moyenne de la journée. Un spread doit prendre la jambe allemande de la même heure.
 
 ## 4. Pas encore recoupé
 
