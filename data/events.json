@@ -77,18 +77,6 @@
 "key_rates_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
 "events": [
 {
-"date": "2026-12-04",
-"kind": "Data",
-"title": "Industrial import prices (October 2026), Eurostat",
-"url": "https://ec.europa.eu/eurostat/news/release-calendar"
-},
-{
-"date": "2026-12-04",
-"kind": "Data",
-"title": "Retail trade (October 2026), Eurostat",
-"url": "https://ec.europa.eu/eurostat/news/release-calendar"
-},
-{
 "date": "2026-12-07",
 "kind": "Data",
 "title": "GDP main aggregates and employment (Q3/2026), Eurostat",
