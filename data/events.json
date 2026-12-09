@@ -77,18 +77,6 @@
 "key_rates_url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html",
 "events": [
 {
-"date": "2026-12-07",
-"kind": "Data",
-"title": "GDP main aggregates and employment (Q3/2026), Eurostat",
-"url": "https://ec.europa.eu/eurostat/news/release-calendar"
-},
-{
-"date": "2026-12-07",
-"kind": "Data",
-"title": "Services production (September 2026), Eurostat",
-"url": "https://ec.europa.eu/eurostat/news/release-calendar"
-},
-{
 "date": "2026-12-11",
 "kind": "Data",
 "title": "Interest rates (3 months) (November 2026), Eurostat",
@@ -368,6 +356,18 @@
 "date": "2027-02-18",
 "kind": "Data",
 "title": "Production in construction (Dec 2026 - Q4/2026), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
+},
+{
+"date": "2027-02-24",
+"kind": "Data",
+"title": "Inflation (HICP) (January 2027), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
+},
+{
+"date": "2027-02-25",
+"kind": "Data",
+"title": "Economic Sentiment Indicator & Business and Consumer Survey results (February 2027), Eurostat",
 "url": "https://ec.europa.eu/eurostat/news/release-calendar"
 },
 {

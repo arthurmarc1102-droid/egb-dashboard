@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-05",
+"asof": "2026-12-09",
 "note_results": "Medium and long-term lines. Germany: Finanzagentur workbook, allotted amount excludes the retention, history since 2015 in data/raw/auctions_de.csv. Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.",
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "frozen": [
@@ -10,6 +10,18 @@
 }
 ],
 "results": [
+{
+"country": "DE",
+"date": "2026-12-08",
+"security": "Schatz 3.00% 13 Dec 2028",
+"isin": "DE000BU22155",
+"bids_bn": 6.22,
+"amount_bn": 3.049,
+"avg_yield": 3.03,
+"stop_yield": null,
+"bid_cover": 2,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
+},
 {
 "country": "DE",
 "date": "2026-12-01",
@@ -2424,14 +2436,6 @@
 }
 ],
 "upcoming": [
-{
-"country": "DE",
-"date": "2026-12-08",
-"title": "Schatz 3.00% 13 Dec 2028, reopening",
-"isin": "DE000BU22155",
-"amount_bn": 4.0,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
-},
 {
 "country": "ES",
 "date": "2026-12-10",
