@@ -11,6 +11,30 @@
 ],
 "results": [
 {
+"country": "ES",
+"date": "2026-12-10",
+"security": "Bono 2.35% 30 Mar 2029",
+"isin": null,
+"bids_bn": 3.899,
+"amount_bn": 1.783,
+"avg_yield": 3.091,
+"stop_yield": 3.147,
+"bid_cover": 2.19,
+"url": "https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/bonos-del-estado"
+},
+{
+"country": "ES",
+"date": "2026-12-10",
+"security": "Obligacion 3.95% 31 Oct 2056",
+"isin": null,
+"bids_bn": 1.88,
+"amount_bn": 1.058,
+"avg_yield": 4.288,
+"stop_yield": 4.297,
+"bid_cover": 1.78,
+"url": "https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/obligaciones-del-estado"
+},
+{
 "country": "DE",
 "date": "2026-12-08",
 "security": "Schatz 3.00% 13 Dec 2028",

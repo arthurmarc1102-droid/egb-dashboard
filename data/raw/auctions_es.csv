@@ -1,4 +1,6 @@
 country,date,security,isin,bids_bn,amount_bn,avg_yield,stop_yield,bid_cover,url
+ES,2026-12-10,Obligacion 3.95% 31 Oct 2056,,1.88,1.058,4.288,4.297,1.78,https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/obligaciones-del-estado
+ES,2026-12-10,Bono 2.35% 30 Mar 2029,,3.899,1.783,3.091,3.147,2.19,https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/bonos-del-estado
 ES,2026-11-19,Obligacion 3.75% 30 Jul 2034,,5.194,2.322,3.765,3.77,2.24,https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/bonos-del-estado
 ES,2026-11-19,Obligacion 3.20% 31 Oct 2035,,3.061,1.666,3.842,3.85,1.84,https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/obligaciones-del-estado
 ES,2026-11-19,Bono 2.60% 31 May 2031,,3.739,1.444,3.475,3.486,2.59,https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/bonos-del-estado
