@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-09",
+"asof": "2026-12-10",
 "note_results": "Medium and long-term lines. Germany: Finanzagentur workbook, allotted amount excludes the retention, history since 2015 in data/raw/auctions_de.csv. Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.",
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "frozen": [
@@ -2420,18 +2420,6 @@
 "avg_yield": 3.09,
 "stop_yield": null,
 "bid_cover": 1.8,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
-},
-{
-"country": "DE",
-"date": "2025-11-04",
-"security": "Schatz 2.00% 16 Dec 2027",
-"isin": "DE000BU22114",
-"bids_bn": 6.29,
-"amount_bn": 3.766,
-"avg_yield": 1.98,
-"stop_yield": null,
-"bid_cover": 1.7,
 "url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
 }
 ],

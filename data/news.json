@@ -2,6 +2,12 @@
 "note": "Titles and links from the official feeds of the ECB (press, statistics, blog), the Bundesbank, the Banco de Espana, the Belgian Debt Agency and the Federal Reserve (monetary policy), read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.",
 "items": [
 {
+"date": "2026-12-10",
+"source": "ECB",
+"title": "Frank Elderson: Interview with Milano Finanza",
+"url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261209~58445ec832.en.html"
+},
+{
 "date": "2026-12-09",
 "source": "ECB",
 "title": "Frank Elderson: Bank resilience in the age of AI and emerging risks to cryptography",
@@ -1172,5 +1178,5 @@
 "url": "https://www.debtagency.be/en/downloads/reviewoutlook20252026sml"
 }
 ],
-"updated": "2026-12-09T21:20:41+00:00"
+"updated": "2026-12-10T08:19:20+00:00"
 }
