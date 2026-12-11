@@ -1,22 +1,22 @@
-Checks of 2026-12-11 09:50 UTC
+Checks of 2026-12-11 23:48 UTC
 OK    market: 45 daily series and 8 monthly series present, sorted and in range; 45 of the daily series fresh
 OK    Italy: 12004 benchmark yields stored as published by Banca d'Italia (3, 5, 10, 30 years, last value 2026-10-30); against 28 Treasury auctions of the same maturity, within 3 bp of the auction yield 24 times, otherwise 3Y 2026-01-13 -3.1 bp, 3Y 2026-06-11 -5.1 bp, 5Y 2026-09-29 -7.5 bp, 10Y 2026-10-29 +14.1 bp; its monthly table is the average of its daily values on 568 month-maturities, worst gap 0.000007 pp; 10-year monthly average against Eurostat's Maastricht yield for Italy: mean +0.01 bp, largest 0.55 bp over 142 months
-OK    German par yields: 45285 values within 0.50 bp of the published two decimals; 44810 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 2828 days judged against the German bonds of the day, 13 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
+OK    German par yields: 45300 values within 0.50 bp of the published two decimals; 44825 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 2829 days judged against the German bonds of the day, 13 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
 OK    futures: 86 basket bonds checked against the Eurex file, gross basis and CTD recomputed
 OK    futures basis: implied repo of 27 bonds within 0.000 point and net basis within 0.0001 of a second calculation (break-even by bisection, coupon income accumulated day by day from the source's own accrued interest); financing to the delivery day at the overnight path priced by the ECB dated futures, 8 rates recomputed
-OK    futures history: 8 German contracts, 416 dated points, dates sorted and unique, every CTD in its basket, last point equal to the snapshot
-OK    auctions: 201 results, cover = bids / allotted checked on 192; 9 upcoming
+OK    futures history: 8 German contracts, 424 dated points, dates sorted and unique, every CTD in its basket, last point equal to the snapshot
+OK    auctions: 203 results, cover = bids / allotted checked on 194; 9 upcoming
 OK    futures roll: 10 products, front month minus next month and the open interest of both, last point equal to the snapshot
-OK    bond yield calculation: within 0.83 bp of the Bundesbank yield on 27 German bonds (independent closed-form version)
-OK    futures-implied yields: 20 contracts, last point equal to the lowest forward yield of the basket and within 0.045 bp of an independent calculation; active month 202703; price value of a basis point of 20 contracts within 0.002 % of an independent calculation
-OK    options: 18 expiries of 6 products on 2026-12-10, 503 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 883 history points recomputed from the archive
-OK    inflation: 3 linkers on 2026-12-10, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
-OK    short-rate futures on 2026-12-10: 31 three-month contracts, 7 ECB periods, 5 money-market rates and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.22 bp; 15 swap spreads, 52 history dates recomputed
+OK    bond yield calculation: within 0.81 bp of the Bundesbank yield on 27 German bonds (independent closed-form version)
+OK    futures-implied yields: 20 contracts, last point equal to the lowest forward yield of the basket and within 0.044 bp of an independent calculation; active month 202703; price value of a basis point of 20 contracts within 0.002 % of an independent calculation
+OK    options: 18 expiries of 6 products on 2026-12-11, 501 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 901 history points recomputed from the archive
+OK    inflation: 3 linkers on 2026-12-11, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
+OK    short-rate futures on 2026-12-11: 31 three-month contracts, 7 ECB periods, 5 money-market rates and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.74 bp; 14 swap spreads, 53 history dates recomputed
 OK    Eurosystem holdings to 2026-11-30: 19 countries over 141 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,093.9 bn, last month -43.9 bn
-OK    other markets to 2026-12-10: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.9 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.1 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.4 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
-OK    euro area curves to 2026-12-09: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.5 bp from the Bundesbank German one on average over 250 days (+4.1 bp on 2026-12-09); German zero-coupon and forward rates to 2026-12-10: 160 figures of the last days within 0.0050 bp of a second calculation, 5y5y 3.478 %
-OK    German bonds against the curve on 2026-12-10: 66 bonds, 247 days (3 more left out for a poor fit of the curve); 1613 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.079 bp of the published yield; residual +0.01 bp on average, 2.64 bp root mean square; richest Bund 0.00% 15 Aug 2052 -5.5 bp, cheapest Bund 3.40% 15 May 2047 +5.2 bp
-OK    bills against the swap curve to 2026-12-10: 5 bills, 232 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +14.3 bp, BE_6M +17.7 bp, BE_12M +31.0 bp, ES_6M +9.3 bp, ES_12M +5.6 bp
+OK    other markets to 2026-12-11: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.9 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.1 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.4 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
+OK    euro area curves to 2026-12-10: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.5 bp from the Bundesbank German one on average over 250 days (+1.6 bp on 2026-12-10); German zero-coupon and forward rates to 2026-12-11: 160 figures of the last days within 0.0050 bp of a second calculation, 5y5y 3.459 %
+OK    German bonds against the curve on 2026-12-11: 66 bonds, 247 days (3 more left out for a poor fit of the curve); 1613 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.279 bp of the published yield; residual -0.01 bp on average, 2.74 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.0 bp, cheapest Bund 3.40% 15 May 2047 +5.7 bp
+OK    bills against the swap curve to 2026-12-11: 5 bills, 235 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +13.0 bp, BE_6M +17.3 bp, BE_12M +30.8 bp, ES_6M +9.3 bp, ES_12M +5.6 bp
 OK    calendar: 64 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 196 items
 WARN  market against the double-read snapshot of 19 Nov 2026: 6696 values, 1 differences
 PAGE  ok   1440px: the page opens on the brief
@@ -34,14 +34,14 @@ PAGE  1440px analysis: 3 panels
 PAGE  1440px curvelab: 8 panels
 PAGE  1440px backtest: 8 panels, empty: The scan runs the current rules on every structure: about one second. | Click Run walk-forward. Before each block, the 25 pairs of z window and entry level are 
 PAGE  1440px futures: 8 panels
-PAGE  1440px futures: table wider than its panel: #p-basket by 40px
+PAGE  1440px futures: table wider than its panel: #p-basket by 48px
 PAGE  1440px options: 5 panels
 PAGE  1440px auctions: 2 panels
 PAGE  1440px eurosystem: 3 panels
 PAGE  1440px blotter: 3 panels
 PAGE  1440px sources: 3 panels
 PAGE  ok   1440px: spaces in the masthead
-PAGE  1440px header: Fixings of Thu 10 Dec 2026
+PAGE  1440px header: Fixings of Fri 11 Dec 2026
 PAGE  ok   390px: the page opens on the brief
 PAGE  ok   390px: 5 spaces, 18 sections (1+5+6+4+2)
 PAGE  390px home: 8 panels
@@ -63,19 +63,19 @@ PAGE  390px eurosystem: 3 panels
 PAGE  390px blotter: 3 panels
 PAGE  390px sources: 3 panels
 PAGE  ok   390px: spaces in a bar at the bottom of the screen
-PAGE  390px header: Thu 10 Dec 2026
+PAGE  390px header: Fri 11 Dec 2026
 PAGE  fonts: Newsreader 1 of 3 faces loaded, IBM Plex Sans Condensed 3 of 12 faces loaded, IBM Plex Sans 2 of 12 faces loaded
-PAGE  ok   brief headline: Bunds bear-flattened: the 10-year yield fell 0.3 bp to 3.213 %, 2s10s 1.8 bp flatter at 18.4 bp.
+PAGE  ok   brief headline: Bunds bull-steepened: the 10-year yield fell 3.7 bp to 3.177 %, 2s10s 2.2 bp steeper at 20.6 bp.
 PAGE  ok   brief: 5 moves, 6 z-scores, 7 coming events
 PAGE  ok   curve ladder: dots sit above their columns (172, 244, 316 vs 172, 244, 316)
 PAGE  ok   brief: a move opens the RV screen
 PAGE  ok   the Back button returns to the brief
 PAGE  ok   builder: Fly template gives 3 legs (3)
 PAGE  ok   builder: saved structure listed
-PAGE  ok   builder: preview level −25.2bp
+PAGE  ok   builder: preview level −26.1bp
 PAGE  ok   RV screen: custom structure in category Custom
 PAGE  ok   backtest opened on the custom structure (Test fly)
-PAGE  ok   backtest reruns when a rule changes (Total P&L +84.3bp | Per year +7.2bp | Trades 59 | Hit ratio  -> Total P&L +84.3bp | Per year +7.2bp | Trades 151 | Hit ratio)
+PAGE  ok   backtest reruns when a rule changes (Total P&L +83.4bp | Per year +7.1bp | Trades 59 | Hit ratio  -> Total P&L +83.4bp | Per year +7.1bp | Trades 151 | Hit ratio)
 PAGE  ok   backtest scan lists 245 structures
 PAGE  ok   backtest: carry switched on (carry shown in the results)
 PAGE  ok   walk-forward: 10 figures, 11 blocks, 1 chart
@@ -85,46 +85,46 @@ PAGE  ok   workbench: yields and bp structures on two charts (2)
 PAGE  ok   workbench: change since start on one chart
 PAGE  ok   phone: filters folded (0 groups shown), then open (3)
 PAGE  ok   phone: a country can be switched off from the open filters
-PAGE  ok   1440px futures: basis history of FGBL Mar 27 drawn as one chart, 52 settlement dates
-PAGE  ok   1440px futures: the chart is redrawn on Implied repo (Implied repo of the cheapest to deliver, Euro-Bund Mar 27, 30 Sep 2026 to 10 Dec 2026)
-PAGE  ok   1440px futures: tooltip reads Wed 28 Oct 2026 Settlement 121.75 CTD 2.90% Feb 2036 Gross basis 0.270 Net basis 0.157 Implied repo 2.15 % Financing rate 2.594 % Bonds pric
+PAGE  ok   1440px futures: basis history of FGBL Mar 27 drawn as one chart, 53 settlement dates
+PAGE  ok   1440px futures: the chart is redrawn on Implied repo (Implied repo of the cheapest to deliver, Euro-Bund Mar 27, 30 Sep 2026 to 11 Dec 2026)
+PAGE  ok   1440px futures: tooltip reads Thu 29 Oct 2026 Settlement 122.06 CTD 2.90% Feb 2036 Gross basis 0.125 Net basis 0.016 Implied repo 2.55 % Financing rate 2.593 % Bonds pric
 PAGE  ok   1440px futures: no sideways overflow with the basis history (0px)
-PAGE  ok   1440px futures: CSV of the basis history, 52 rows
-PAGE  ok   1440px futures: table twin of the basis history, 52 rows inside its scroll container
-PAGE  ok   390px futures: basis history of FGBL Mar 27 drawn as one chart, 52 settlement dates
-PAGE  ok   390px futures: the chart is redrawn on Implied repo (Implied repo of the cheapest to deliver, Euro-Bund Mar 27, 30 Sep 2026 to 10 Dec 2026)
-PAGE  ok   390px futures: tooltip reads Wed 28 Oct 2026 Settlement 121.75 CTD 2.90% Feb 2036 Gross basis 0.270 Net basis 0.157 Implied repo 2.15 % Financing rate 2.594 % Bonds pric
+PAGE  ok   1440px futures: CSV of the basis history, 53 rows
+PAGE  ok   1440px futures: table twin of the basis history, 53 rows inside its scroll container
+PAGE  ok   390px futures: basis history of FGBL Mar 27 drawn as one chart, 53 settlement dates
+PAGE  ok   390px futures: the chart is redrawn on Implied repo (Implied repo of the cheapest to deliver, Euro-Bund Mar 27, 30 Sep 2026 to 11 Dec 2026)
+PAGE  ok   390px futures: tooltip reads Thu 29 Oct 2026 Settlement 122.06 CTD 2.90% Feb 2036 Gross basis 0.125 Net basis 0.016 Implied repo 2.55 % Financing rate 2.593 % Bonds pric
 PAGE  ok   390px futures: no sideways overflow with the basis history (0px)
-PAGE  ok   390px futures: CSV of the basis history, 52 rows
-PAGE  ok   390px futures: table twin of the basis history, 52 rows inside its scroll container
-PAGE  ok   brief, Italy: futures-implied spread to Germany 97.7 bp on the Mar 27 contracts, 2.4 bp wider.
-PAGE  ok   futures-implied yields, 10 rows equal to the data file: FGBS 3.019 %; FGBM 2.998 %; FGBL 3.129 %; FGBX 3.588 %; FOAT 4.410 %; FBTS 3.379 %; FBTM 3.675 %; FBTP 4.106 %; FBON 3.615 %; FBEU 3.618 %
-PAGE  ok   futures-implied spreads to the German future, 6 equal to a second calculation: FOAT 128.1 bp to Bund; FBTS 36.0 bp to Schatz; FBTM 67.7 bp to Bobl; FBTP 97.7 bp to Bund; FBON 48.6 bp to Bund; FBEU 48.9 bp to Bund
+PAGE  ok   390px futures: CSV of the basis history, 53 rows
+PAGE  ok   390px futures: table twin of the basis history, 53 rows inside its scroll container
+PAGE  ok   brief, Italy: futures-implied spread to Germany 97.5 bp on the Mar 27 contracts, 0.2 bp tighter.
+PAGE  ok   futures-implied yields, 10 rows equal to the data file: FGBS 2.971 %; FGBM 2.959 %; FGBL 3.101 %; FGBX 3.581 %; FOAT 4.358 %; FBTS 3.322 %; FBTM 3.632 %; FBTP 4.076 %; FBON 3.595 %; FBEU 3.590 %
+PAGE  ok   futures-implied spreads to the German future, 6 equal to a second calculation: FOAT 125.7 bp to Bund; FBTS 35.1 bp to Schatz; FBTM 67.3 bp to Bobl; FBTP 97.5 bp to Bund; FBON 49.4 bp to Bund; FBEU 48.9 bp to Bund
 PAGE  ok   futures: 7 rows open the RV screen; FBTM, FBON, FBEU marked as held by nobody or thin and kept out of it
 PAGE  ok   futures-implied spreads: one chart
 PAGE  ok   futures: no horizontal overflow at 1440px
 PAGE  ok   a futures row opens the RV screen on that structure
 PAGE  ok   futures roll, 10 rows equal to a second calculation: FGBS 0.0 %; FGBM 0.0 %; FGBL 0.0 %; FGBX 0.0 %; FOAT 0.0 %; FBTS 0.0 %; FBTM –; FBTP 0.0 %; FBON 0.0 %; FBEU 0.0 %
 PAGE  ok   futures roll: one chart
-PAGE  ok   futures roll: the chart is redrawn on the share rolled (Rolled of the Euro-Bund future, Mar 27 and Jun 27, 30 Sep 2026 to 10 Dec 2026)
+PAGE  ok   futures roll: the chart is redrawn on the share rolled (Rolled of the Euro-Bund future, Mar 27 and Jun 27, 30 Sep 2026 to 11 Dec 2026)
 PAGE  ok   futures roll: a click on a row draws that future (Roll of the Euro-Bobl future)
 PAGE  ok   futures roll: no horizontal overflow at 1440px
-PAGE  FAIL 1440px options: at-the-money table equal to the data file, 144 figures over 3 expiries: OGBS expiry 2026-12-23 column 1: page –, file – %
-PAGE  ok   1440px options: a click on OBTP opens its strikes (Options on Long-Term Euro-BTP futures: Jan 27), 8 volatilities and deltas equal to the file
+PAGE  ok   1440px options: at-the-money table equal to the data file, 144 figures over 3 expiries
+PAGE  ok   1440px options: a click on OBTP opens its strikes (Options on Long-Term Euro-BTP futures: Jan 27), 7 volatilities and deltas equal to the file
 PAGE  ok   1440px options: All strikes lists the 46 strikes of the file (46 rows)
 PAGE  ok   1440px options: smile of OBTP drawn with 3 lines by strike and 3 by delta
-PAGE  ok   1440px options: smile tooltip reads Call delta 0.53 Feb 27, expiry 22 Jan, strike 114.0 5.67 % Mar 27, expiry 19 Feb, strike 114.0 6.26 %
-PAGE  ok   1440px options: table twin of the smile, 43 strikes
-PAGE  ok   1440px options: history of OBTP in yield volatility, 52 dates, latest 10 Dec 2026 – – 72.5 78.6 86.8
+PAGE  ok   1440px options: smile tooltip reads Call delta 0.50 Jan 27, expiry 23 Dec, strike 114.5 5.07 % Feb 27, expiry 22 Jan, strike 114.5 5.55 % Mar 27, expiry 19 
+PAGE  ok   1440px options: table twin of the smile, 39 strikes
+PAGE  ok   1440px options: history of OBTP in yield volatility, 53 dates, latest 11 Dec 2026 – – 71.5 78.1 88.5
 PAGE  ok   1440px options: CSV of the at-the-money figures, 18 rows
 PAGE  ok   1440px options: no sideways overflow (0px)
-PAGE  FAIL 390px options: at-the-money table equal to the data file, 144 figures over 3 expiries: OGBS expiry 2026-12-23 column 1: page –, file – %
-PAGE  ok   390px options: a click on OBTP opens its strikes (Options on Long-Term Euro-BTP futures: Jan 27), 8 volatilities and deltas equal to the file
+PAGE  ok   390px options: at-the-money table equal to the data file, 144 figures over 3 expiries
+PAGE  ok   390px options: a click on OBTP opens its strikes (Options on Long-Term Euro-BTP futures: Jan 27), 7 volatilities and deltas equal to the file
 PAGE  ok   390px options: All strikes lists the 46 strikes of the file (46 rows)
 PAGE  ok   390px options: smile of OBTP drawn with 3 lines by strike and 3 by delta
-PAGE  ok   390px options: smile tooltip reads Call delta 0.53 Feb 27, expiry 22 Jan, strike 114.0 5.67 % Mar 27, expiry 19 Feb, strike 114.0 6.26 %
-PAGE  ok   390px options: table twin of the smile, 43 strikes
-PAGE  ok   390px options: history of OBTP in yield volatility, 52 dates, latest 10 Dec 2026 – – 72.5 78.6 86.8
+PAGE  ok   390px options: smile tooltip reads Call delta 0.50 Jan 27, expiry 23 Dec, strike 114.5 5.07 % Feb 27, expiry 22 Jan, strike 114.5 5.55 % Mar 27, expiry 19 
+PAGE  ok   390px options: table twin of the smile, 39 strikes
+PAGE  ok   390px options: history of OBTP in yield volatility, 53 dates, latest 11 Dec 2026 – – 71.5 78.1 88.5
 PAGE  ok   390px options: CSV of the at-the-money figures, 18 rows
 PAGE  ok   390px options: no sideways overflow (0px)
 PAGE  ok   1440px inflation: 3 linkers, real yield, breakeven, nominal yield and index ratio equal to the data file
@@ -139,7 +139,7 @@ PAGE  ok   390px inflation: no sideways overflow (0px)
 PAGE  ok   390px inflation: a row opens the RV screen on its breakeven (BE_DE_2046)
 PAGE  ok   1440px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
 PAGE  ok   1440px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
-PAGE  ok   1440px short rates: 4 money-market rates, 5 swap rates and 15 swap spreads equal to the data file
+PAGE  ok   1440px short rates: 4 money-market rates, 5 swap rates and 14 swap spreads equal to the data file
 PAGE  ok   1440px short rates: path of the overnight rate drawn
 PAGE  ok   1440px short rates: 5 bills, yield and swap rate equal to the data file, their difference equal to a second calculation
 PAGE  ok   1440px short rates: history of the bill spreads drawn
@@ -148,7 +148,7 @@ PAGE  ok   1440px short rates: CSV of the futures, 31 contracts
 PAGE  ok   1440px short rates: no sideways overflow (0px)
 PAGE  ok   390px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
 PAGE  ok   390px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
-PAGE  ok   390px short rates: 4 money-market rates, 5 swap rates and 15 swap spreads equal to the data file
+PAGE  ok   390px short rates: 4 money-market rates, 5 swap rates and 14 swap spreads equal to the data file
 PAGE  ok   390px short rates: path of the overnight rate drawn
 PAGE  ok   390px short rates: 5 bills, yield and swap rate equal to the data file, their difference equal to a second calculation
 PAGE  ok   390px short rates: history of the bill spreads drawn
@@ -177,7 +177,7 @@ PAGE  ok   1440px bonds: 66 bonds, yield, yield on the curve and their differenc
 PAGE  ok   1440px bonds: one dot per bond drawn (67 marks for 66 bonds)
 PAGE  ok   1440px bonds: a click on a row follows that bond (Bobl 1.30% 15 Oct 2027)
 PAGE  ok   1440px bonds: history of its difference to the curve drawn
-PAGE  ok   1440px bonds: spread between two bonds equal to a second calculation (Latest −57.5 bp; over , expected −57.5 bp)
+PAGE  ok   1440px bonds: spread between two bonds equal to a second calculation (Latest −59.0 bp; over , expected −59.0 bp)
 PAGE  ok   1440px bonds: spread between two bonds drawn
 PAGE  ok   1440px bonds: CSV of the bonds, 66 rows
 PAGE  ok   1440px bonds: no sideways overflow (0px)
@@ -185,7 +185,7 @@ PAGE  ok   390px bonds: 66 bonds, yield, yield on the curve and their difference
 PAGE  ok   390px bonds: one dot per bond drawn (67 marks for 66 bonds)
 PAGE  ok   390px bonds: a click on a row follows that bond (Bobl 1.30% 15 Oct 2027)
 PAGE  ok   390px bonds: history of its difference to the curve drawn
-PAGE  ok   390px bonds: spread between two bonds equal to a second calculation (Latest −57.5 bp; over , expected −57.5 bp)
+PAGE  ok   390px bonds: spread between two bonds equal to a second calculation (Latest −59.0 bp; over , expected −59.0 bp)
 PAGE  ok   390px bonds: spread between two bonds drawn
 PAGE  ok   390px bonds: CSV of the bonds, 66 rows
 PAGE  ok   390px bonds: no sideways overflow (0px)
@@ -201,6 +201,5 @@ PAGE  ok   390px Eurosystem: a click on a row draws that issuer (Italy)
 PAGE  ok   390px Eurosystem: the chart is redrawn on the twelve-month change (12-month change of the Eurosystem in the public sector bonds of Italy, Mar 2015 to Nov 2026)
 PAGE  ok   390px Eurosystem: CSV of the issuer, 141 months
 PAGE  ok   390px Eurosystem: no sideways overflow (0px)
-PAGE  share picture kept: already drawn for "Fixings of Thu 10 Dec 2026"
-FAIL  page 1440px options: at-the-money table equal to the data file, 144 figures over 3 expiries: OGBS expiry 2026-12-23 column 1: page –, file – %
-FAIL  page 390px options: at-the-money table equal to the data file, 144 figures over 3 expiries: OGBS expiry 2026-12-23 column 1: page –, file – %
+PAGE  share picture redrawn for "Fixings of Fri 11 Dec 2026", 133 kB
+OK    brief and lab: 813 figures compared, 0 differences

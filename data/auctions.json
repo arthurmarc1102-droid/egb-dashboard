@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-10",
+"asof": "2026-12-11",
 "note_results": "Medium and long-term lines. Germany: Finanzagentur workbook, allotted amount excludes the retention, history since 2015 in data/raw/auctions_de.csv. Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.",
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "frozen": [
@@ -11,16 +11,28 @@
 ],
 "results": [
 {
-"country": "ES",
-"date": "2026-12-10",
-"security": "Bono 2.35% 30 Mar 2029",
-"isin": null,
-"bids_bn": 3.899,
-"amount_bn": 1.783,
-"avg_yield": 3.091,
-"stop_yield": 3.147,
-"bid_cover": 2.19,
-"url": "https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/bonos-del-estado"
+"country": "IT",
+"date": "2026-12-11",
+"security": "BTP 3.00% 15 Sep 2029",
+"isin": "IT0005716839",
+"bids_bn": 3.127,
+"amount_bn": 2.0,
+"avg_yield": 3.37,
+"stop_yield": null,
+"bid_cover": 1.56,
+"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_3_anni/BTP-3-Years-Auction-Results-11.12.2026.pdf"
+},
+{
+"country": "IT",
+"date": "2026-12-11",
+"security": "BTP 3.35% 15 Sep 2033",
+"isin": "IT0005722845",
+"bids_bn": 4.571,
+"amount_bn": 3.0,
+"avg_yield": 3.86,
+"stop_yield": null,
+"bid_cover": 1.52,
+"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_7_anni/BTP-7-Years-Auction-Results-11.12.2026.pdf"
 },
 {
 "country": "ES",
@@ -33,6 +45,18 @@
 "stop_yield": 4.297,
 "bid_cover": 1.78,
 "url": "https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/obligaciones-del-estado"
+},
+{
+"country": "ES",
+"date": "2026-12-10",
+"security": "Bono 2.35% 30 Mar 2029",
+"isin": null,
+"bids_bn": 3.899,
+"amount_bn": 1.783,
+"avg_yield": 3.091,
+"stop_yield": 3.147,
+"bid_cover": 2.19,
+"url": "https://www.tesoro.es/deuda-publica/subastas/resultado-ultimas-subastas/bonos-del-estado"
 },
 {
 "country": "DE",
@@ -2421,39 +2445,9 @@
 "stop_yield": null,
 "bid_cover": 1.3,
 "url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
-},
-{
-"country": "DE",
-"date": "2025-11-05",
-"security": "Bund 2.60% 15 May 2041",
-"isin": "DE000BU2F009",
-"bids_bn": 2.885,
-"amount_bn": 0.846,
-"avg_yield": 3.02,
-"stop_yield": null,
-"bid_cover": 3.4,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
-},
-{
-"country": "DE",
-"date": "2025-11-05",
-"security": "Bund 2.50% 04 Jul 2044",
-"isin": "DE0001135481",
-"bids_bn": 1.414,
-"amount_bn": 0.8,
-"avg_yield": 3.09,
-"stop_yield": null,
-"bid_cover": 1.8,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
 }
 ],
 "upcoming": [
-{
-"country": "ES",
-"date": "2026-12-10",
-"title": "Bonos y Obligaciones auction (lines announced the week before)",
-"url": "https://www.tesoro.es/deuda-publica/subastas/calendario"
-},
 {
 "country": "ES",
 "date": "2026-12-17",
