@@ -1,4 +1,4 @@
-Run 2026-12-12 10:09 UTC
+Run 2026-12-12 22:28 UTC
   Italy: file 20261111_113355-TIMESERIES-MULTICUBE.csv of Banca d'Italia, produced on 2026-11-11
 Checks:
   German curve against its bonds: 2829 days judged since 2015-01-08, 13 poor fits in all; in the last 250 days: 2026-08-27 (+8.9 bp on average, 10.5 bp root mean square, 64 bonds), 2026-08-28 (+8.9 bp on average, 10.6 bp root mean square, 64 bonds), 2026-09-01 (+9.2 bp on average, 10.8 bp root mean square, 64 bonds)

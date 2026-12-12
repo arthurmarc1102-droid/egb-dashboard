@@ -1,4 +1,4 @@
-Checks of 2026-12-12 10:11 UTC
+Checks of 2026-12-12 22:32 UTC
 OK    market: 45 daily series and 8 monthly series present, sorted and in range; 45 of the daily series fresh
 OK    Italy: 12004 benchmark yields stored as published by Banca d'Italia (3, 5, 10, 30 years, last value 2026-10-30); against 28 Treasury auctions of the same maturity, within 3 bp of the auction yield 24 times, otherwise 3Y 2026-01-13 -3.1 bp, 3Y 2026-06-11 -5.1 bp, 5Y 2026-09-29 -7.5 bp, 10Y 2026-10-29 +14.1 bp; its monthly table is the average of its daily values on 568 month-maturities, worst gap 0.000007 pp; 10-year monthly average against Eurostat's Maastricht yield for Italy: mean +0.01 bp, largest 0.55 bp over 142 months
 OK    German par yields: 45300 values within 0.50 bp of the published two decimals; 44825 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 2829 days judged against the German bonds of the day, 13 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
