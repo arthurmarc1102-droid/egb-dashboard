@@ -1,4 +1,4 @@
-Checks of 2026-12-11 23:48 UTC
+Checks of 2026-12-12 10:11 UTC
 OK    market: 45 daily series and 8 monthly series present, sorted and in range; 45 of the daily series fresh
 OK    Italy: 12004 benchmark yields stored as published by Banca d'Italia (3, 5, 10, 30 years, last value 2026-10-30); against 28 Treasury auctions of the same maturity, within 3 bp of the auction yield 24 times, otherwise 3Y 2026-01-13 -3.1 bp, 3Y 2026-06-11 -5.1 bp, 5Y 2026-09-29 -7.5 bp, 10Y 2026-10-29 +14.1 bp; its monthly table is the average of its daily values on 568 month-maturities, worst gap 0.000007 pp; 10-year monthly average against Eurostat's Maastricht yield for Italy: mean +0.01 bp, largest 0.55 bp over 142 months
 OK    German par yields: 45300 values within 0.50 bp of the published two decimals; 44825 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 2829 days judged against the German bonds of the day, 13 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
@@ -11,13 +11,13 @@ OK    bond yield calculation: within 0.81 bp of the Bundesbank yield on 27 Germa
 OK    futures-implied yields: 20 contracts, last point equal to the lowest forward yield of the basket and within 0.044 bp of an independent calculation; active month 202703; price value of a basis point of 20 contracts within 0.002 % of an independent calculation
 OK    options: 18 expiries of 6 products on 2026-12-11, 501 volatilities within 0.0005 point of a second calculation and giving back the settlement price within 0.018 tick, 162 summary figures recomputed, forward equal to the futures settlement on 18 expiries, 901 history points recomputed from the archive
 OK    inflation: 3 linkers on 2026-12-11, real yields within 0.00 bp of a second calculation from the clean price, breakevens equal to nominal minus real, index ratios recomputed, annual rate of the price index consistent with the index on 142 months
-OK    short-rate futures on 2026-12-11: 31 three-month contracts, 7 ECB periods, 5 money-market rates and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.74 bp; 14 swap spreads, 53 history dates recomputed
+OK    short-rate futures on 2026-12-11: 31 three-month contracts, 7 ECB periods, 5 money-market rates and 5 swap rates equal to a second calculation; the ECB dated futures agree with 4 three-month contracts within 0.74 bp; 15 swap spreads, 53 history dates recomputed
 OK    Eurosystem holdings to 2026-11-30: 19 countries over 141 months, months add up to the cumulative figures and issuers to the Total within EUR 12 mn; 11 figures read again from the ECB files by a second reader; Total 3,093.9 bn, last month -43.9 bn
-OK    other markets to 2026-12-11: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.9 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.1 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.4 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
+OK    other markets to 2026-12-11: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +2.9 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.1 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.3 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.3 bp on average, 20.4 bp at most, 250 days
 OK    euro area curves to 2026-12-10: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.5 bp from the Bundesbank German one on average over 250 days (+1.6 bp on 2026-12-10); German zero-coupon and forward rates to 2026-12-11: 160 figures of the last days within 0.0050 bp of a second calculation, 5y5y 3.459 %
 OK    German bonds against the curve on 2026-12-11: 66 bonds, 247 days (3 more left out for a poor fit of the curve); 1613 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.279 bp of the published yield; residual -0.01 bp on average, 2.74 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.0 bp, cheapest Bund 3.40% 15 May 2047 +5.7 bp
 OK    bills against the swap curve to 2026-12-11: 5 bills, 235 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +13.0 bp, BE_6M +17.3 bp, BE_12M +30.8 bp, ES_6M +9.3 bp, ES_12M +5.6 bp
-OK    calendar: 64 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 196 items
+OK    calendar: 62 events, ECB rates {'date': '2026-09-16', 'dfr': 2.5, 'mro': 2.65, 'mlf': 2.9}; news: 196 items
 WARN  market against the double-read snapshot of 19 Nov 2026: 6696 values, 1 differences
 PAGE  ok   1440px: the page opens on the brief
 PAGE  ok   1440px: 5 spaces, 18 sections (1+5+6+4+2)
@@ -139,7 +139,7 @@ PAGE  ok   390px inflation: no sideways overflow (0px)
 PAGE  ok   390px inflation: a row opens the RV screen on its breakeven (BE_DE_2046)
 PAGE  ok   1440px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
 PAGE  ok   1440px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
-PAGE  ok   1440px short rates: 4 money-market rates, 5 swap rates and 14 swap spreads equal to the data file
+PAGE  ok   1440px short rates: 4 money-market rates, 5 swap rates and 15 swap spreads equal to the data file
 PAGE  ok   1440px short rates: path of the overnight rate drawn
 PAGE  ok   1440px short rates: 5 bills, yield and swap rate equal to the data file, their difference equal to a second calculation
 PAGE  ok   1440px short rates: history of the bill spreads drawn
@@ -148,7 +148,7 @@ PAGE  ok   1440px short rates: CSV of the futures, 31 contracts
 PAGE  ok   1440px short rates: no sideways overflow (0px)
 PAGE  ok   390px short rates: 7 ECB periods, level, change priced and cumulative equal to the data file
 PAGE  ok   390px short rates: 10 quarterly contracts, rate and Euribor difference equal to the data file
-PAGE  ok   390px short rates: 4 money-market rates, 5 swap rates and 14 swap spreads equal to the data file
+PAGE  ok   390px short rates: 4 money-market rates, 5 swap rates and 15 swap spreads equal to the data file
 PAGE  ok   390px short rates: path of the overnight rate drawn
 PAGE  ok   390px short rates: 5 bills, yield and swap rate equal to the data file, their difference equal to a second calculation
 PAGE  ok   390px short rates: history of the bill spreads drawn
@@ -201,5 +201,5 @@ PAGE  ok   390px Eurosystem: a click on a row draws that issuer (Italy)
 PAGE  ok   390px Eurosystem: the chart is redrawn on the twelve-month change (12-month change of the Eurosystem in the public sector bonds of Italy, Mar 2015 to Nov 2026)
 PAGE  ok   390px Eurosystem: CSV of the issuer, 141 months
 PAGE  ok   390px Eurosystem: no sideways overflow (0px)
-PAGE  share picture redrawn for "Fixings of Fri 11 Dec 2026", 133 kB
+PAGE  share picture kept: already drawn for "Fixings of Fri 11 Dec 2026"
 OK    brief and lab: 813 figures compared, 0 differences
