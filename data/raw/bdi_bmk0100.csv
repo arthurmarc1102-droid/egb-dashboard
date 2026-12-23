@@ -1,4 +1,4 @@
-# Banca d'Italia, table BMK0100, monthly averages of the benchmark yields, in %, as published (file 20261111_113300-TIMESERIES-MULTICUBE.csv)
+# Banca d'Italia, table BMK0100, monthly averages of the benchmark yields, in %, as published (file 20261209_141415-TIMESERIES-MULTICUBE.csv)
 month;3;5;10;30
 2015-01;0.58435;0.88747;1.70214;3.01772
 2015-02;0.42529;0.77583;1.55683;2.62568
@@ -142,3 +142,4 @@ month;3;5;10;30
 2026-08;3.14924;3.37728;3.98598;4.77965
 2026-09;3.56429;3.79725;4.3622;5.00993
 2026-10;3.73177;4.07985;4.67973;5.13126
+2026-11;3.58128;3.88972;4.49737;4.95995

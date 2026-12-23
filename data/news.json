@@ -2,6 +2,216 @@
 "note": "Titles and links from the official feeds of the ECB (press, statistics, blog), the Bundesbank, the Banco de Espana, the Belgian Debt Agency and the Federal Reserve (monetary policy), read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.",
 "items": [
 {
+"date": "2026-12-23",
+"source": "Banco de Espana",
+"title": "Quarterly data on the balance of payments and the international investment position (2026 Q3)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/bop-pii-3t2026.html"
+},
+{
+"date": "2026-12-22",
+"source": "Bundesbank",
+"title": "Announcement of the basic rate of interest as of 1 January 2027: adjustment to 2.02 %",
+"url": "https://www.bundesbank.de/en/press/press-releases/announcement-of-the-basic-rate-of-interest-as-of-1-january-2027-adjustment-to-2-02--1019712"
+},
+{
+"date": "2026-12-22",
+"source": "Banco de Espana",
+"title": "Consolidated financial statement of the Eurosystem as at 18 December 2026",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/estado-financiero-consolidado-del-eurosistema-a-18-de-diciembre-de-2026.html"
+},
+{
+"date": "2026-12-21",
+"source": "ECB",
+"title": "ECB updates macroprudential policy strategy for banking sector focusing on build-up of releasable capital buffers",
+"url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261221_1~3342f1c4a1.en.html"
+},
+{
+"date": "2026-12-21",
+"source": "ECB",
+"title": "Eurosystem position paper outlines concrete proposals related to upcoming reform of EU prudential framework",
+"url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261221~54ea4b183b.en.html"
+},
+{
+"date": "2026-12-21",
+"source": "ECB",
+"title": "Philip R. Lane: The December 2026 monetary policy decision",
+"url": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261221~52c73f342b.en.pdf"
+},
+{
+"date": "2026-12-21",
+"source": "ECB blog",
+"title": "The three pillars of a good life in old age: making the numbers add up",
+"url": "https://www.ecb.europa.eu//press/blog/date/2026/html/ecb.blog20261221~46e6fdb79b.en.html"
+},
+{
+"date": "2026-12-21",
+"source": "Banco de Espana",
+"title": "Eurosystem position paper outlines concrete proposals related to upcoming reform of EU prudential framework",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/eurosystem-position-paper-outlines-concrete-proposals-related-to-upcoming-reform-of-eu-prudential-framework-.html"
+},
+{
+"date": "2026-12-21",
+"source": "Banco de Espana",
+"title": "ECB updates macroprudential policy strategy for banking sector focusing on build-up of releasable capital buffers",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/ecb-updates-macroprudential-policy-strategy-for-banking-sector-focusing-on-build-up-of-releasable-capital-buffers.html"
+},
+{
+"date": "2026-12-18",
+"source": "ECB",
+"title": "Decisions taken by the Governing Council of the ECB (in addition to decisions setting interest rates)",
+"url": "https://www.ecb.europa.eu//press/govcdec/otherdec/2026/html/ecb.gc261218~2d21328f73.en.html"
+},
+{
+"date": "2026-12-18",
+"source": "ECB",
+"title": "ECB wage tracker at 2.7% in 2027",
+"url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261218~93a5f27344.en.html"
+},
+{
+"date": "2026-12-18",
+"source": "ECB statistics",
+"title": "Euro area monthly balance of payments: October 2026",
+"url": "https://www.ecb.europa.eu//press/stats/bop/2026/html/ecb.bp261218~1f96d514d0.en.html"
+},
+{
+"date": "2026-12-18",
+"source": "Bundesbank",
+"title": "The Bundesbank’s Forecast for Germany: German economy in an upswing | Government spending is supporting economic activity – inflation remains elevated",
+"url": "https://www.bundesbank.de/en/press/press-releases/the-bundesbank-s-forecast-for-germany-german-economy-in-an-upswing-1019410"
+},
+{
+"date": "2026-12-18",
+"source": "Banco de Espana",
+"title": "Decisions taken by the Governing Council of the ECB (in addition to decisions setting interest rates)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/otras-decisiones-diciembre-2026.html"
+},
+{
+"date": "2026-12-18",
+"source": "Banco de Espana",
+"title": "ECB wage tracker at 2.7% in 2027",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/ecb-wage-tracker-at-27-in-2027.html"
+},
+{
+"date": "2026-12-18",
+"source": "Banco de Espana",
+"title": "Euro area monthly balance of payments: October 2026",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/euro-area-monthly-balance-of-payments-october-2026.html"
+},
+{
+"date": "2026-12-18",
+"source": "Banco de Espana",
+"title": "Información anticipada sobre las solicitudes de autorización de establecimientos financieros de crédito de actividad limitada y prestamistas de alto coste",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/notas-banco-espana/informacion-anticipada-sobre-las-solicitudes-de-autorizacion-de-establecimientos-financieros-de-credito-de-actividad-limitada-y-prestamistas-de-alto-coste.html"
+},
+{
+"date": "2026-12-18",
+"source": "Banco de Espana",
+"title": "General government debt according to the Excessive Deficit Procedure (October 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/deuda-aapp-octubre26.html"
+},
+{
+"date": "2026-12-18",
+"source": "Banco de Espana",
+"title": "The Banco de España Business Activity Survey: 2026 Q4",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/encuesta-del-banco-de-espana-sobre-la-actividad-empresarial-ebae-cuarto-trimestre-de-2026.html"
+},
+{
+"date": "2026-12-17",
+"source": "ECB",
+"title": "Christine Lagarde, Boris Vujčić: Monetary policy statement (with Q&A)",
+"url": "https://www.ecb.europa.eu//press/press_conference/monetary-policy-statement/2026/html/ecb.is261217~6ec8abb070.en.html"
+},
+{
+"date": "2026-12-17",
+"source": "ECB",
+"title": "Monetary policy decisions",
+"url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html"
+},
+{
+"date": "2026-12-17",
+"source": "Banco de Espana",
+"title": "ECB raises rates by 25 basis points in December",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/decisiones-politica-monetaria/el-bce-sube-los-tipos-25-puntos-basicos-en-diciembre.html"
+},
+{
+"date": "2026-12-17",
+"source": "Banco de Espana",
+"title": "Statistics on bank payment cards",
+"url": "https://www.bde.es/wbe/en/inicio/noticias/estadisticas-de-tarjetas.html"
+},
+{
+"date": "2026-12-16",
+"source": "Banco de Espana",
+"title": "Orientaciones del Banco de España para la protección de la clientela ante ciberincidentes",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/notas-banco-espana/orientaciones-del-banco-de-espana-para-la-proteccion-de-la-clientela-ante-ciberincidentes-.html"
+},
+{
+"date": "2026-12-16",
+"source": "Banco de Espana",
+"title": "ECB publishes supervisory banking statistics on significant institutions for the third quarter of 2026",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/el-bce-publica-las-estadisticas-supervisoras-sobre-el-sector-bancario-relativas-a-las-entidades-significativas-correspondientes-al-tercer-trimestre-de-2026.html"
+},
+{
+"date": "2026-12-16",
+"source": "Banco de Espana",
+"title": "The Banco de España and the Banco de Portugal launch a portal to facilitate the financial sector’s coordinated transition to post-quantum cryptography",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/portal-transicion-poscuantica.html"
+},
+{
+"date": "2026-12-15",
+"source": "Banco de Espana",
+"title": "Consolidated financial statement of the Eurosystem as at 11 December 2026",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/estado-financiero-consolidado-del-eurosistema-a-11-de-diciembre-de-2026.html"
+},
+{
+"date": "2026-12-15",
+"source": "Banco de Espana",
+"title": "General government debt (2026 Q3)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/deuda-aapp-2026t3.html"
+},
+{
+"date": "2026-12-14",
+"source": "ECB",
+"title": "ECB selects design for new euro banknotes",
+"url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.en.html"
+},
+{
+"date": "2026-12-14",
+"source": "ECB",
+"title": "ECB adopts opinions on appointment of its future President and two Executive Board members",
+"url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261214_1~0cab69b29f.en.html"
+},
+{
+"date": "2026-12-14",
+"source": "Banco de Espana",
+"title": "ECB selects design for new euro banknotes",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/bce-nuevos-billetes.html"
+},
+{
+"date": "2026-12-14",
+"source": "Banco de Espana",
+"title": "Sixth Conference on Financial Stability – Banco de España &amp; CEMFI",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/conferencias/sixth-conference-on-financial-stability--banco-de-espana--cemfi.html"
+},
+{
+"date": "2026-12-14",
+"source": "Banco de Espana",
+"title": "ECB adopts opinions on appointment of its future President and two Executive Board members",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/ecb-adopts-opinions-on-appointment-of-its-future-president-and-two-executive-board-members.html"
+},
+{
+"date": "2026-12-11",
+"source": "Bundesbank",
+"title": "Graduation Speech at Goethe University",
+"url": "https://www.bundesbank.de/en/press/speeches/graduation-speech-at-goethe-university-1018780"
+},
+{
+"date": "2026-12-11",
+"source": "Bundesbank",
+"title": "German balance of payments in October 2026",
+"url": "https://www.bundesbank.de/en/press/press-releases/german-balance-of-payments-in-october-2026-945124"
+},
+{
 "date": "2026-12-10",
 "source": "ECB",
 "title": "Frank Elderson: Interview with Milano Finanza",
@@ -192,6 +402,12 @@
 "source": "Banco de Espana",
 "title": "The Banco de España designates a global systemically important institution and establishes its macroprudential capital buffer rate for 2028",
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/notas-banco-espana/el-banco-de-espana-designa-una-entidad-de-importancia-sistemica-mundial-y-establece-su-colchon-de-capital-macroprudencial-para-2028.html"
+},
+{
+"date": "2026-12-02",
+"source": "Bundesbank",
+"title": "ECB publishes new digital euro progress report",
+"url": "https://www.bundesbank.de/en/press/press-releases/ecb-publishes-new-digital-euro-progress-report-1019424"
 },
 {
 "date": "2026-12-01",
@@ -1178,5 +1394,5 @@
 "url": "https://www.debtagency.be/en/downloads/reviewoutlook20252026sml"
 }
 ],
-"updated": "2026-12-12T22:28:27+00:00"
+"updated": "2026-12-23T23:45:44+00:00"
 }

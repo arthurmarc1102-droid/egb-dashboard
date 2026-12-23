@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-12",
+"asof": "2026-12-23",
 "note_results": "Medium and long-term lines. Germany: Finanzagentur workbook, allotted amount excludes the retention, history since 2015 in data/raw/auctions_de.csv. Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.",
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "frozen": [
@@ -20,7 +20,7 @@
 "avg_yield": 3.86,
 "stop_yield": null,
 "bid_cover": 1.52,
-"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_7_anni/BTP-7-Years-Auction-Results-11.12.2026.pdf"
+"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_7_anni/BTP-7-Years-Auction-Results-11-14.12.2026.pdf"
 },
 {
 "country": "IT",
@@ -32,7 +32,7 @@
 "avg_yield": 3.37,
 "stop_yield": null,
 "bid_cover": 1.56,
-"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_3_anni/BTP-3-Years-Auction-Results-11.12.2026.pdf"
+"url": "https://www.dt.mef.gov.it/export/sites/sitodt/modules/documenti_en/debito_pubblico/risultati_aste/risultati_aste_btp_3_anni/BTP-3-Years-Auction-Results-11-14.12.2026.pdf"
 },
 {
 "country": "ES",
@@ -2421,38 +2421,24 @@
 "stop_yield": null,
 "bid_cover": 1.5,
 "url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
-},
-{
-"country": "DE",
-"date": "2025-11-12",
-"security": "Bund 2.50% 15 Aug 2046",
-"isin": "DE0001102341",
-"bids_bn": 3.081,
-"amount_bn": 0.898,
-"avg_yield": 3.15,
-"stop_yield": null,
-"bid_cover": 3.4,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
-},
-{
-"country": "DE",
-"date": "2025-11-12",
-"security": "Bund 2.90% 15 Aug 2056",
-"isin": "DE000BU2D012",
-"bids_bn": 1.48,
-"amount_bn": 1.14,
-"avg_yield": 3.26,
-"stop_yield": null,
-"bid_cover": 1.3,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
 }
 ],
 "upcoming": [
 {
-"country": "ES",
-"date": "2026-12-17",
-"title": "Bonos y Obligaciones auction (lines announced the week before)",
-"url": "https://www.tesoro.es/deuda-publica/subastas/calendario"
+"country": "DE",
+"date": "2027-01-05",
+"title": "Schatz 3.00% 13 Dec 2028, reopening",
+"isin": "DE000BU22155",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-01-06",
+"title": "Bund 15 Feb 2037, new issue",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
 },
 {
 "country": "ES",
@@ -2468,6 +2454,38 @@
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
 },
 {
+"country": "DE",
+"date": "2027-01-12",
+"title": "Bobl 14 Apr 2032, new issue",
+"isin": "DE000BU25083",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-01-13",
+"title": "Bund 2.50% 15 Aug 2054, reopening",
+"isin": "DE000BU2D004",
+"amount_bn": 1.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-01-13",
+"title": "Bund 2.90% 15 Aug 2056, reopening",
+"isin": "DE000BU2D012",
+"amount_bn": 1.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-01-20",
+"title": "Bund 3.40% 15 May 2047, reopening",
+"isin": "DE000BU2T000",
+"amount_bn": 1.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
 "country": "ES",
 "date": "2027-01-21",
 "title": "Bonos y Obligaciones auction (lines announced the week before)",
@@ -2479,6 +2497,38 @@
 "title": "Medium-term OAT auction (third Thursday rule, lines not announced yet)",
 "amount_text": "not announced",
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
+},
+{
+"country": "DE",
+"date": "2027-01-26",
+"title": "Schatz 14 Mar 2029, new issue",
+"isin": "DE000BU22163",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-01-27",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-02-02",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-02-03",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
 },
 {
 "country": "FR",
@@ -2488,11 +2538,59 @@
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
 },
 {
+"country": "DE",
+"date": "2027-02-10",
+"title": "Bund 15 Aug 2058, new issue",
+"isin": "DE000BU2D020",
+"amount_bn": 2.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-02-16",
+"title": "Schatz 14 Mar 2029, reopening",
+"isin": "DE000BU22163",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-02-17",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
 "country": "FR",
 "date": "2027-02-18",
 "title": "Medium-term OAT auction (third Thursday rule, lines not announced yet)",
 "amount_text": "not announced",
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
+},
+{
+"country": "DE",
+"date": "2027-02-23",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-02-24",
+"title": "Bund 2.60% 15 May 2041, reopening",
+"isin": "DE000BU2F009",
+"amount_bn": 1.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-03-03",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
 },
 {
 "country": "FR",
@@ -2502,11 +2600,395 @@
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
 },
 {
+"country": "DE",
+"date": "2027-03-09",
+"title": "Schatz 14 Mar 2029, reopening",
+"isin": "DE000BU22163",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-03-10",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-03-16",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-03-17",
+"title": "Bund 2.90% 15 Aug 2056, reopening",
+"isin": "DE000BU2D012",
+"amount_bn": 1.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
 "country": "FR",
 "date": "2027-03-18",
 "title": "Medium-term OAT auction (third Thursday rule, lines not announced yet)",
 "amount_text": "not announced",
 "url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
+},
+{
+"country": "DE",
+"date": "2027-03-24",
+"title": "Bund 3.40% 15 May 2047, reopening",
+"isin": "DE000BU2T000",
+"amount_bn": 1.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-03-30",
+"title": "Schatz 14 Mar 2029, reopening",
+"isin": "DE000BU22163",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-03-31",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-04-06",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-04-07",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-04-20",
+"title": "Schatz 13 Jun 2029, new issue",
+"isin": "DE000BU22171",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-04-21",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-04-27",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-05-05",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-05-11",
+"title": "Schatz 13 Jun 2029, reopening",
+"isin": "DE000BU22171",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-05-12",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-05-18",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-06-01",
+"title": "Schatz 13 Jun 2029, reopening",
+"isin": "DE000BU22171",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-06-02",
+"title": "Bund 15 Feb 2037, reopening",
+"isin": "DE000BU2Z080",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-06-09",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-06-15",
+"title": "Bobl 14 Apr 2032, reopening",
+"isin": "DE000BU25083",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-06-22",
+"title": "Schatz 13 Jun 2029, reopening",
+"isin": "DE000BU22171",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-06-30",
+"title": "Bund 15 Aug 2037, new issue",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-07-06",
+"title": "Bobl 06 Oct 2032, new issue",
+"isin": "DE000BU25091",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-07-13",
+"title": "Schatz 12 Sep 2029, new issue",
+"isin": "DE000BU22189",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-07-21",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-07-27",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-08-03",
+"title": "Schatz 12 Sep 2029, reopening",
+"isin": "DE000BU22189",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-08-04",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-08-11",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-08-17",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-08-24",
+"title": "Schatz 12 Sep 2029, reopening",
+"isin": "DE000BU22189",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-09-01",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-09-07",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-09-08",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-09-14",
+"title": "Schatz 12 Sep 2029, reopening",
+"isin": "DE000BU22189",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-09-22",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-09-28",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-10-05",
+"title": "Schatz 12 Dec 2029, new issue",
+"isin": "DE000BU22197",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-10-06",
+"title": "Bund 3.30% 15 Nov 2033, reopening",
+"isin": "DE000BU27022",
+"amount_bn": 3.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-10-13",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-10-19",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-10-26",
+"title": "Schatz 12 Dec 2029, reopening",
+"isin": "DE000BU22197",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-11-03",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-11-09",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-11-16",
+"title": "Schatz 12 Dec 2029, reopening",
+"isin": "DE000BU22197",
+"amount_bn": 6.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-11-30",
+"title": "Bobl 06 Oct 2032, reopening",
+"isin": "DE000BU25091",
+"amount_bn": 4.5,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-12-01",
+"title": "Bund 15 Aug 2037, reopening",
+"isin": "DE000BU2Z098",
+"amount_bn": 4.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "DE",
+"date": "2027-12-07",
+"title": "Schatz 12 Dec 2029, reopening",
+"isin": "DE000BU22197",
+"amount_bn": 5.0,
+"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
 }
 ],
 "failed": []
