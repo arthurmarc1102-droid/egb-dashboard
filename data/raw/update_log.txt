@@ -1,6 +1,11 @@
-Run 2026-12-24 14:05 UTC
+Run 2026-12-24 23:30 UTC
+  retry 1 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-: HTTP Error 403: Forbidden
+  retry 2 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-: HTTP Error 403: Forbidden
+  retry 3 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-: HTTP Error 403: Forbidden
+Belgium (National Bank of Belgium): FAILED (download failed: https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-01); previous values kept
   Italy: file 20261209_141431-TIMESERIES-MULTICUBE.csv of Banca d'Italia, produced on 2026-12-09
 Checks:
+  retry 1 https://api.statistiken.bundesbank.de/rest/data/BBSSY/D.KCP+KDP+REN.EUR..DE000BU25067.?for: HTTP Error 500: Internal Server Error
   German curve against its bonds: 2837 days judged since 2015-01-08, 13 poor fits in all; in the last 250 days: 2026-08-27 (+8.9 bp on average, 10.5 bp root mean square, 64 bonds), 2026-08-28 (+8.9 bp on average, 10.6 bp root mean square, 64 bonds), 2026-09-01 (+9.2 bp on average, 10.8 bp root mean square, 64 bonds)
   Germany: 13 days left out of the curve, the published curve stands far from the bonds of the day: ['2020-01-27', '2020-08-25', '2022-10-05', '2022-11-08', '2022-11-09', '2022-11-10', '2023-04-06', '2023-05-31', '2024-08-12', '2026-08-27', '2026-08-28', '2026-09-01']
   DE 1Y: 3028 days 2015-01-02 to 2026-12-23, day moves above 25 bp: [('2022-09-09', 26.0), ('2023-03-13', -26.0), ('2023-03-20', -26.0), ('2024-08-05', -27.0)]
@@ -24,21 +29,6 @@ Checks:
   ES 5Y: 3046 days 2015-01-02 to 2026-12-21, day moves above 30 bp: [('2015-09-21', 56.0), ('2015-09-22', -51.0), ('2020-03-18', 40.0)]
   ES 10Y: 3064 days 2015-01-02 to 2026-12-21, day moves above 30 bp: [('2015-09-01', 43.0), ('2017-08-17', -36.0)]
   ES 15Y: 2473 days 2015-01-02 to 2026-12-21, day moves above 30 bp: [('2015-01-26', -32.0), ('2015-08-27', -55.0), ('2015-08-31', 61.0), ('2015-09-30', -51.0), ('2015-10-05', 30.0), ('2017-04-05', 41.0)]
-  BE 1Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2016-10-07', -35.0), ('2016-10-10', 41.0), ('2022-09-14', 34.0), ('2023-03-13', -36.0), ('2024-01-10', -35.0)]
-  BE 2Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2023-03-13', -51.0)]
-  BE 3Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2022-06-13', 30.0), ('2022-10-07', 31.0), ('2023-03-13', -52.0)]
-  BE 4Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2022-06-13', 32.0), ('2023-03-13', -43.0)]
-  BE 5Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2018-01-12', 37.0), ('2022-06-13', 31.0), ('2023-03-13', -37.0)]
-  BE 6Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2023-03-13', -34.0)]
-  BE 7Y: 2985 days 2015-01-02 to 2026-12-23, day moves above 30 bp: [('2023-03-13', -32.0)]
-  BE 8Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 9Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 10Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 12Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 15Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 20Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 25Y: 2985 days 2015-01-02 to 2026-12-23
-  BE 30Y: 2985 days 2015-01-02 to 2026-12-23
   PT 2Y: 3099 days 2015-01-02 to 2026-12-18, day moves above 30 bp: [('2015-05-14', 32.0), ('2015-06-25', -41.0), ('2015-07-02', 60.0), ('2016-02-11', 48.0), ('2016-02-24', -39.0), ('2016-03-01', -30.0)]
   PT 3Y: 3099 days 2015-01-02 to 2026-12-18, day moves above 30 bp: [('2016-02-11', 46.0), ('2016-04-19', 54.0), ('2017-03-23', 54.0), ('2019-01-29', 31.0), ('2022-04-13', 33.0)]
   PT 4Y: 3099 days 2015-01-02 to 2026-12-18, day moves above 30 bp: [('2016-02-11', 53.0), ('2016-02-24', -30.0), ('2016-04-19', 38.0), ('2017-03-23', 52.0), ('2018-01-25', 32.0), ('2023-03-15', -33.0)]
@@ -92,32 +82,36 @@ Auctions:
 Calendar:
   ECB key rates: 12 changes read, latest {'date': '2026-12-23', 'dfr': 2.75, 'mro': 2.9, 'mlf': 3.15}; against previous file: 0 differences []
   ECB meetings: 15, Eurostat euro-indicator releases: 50
-Eurex: 61 trading days offered (2026-09-30 to 2026-12-23), 30 rows fetched, archive 1830 rows
+Eurex: 62 trading days offered (2026-09-30 to 2026-12-24), 30 rows fetched, archive 1860 rows
 Eurex basket file: /resource/blob/2845860/2ef4287ef121be860ed5fb72194d1c33/data/deliverable-bonds-and-conversion-factors.csv | first lines: #Contract;ISIN;Coupon;Maturity;ConvFac || CONF SI 20270308 PS;CH0557778310;0.250000;23.06.2035;0.940889 || CONF SI 20270308 PS;CH0024524966;2.500000;08.03.2036;1.127343 || CONF SI 20270308 PS;CH0440081401;0.000000;24.07.2039;0.884511
 Eurex baskets parsed: 35 contracts, 145 bonds
 Eurex basket archive: 47 contracts
-Bundesbank bond prices on 2026-12-23: 16 of 16 German deliverable bonds
+Bundesbank bond prices on 2026-12-24: 0 of 16 German deliverable bonds
 Basis history since 2026-09-30: 56 to 61 days of prices per bond; financed to the delivery day at the overnight path priced each day
-  FGBS 20270308: 61 dates 2026-09-30 to 2026-12-23, all 4 bonds priced on 56, part of the basket on 5, none on 0, 1 changes of cheapest to deliver
-  FGBS 20270608: 61 dates 2026-09-30 to 2026-12-23, all 3 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-  FGBM 20270308: 61 dates 2026-09-30 to 2026-12-23, all 3 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-  FGBM 20270608: 61 dates 2026-09-30 to 2026-12-23, all 3 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-  FGBL 20270308: 61 dates 2026-09-30 to 2026-12-23, all 2 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-  FGBL 20270608: 61 dates 2026-09-30 to 2026-12-23, all 2 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-  FGBX 20270308: 61 dates 2026-09-30 to 2026-12-23, all 5 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-  FGBX 20270608: 61 dates 2026-09-30 to 2026-12-23, all 5 bonds priced on 61, part of the basket on 0, none on 0, 0 changes of cheapest to deliver
-Active contract month: 202703 (Bund open interest 202703 1,694,932, 202706 96)
+  FGBS 20270308: 62 dates 2026-09-30 to 2026-12-24, all 4 bonds priced on 56, part of the basket on 5, none on 1, 1 changes of cheapest to deliver
+  FGBS 20270608: 62 dates 2026-09-30 to 2026-12-24, all 3 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+  FGBM 20270308: 62 dates 2026-09-30 to 2026-12-24, all 3 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+  FGBM 20270608: 62 dates 2026-09-30 to 2026-12-24, all 3 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+  FGBL 20270308: 62 dates 2026-09-30 to 2026-12-24, all 2 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+  FGBL 20270608: 62 dates 2026-09-30 to 2026-12-24, all 2 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+  FGBX 20270308: 62 dates 2026-09-30 to 2026-12-24, all 5 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+  FGBX 20270608: 62 dates 2026-09-30 to 2026-12-24, all 5 bonds priced on 61, part of the basket on 0, none on 1, 0 changes of cheapest to deliver
+Active contract month: 202703 (Bund open interest 202703 1,507,593, 202706 94)
 futures.json: FGBS Mar 27 105.0, Jun 27 105.19; FGBM Mar 27 112.89, Jun 27 113.75; FGBL Mar 27 123.23, Jun 27 122.57; FGBX Mar 27 105.0, Jun 27 104.56; FOAT Mar 27 110.29, Jun 27 109.34; FBTS Mar 27 104.885, Jun 27 104.75; FBTM Mar 27 109.69, Jun 27 109.0; FBTP Mar 27 113.03, Jun 27 112.68; FBON Mar 27 117.75, Jun 27 117.53; FBEU Mar 27 117.94, Jun 27 117.27
-Eurex options on 2026-12-23: 6 products, 18 expiries read, archive 13412 rows over 61 days, 0 earlier days still to archive
-  OGBS (2026-12-23): Feb 27 exp 2027-01-22 on 202703 fwd 105.0 ATM 1.166 % = 68.9 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 105.0 ATM 1.288 % = 76.1 bp/y; Jun 27 exp 2027-05-21 on 202706 fwd 105.19 ATM 1.305 % = 73.7 bp/y
-  OGBM (2026-12-23): Feb 27 exp 2027-01-22 on 202703 fwd 112.89 ATM 2.723 % = 64.4 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 112.89 ATM 3.039 % = 71.9 bp/y; Jun 27 exp 2027-05-21 on 202706 fwd 113.75 ATM 3.052 % = 67.2 bp/y
-  OGBL (2026-12-23): Feb 27 exp 2027-01-22 on 202703 fwd 123.23 ATM 4.45 % = 57.5 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 123.23 ATM 4.973 % = 64.3 bp/y; Jun 27 exp 2027-05-21 on 202706 fwd 122.57 ATM 4.982 % = 66.0 bp/y
-  OGBX (2026-12-23): Feb 27 exp 2027-01-22 on 202703 fwd 105.0 ATM 9.66 % = 52.4 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 105.0 ATM 10.661 % = 57.8 bp/y; Jun 27 exp 2027-05-21 on 202706 fwd 104.56 ATM 10.707 % = 58.5 bp/y
-  OOAT (2026-12-23): Feb 27 exp 2027-01-22 on 202703 fwd 110.29 ATM 7.348 % = 101.0 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 110.29 ATM 8.65 % = 118.9 bp/y; Jun 27 exp 2027-05-21 on 202706 fwd 109.34 ATM 8.681 % = 112.5 bp/y
-  OBTP (2026-12-23): Feb 27 exp 2027-01-22 on 202703 fwd 113.03 ATM 5.824 % = 81.9 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 113.03 ATM 6.306 % = 88.7 bp/y; Jun 27 exp 2027-05-21 on 202706 fwd 112.68 ATM 6.303 % = 87.6 bp/y
+Eurex options on 2026-12-24: 6 products, 18 expiries read, archive 13547 rows over 62 days, 0 earlier days still to archive
+  OGBS (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 105.0 ATM 1.186 % = 70.1 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 105.0 ATM 1.299 % = 76.7 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 105.195 ATM None %
+  OGBM (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 112.89 ATM 2.769 % = 65.5 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 112.89 ATM 3.065 % = 72.5 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 113.75 ATM None %
+  OGBL (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 123.23 ATM 4.526 % = 58.5 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 123.23 ATM 5.016 % = 64.9 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 122.56 ATM None %
+  OGBX (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 105.0 ATM 9.825 % = 53.3 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 105.0 ATM 10.754 % = 58.3 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 104.58 ATM None %
+  OOAT (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 110.29 ATM 7.474 % = 102.8 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 110.29 ATM 8.726 % = 120.0 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 109.33 ATM None %
+  OBTP (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 113.03 ATM 5.923 % = 83.3 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 113.03 ATM 6.361 % = 89.5 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 112.67 ATM None %
 inflation: Bund€i 0.50% Apr 2030 real 1.2065 %, breakeven 182.66 bp on 2026-12-23; Bund€i 0.10% Apr 2033 real 1.1789 %, breakeven 193.2 bp on 2026-12-23; Bund€i 0.10% Apr 2046 real 1.5603 %, breakeven 209.13 bp on 2026-12-23; HICP ex tobacco 2026-11 133.36, 3.6 % a year
-short-rate futures on 2026-12-23: 3 files read, archive 4174 rows over 61 days; euro short-term rate 2.697 % on 2026-12-23; 2027-02-04 -> 2027-02-10: 2.713 % (+1.6 bp); 2027-03-18 -> 2027-03-24: 2.875 % (+16.2 bp); 2027-04-29 -> 2027-05-06: 2.900 % (+2.5 bp); 2027-06-10 -> 2027-06-16: 2.960 % (+6.0 bp); 2027-07-22 -> 2027-07-28: 2.959 % (-0.1 bp); 2027-09-09 -> 2027-09-15: 2.991 % (+3.2 bp); path against 3 three-month contracts: within 1.45 bp; swaps 1Y 2.934, 2Y 2.959, 3Y 2.963, 4Y 2.969, 5Y 2.961; volatility used 68.9 bp
-bills against the swap curve to 2026-12-23: BE_3M 2.83 % against 2.713 %, +11.7 bp on 2026-12-23 (57 dates); BE_6M 2.99 % against 2.819 %, +17.1 bp on 2026-12-23 (57 dates); BE_12M 3.20 % against 2.934 %, +26.6 bp on 2026-12-23 (57 dates); ES_6M 2.87 % against 2.792 %, +7.8 bp on 2026-12-14 (49 dates); ES_12M 3.05 % against 2.909 %, +14.1 bp on 2026-12-21 (50 dates)
+short-rate futures on 2026-12-24: 3 files read, archive 4241 rows over 62 days; euro short-term rate 2.697 % on 2026-12-23; 2027-02-04 -> 2027-02-10: 2.713 % (+1.6 bp); 2027-03-18 -> 2027-03-24: 2.875 % (+16.2 bp); 2027-04-29 -> 2027-05-06: 2.900 % (+2.5 bp); 2027-06-10 -> 2027-06-16: 2.960 % (+6.0 bp); 2027-07-22 -> 2027-07-28: 2.959 % (-0.1 bp); 2027-09-09 -> 2027-09-15: 2.991 % (+3.2 bp); path against 3 three-month contracts: within 1.45 bp; swaps 1Y 2.935, 2Y 2.960, 3Y 2.963, 4Y 2.969, 5Y 2.960; volatility used 70.1 bp
+  retry 1 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-3: HTTP Error 403: Forbidden
+  retry 2 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-3: HTTP Error 403: Forbidden
+  retry 3 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-3: HTTP Error 403: Forbidden
+  bills: Belgium not read (RuntimeError('download failed: https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-30'))
+bills against the swap curve to 2026-12-21: ES_6M 2.87 % against 2.792 %, +7.8 bp on 2026-12-14 (49 dates); ES_12M 3.05 % against 2.909 %, +14.1 bp on 2026-12-21 (50 dates)
 Eurosystem holdings to 2026-11-30: 19 countries, PSPP 1,809.4 bn, PEPP public sector 1,284.5 bn; last month -28.4 and -15.5 bn; DE 715.1, FR 575.1, IT 493.1, ES 370.4
 other markets to 2026-12-23: 2 Riksbank calls; FR_5Y_RB 4.0194 (2026-12-23), FR_10Y_RB 4.6903 (2026-12-23), FI_10Y 3.6258 (2026-12-23), US_5Y 4.862 (2026-12-23), US_10Y 5.018 (2026-12-23), GB_5Y 4.6908 (2026-12-23), GB_10Y 5.0512 (2026-12-23), JP_5Y 2.147 (2026-12-23), JP_10Y 2.735 (2026-12-23); official comparisons: GB_5Y +3.5 bp on average, 11.5 at most over 250 days; GB_10Y +3.0 bp on average, 19.2 at most over 250 days; JP_5Y -2.0 bp on average, 5.9 at most over 250 days; JP_10Y -1.2 bp on average, 8.7 at most over 250 days; FR_5Y_RB +3.2 bp on average, 20.2 at most over 250 days; FR_10Y_RB -0.2 bp on average, 20.4 at most over 250 days
 ECB curve of AAA-rated issuers to 2026-12-23: 3057 days since 2015-01-02; par 2Y 3.072, 10Y 3.324, 30Y 3.672; 5y5y 3.617; 60 rates of the ECB recomputed within 0.0000 bp
