@@ -2,6 +2,12 @@
 "note": "Titles and links from the official feeds of the ECB (press, statistics, blog), the Bundesbank, the Banco de Espana, the Belgian Debt Agency and the Federal Reserve (monetary policy), read each day and archived (400 most recent). Press feeds are not included: their terms of use have not been read.",
 "items": [
 {
+"date": "2026-12-24",
+"source": "ECB",
+"title": "Isabel Schnabel: Interview with Frankfurter Allgemeine Zeitung",
+"url": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261224~e2c981aef6.en.html"
+},
+{
 "date": "2026-12-23",
 "source": "Banco de Espana",
 "title": "Quarterly data on the balance of payments and the international investment position (2026 Q3)",
@@ -1394,5 +1400,5 @@
 "url": "https://www.debtagency.be/en/downloads/reviewoutlook20252026sml"
 }
 ],
-"updated": "2026-12-23T23:45:44+00:00"
+"updated": "2026-12-24T14:05:10+00:00"
 }
