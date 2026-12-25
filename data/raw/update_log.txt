@@ -1,4 +1,4 @@
-Run 2026-12-25 14:01 UTC
+Run 2026-12-25 23:28 UTC
 Belgium (National Bank of Belgium): FAILED (no Belgian yield in the answer); previous values kept
   Italy: file 20261209_141431-TIMESERIES-MULTICUBE.csv of Banca d'Italia, produced on 2026-12-09
 Checks:
