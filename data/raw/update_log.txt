@@ -1,11 +1,7 @@
-Run 2026-12-24 23:30 UTC
-  retry 1 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-: HTTP Error 403: Forbidden
-  retry 2 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-: HTTP Error 403: Forbidden
-  retry 3 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-: HTTP Error 403: Forbidden
-Belgium (National Bank of Belgium): FAILED (download failed: https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IROLOBE2,1.0/D..F?startPeriod=2015-01-01); previous values kept
+Run 2026-12-25 14:01 UTC
+Belgium (National Bank of Belgium): FAILED (no Belgian yield in the answer); previous values kept
   Italy: file 20261209_141431-TIMESERIES-MULTICUBE.csv of Banca d'Italia, produced on 2026-12-09
 Checks:
-  retry 1 https://api.statistiken.bundesbank.de/rest/data/BBSSY/D.KCP+KDP+REN.EUR..DE000BU25067.?for: HTTP Error 500: Internal Server Error
   German curve against its bonds: 2837 days judged since 2015-01-08, 13 poor fits in all; in the last 250 days: 2026-08-27 (+8.9 bp on average, 10.5 bp root mean square, 64 bonds), 2026-08-28 (+8.9 bp on average, 10.6 bp root mean square, 64 bonds), 2026-09-01 (+9.2 bp on average, 10.8 bp root mean square, 64 bonds)
   Germany: 13 days left out of the curve, the published curve stands far from the bonds of the day: ['2020-01-27', '2020-08-25', '2022-10-05', '2022-11-08', '2022-11-09', '2022-11-10', '2023-04-06', '2023-05-31', '2024-08-12', '2026-08-27', '2026-08-28', '2026-09-01']
   DE 1Y: 3028 days 2015-01-02 to 2026-12-23, day moves above 25 bp: [('2022-09-09', 26.0), ('2023-03-13', -26.0), ('2023-03-20', -26.0), ('2024-08-05', -27.0)]
@@ -83,7 +79,7 @@ Calendar:
   ECB key rates: 12 changes read, latest {'date': '2026-12-23', 'dfr': 2.75, 'mro': 2.9, 'mlf': 3.15}; against previous file: 0 differences []
   ECB meetings: 15, Eurostat euro-indicator releases: 50
 Eurex: 62 trading days offered (2026-09-30 to 2026-12-24), 30 rows fetched, archive 1860 rows
-Eurex basket file: /resource/blob/2845860/2ef4287ef121be860ed5fb72194d1c33/data/deliverable-bonds-and-conversion-factors.csv | first lines: #Contract;ISIN;Coupon;Maturity;ConvFac || CONF SI 20270308 PS;CH0557778310;0.250000;23.06.2035;0.940889 || CONF SI 20270308 PS;CH0024524966;2.500000;08.03.2036;1.127343 || CONF SI 20270308 PS;CH0440081401;0.000000;24.07.2039;0.884511
+Eurex basket file: /resource/blob/2845860/5fd429d6559e8d91f578b1c079c13f78/data/deliverable-bonds-and-conversion-factors.csv | first lines: #Contract;ISIN;Coupon;Maturity;ConvFac || CONF SI 20270308 PS;CH0440081401;0.000000;24.07.2039;0.884511 || CONF SI 20270308 PS;CH0440081567;1.500000;26.10.2038;1.054414 || CONF SI 20270308 PS;CH0127181193;1.250000;27.06.2037;1.024229
 Eurex baskets parsed: 35 contracts, 145 bonds
 Eurex basket archive: 47 contracts
 Bundesbank bond prices on 2026-12-24: 0 of 16 German deliverable bonds
@@ -107,10 +103,7 @@ Eurex options on 2026-12-24: 6 products, 18 expiries read, archive 13547 rows ov
   OBTP (2026-12-24): Feb 27 exp 2027-01-22 on 202703 fwd 113.03 ATM 5.923 % = 83.3 bp/y; Mar 27 exp 2027-02-19 on 202703 fwd 113.03 ATM 6.361 % = 89.5 bp/y; Apr 27 exp 2027-03-25 on 202706 fwd 112.67 ATM None %
 inflation: Bund€i 0.50% Apr 2030 real 1.2065 %, breakeven 182.66 bp on 2026-12-23; Bund€i 0.10% Apr 2033 real 1.1789 %, breakeven 193.2 bp on 2026-12-23; Bund€i 0.10% Apr 2046 real 1.5603 %, breakeven 209.13 bp on 2026-12-23; HICP ex tobacco 2026-11 133.36, 3.6 % a year
 short-rate futures on 2026-12-24: 3 files read, archive 4241 rows over 62 days; euro short-term rate 2.697 % on 2026-12-23; 2027-02-04 -> 2027-02-10: 2.713 % (+1.6 bp); 2027-03-18 -> 2027-03-24: 2.875 % (+16.2 bp); 2027-04-29 -> 2027-05-06: 2.900 % (+2.5 bp); 2027-06-10 -> 2027-06-16: 2.960 % (+6.0 bp); 2027-07-22 -> 2027-07-28: 2.959 % (-0.1 bp); 2027-09-09 -> 2027-09-15: 2.991 % (+3.2 bp); path against 3 three-month contracts: within 1.45 bp; swaps 1Y 2.935, 2Y 2.960, 3Y 2.963, 4Y 2.969, 5Y 2.960; volatility used 70.1 bp
-  retry 1 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-3: HTTP Error 403: Forbidden
-  retry 2 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-3: HTTP Error 403: Forbidden
-  retry 3 https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-3: HTTP Error 403: Forbidden
-  bills: Belgium not read (RuntimeError('download failed: https://nsidisseminate-stat.nbb.be/rest/data/BE2,DF_IRTRCERT,1.0/D..?startPeriod=2026-09-30'))
+  bills: Belgium not read (RuntimeError('no Belgian treasury certificate rate in the answer'))
 bills against the swap curve to 2026-12-21: ES_6M 2.87 % against 2.792 %, +7.8 bp on 2026-12-14 (49 dates); ES_12M 3.05 % against 2.909 %, +14.1 bp on 2026-12-21 (50 dates)
 Eurosystem holdings to 2026-11-30: 19 countries, PSPP 1,809.4 bn, PEPP public sector 1,284.5 bn; last month -28.4 and -15.5 bn; DE 715.1, FR 575.1, IT 493.1, ES 370.4
 other markets to 2026-12-23: 2 Riksbank calls; FR_5Y_RB 4.0194 (2026-12-23), FR_10Y_RB 4.6903 (2026-12-23), FI_10Y 3.6258 (2026-12-23), US_5Y 4.862 (2026-12-23), US_10Y 5.018 (2026-12-23), GB_5Y 4.6908 (2026-12-23), GB_10Y 5.0512 (2026-12-23), JP_5Y 2.147 (2026-12-23), JP_10Y 2.735 (2026-12-23); official comparisons: GB_5Y +3.5 bp on average, 11.5 at most over 250 days; GB_10Y +3.0 bp on average, 19.2 at most over 250 days; JP_5Y -2.0 bp on average, 5.9 at most over 250 days; JP_10Y -1.2 bp on average, 8.7 at most over 250 days; FR_5Y_RB +3.2 bp on average, 20.2 at most over 250 days; FR_10Y_RB -0.2 bp on average, 20.4 at most over 250 days
