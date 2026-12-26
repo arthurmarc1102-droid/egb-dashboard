@@ -1,4 +1,4 @@
-Checks of 2026-12-25 23:31 UTC
+Checks of 2026-12-26 13:33 UTC
 OK    market: 45 daily series and 8 monthly series present, sorted and in range; 45 of the daily series fresh
 OK    Italy: 12088 benchmark yields stored as published by Banca d'Italia (3, 5, 10, 30 years, last value 2026-11-30); against 31 Treasury auctions of the same maturity, within 3 bp of the auction yield 26 times, otherwise 3Y 2026-01-13 -3.1 bp, 3Y 2026-06-11 -5.1 bp, 5Y 2026-09-29 -7.5 bp, 10Y 2026-10-29 +14.1 bp, 10Y 2026-11-27 +13.1 bp; its monthly table is the average of its daily values on 572 month-maturities, worst gap 0.000007 pp; 10-year monthly average against Eurostat's Maastricht yield for Italy: mean +0.01 bp, largest 0.55 bp over 143 months
 OK    German par yields: 45420 values within 0.50 bp of the published two decimals; 44943 of them carry more decimals, all given back by a second calculation from the curve parameters (worst gap 0.005 bp); 2837 days judged against the German bonds of the day, 13 left out as poor fits of the curve (2024-08-12, 2026-08-27, 2026-08-28, 2026-09-01)
@@ -14,13 +14,13 @@ OK    Eurosystem holdings to 2026-11-30: 19 countries over 141 months, months ad
 OK    other markets to 2026-12-23: 9 series since 2015-01-02, 9 last values read again from the archive, German yields equal to the main download on 1000 days; official comparisons: GB_5Y +3.5 bp on average, 11.5 bp at most, 250 days; GB_10Y +3.0 bp on average, 19.2 bp at most, 250 days; JP_5Y -2.0 bp on average, 5.9 bp at most, 250 days; JP_10Y -1.2 bp on average, 8.7 bp at most, 250 days; FR_5Y_RB +3.2 bp on average, 20.2 bp at most, 250 days; FR_10Y_RB -0.2 bp on average, 20.4 bp at most, 250 days
 OK    euro area curves to 2026-12-23: 2 curves since 2015-01-02, 120 rates of the ECB recomputed within 0.0000 bp, 160 par yields and forward rates of the last days within 0.0050 bp of a second calculation; AAA 10-year par yield +2.4 bp from the Bundesbank German one on average over 250 days (+2.6 bp on 2026-12-23); German zero-coupon and forward rates to 2026-12-23: 160 figures of the last days within 0.0049 bp of a second calculation, 5y5y 3.595 %
 OK    German bonds against the curve on 2026-12-23: 41 bonds, 247 days (3 more left out for a poor fit of the curve); 1622 figures recomputed by a second calculation, residual within 0.005 bp and fitted yield within 0.005 bp; yield of the dirty price within 0.290 bp of the published yield; residual +0.12 bp on average, 2.77 bp root mean square; richest Bund 0.00% 15 Aug 2052 -6.1 bp, cheapest Bund 3.40% 15 May 2047 +5.1 bp
+OK    bills against the swap curve to 2026-12-23: 5 bills, 270 spreads formed again from the yields and the swap rates of the short-rate file, 3 Belgian yields read again from the file of the National Bank; BE_3M +11.7 bp, BE_6M +17.1 bp, BE_12M +26.6 bp, ES_6M +7.8 bp, ES_12M +14.1 bp
 OK    calendar: 65 events, ECB rates {'date': '2026-12-23', 'dfr': 2.75, 'mro': 2.9, 'mlf': 3.15}; news: 233 items
 WARN  market against the double-read snapshot of 19 Nov 2026: 6696 values, 1 differences
 WARN  futures FGBS: no CTD computed
 WARN  futures FGBM: no CTD computed
 WARN  futures FGBL: no CTD computed
 WARN  futures FGBX: no CTD computed
-WARN  bills against the swap curve: 1 checks failed, the file of this run is NOT published (kept in data/raw/bills_rejected.json). First: the checks could not run (ValueError("'FREQ' is not in list"))
 WARN  bills ES_6M: last spread on 2026-12-14
 PAGE  ok   1440px: the page opens on the brief
 PAGE  ok   1440px: 5 spaces, 18 sections (1+5+6+4+2)
