@@ -14,6 +14,42 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/datos-de-billetes-y-monedas-noviembre-de-2026.html"
 },
 {
+"date": "2026-12-30",
+"source": "ECB statistics",
+"title": "Monetary developments in the euro area: November 2026",
+"url": "https://www.ecb.europa.eu//press/stats/md/html/ecb.md2611~4939064c48.en.html"
+},
+{
+"date": "2026-12-30",
+"source": "Bundesbank",
+"title": "Announcement of auction – New 10-year Federal bond issue",
+"url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/announcement-of-auction-new-10-year-federal-bond-issue-945144"
+},
+{
+"date": "2026-12-30",
+"source": "Bundesbank",
+"title": "Announcement of auction – Reopening of Federal Treasury notes",
+"url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/announcement-of-auction-reopening-of-federal-treasury-notes-945142"
+},
+{
+"date": "2026-12-30",
+"source": "Bundesbank",
+"title": "Invitation to bid – Federal Treasury discount paper (Bubills)",
+"url": "https://www.bundesbank.de/en/press/press-releases/federal-securities/invitation-to-bid-federal-treasury-discount-paper-bubills--945136"
+},
+{
+"date": "2026-12-30",
+"source": "Banco de Espana",
+"title": "Monetary developments in the euro area: November 2026",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-bce/notas-prensa-bce/evolucion-monetaria-de-la-zona-del-euro-noviembre-de-2026.html"
+},
+{
+"date": "2026-12-30",
+"source": "Banco de Espana",
+"title": "Preliminary estimate of the Balance of Payments (October 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/balanza-de-pagos-mensual-octubre-2026.html"
+},
+{
 "date": "2026-12-29",
 "source": "Bundesbank",
 "title": "Announcement – Federal Treasury discount paper (Bubills) |",
@@ -30,6 +66,54 @@
 "source": "Banco de Espana",
 "title": "EURIBOR (official mortgage market reference rate). September 2026",
 "url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/euribor-hipotecario-septiembre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "Supervisory statistics on credit institutions (2026 Q3)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/estadisticas-supervisoras-de-las-entidades-de-credito-tercer-trimestre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "Financial Accounts of the Spanish Economy (2026 Q3)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/cuentas-financieras-de-la-economia-espanola-tercer-trimestre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "Preliminary estimate of the Balance of Payments (November 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/avance-de-la-balanza-de-pagos-noviembre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "General government debt according to the Excessive Deficit Procedure. Monthly advance (November 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/deuda-de-las-administraciones-publicas-segun-el-protocolo-de-deficit-excesivo-avance-mensual-noviembre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "Data on doubtful loans (November 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/datos-de-creditos-dudosos-noviembre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "Financing in the Eurosystem (December 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/-financiacion-del-eurosistema-diciembre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "Liquidity and funding indicators of Non-financial corporations and households (November 2026)",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/indicadores-de-liquidez-y-financiacion-de-sociedades-no-financieras-y-hogares-noviembre-de-2026.html"
+},
+{
+"date": "2026-12-29",
+"source": "Banco de Espana",
+"title": "EURIBOR (official mortgage market reference rate). December 2026",
+"url": "https://www.bde.es/wbe/en/noticias-eventos/eventos/agenda/euribor-hipotecario-diciembre-de-2026.html"
 },
 {
 "date": "2026-12-28",
@@ -1436,5 +1520,5 @@
 "url": "https://www.debtagency.be/en/downloads/reviewoutlook20252026sml"
 }
 ],
-"updated": "2026-12-30T00:46:23+00:00"
+"updated": "2026-12-30T14:38:30+00:00"
 }
