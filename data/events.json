@@ -383,10 +383,40 @@
 "url": "https://ec.europa.eu/eurostat/news/release-calendar"
 },
 {
+"date": "2027-03-17",
+"kind": "Data",
+"title": "Inflation (HICP) (February 2027), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
+},
+{
 "date": "2027-03-18",
 "kind": "ECB",
 "title": "ECB monetary policy decision and press conference",
 "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+},
+{
+"date": "2027-03-18",
+"kind": "Data",
+"title": "International trade in goods (January 2027), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
+},
+{
+"date": "2027-03-18",
+"kind": "Data",
+"title": "Job vacancy (Q4/2026), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
+},
+{
+"date": "2027-03-19",
+"kind": "Data",
+"title": "Production in construction (January 2027), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
+},
+{
+"date": "2027-03-19",
+"kind": "Data",
+"title": "Labour cost index (Q4/2026), Eurostat",
+"url": "https://ec.europa.eu/eurostat/news/release-calendar"
 },
 {
 "date": "2027-04-29",
