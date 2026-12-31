@@ -50,6 +50,12 @@
 "url": "https://www.bde.es/wbe/en/noticias-eventos/actualidad-banco-espana/balanza-de-pagos-mensual-octubre-2026.html"
 },
 {
+"date": "2026-12-30",
+"source": "Federal Reserve",
+"title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+"url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm"
+},
+{
 "date": "2026-12-29",
 "source": "Bundesbank",
 "title": "Announcement – Federal Treasury discount paper (Bubills) |",
@@ -1520,5 +1526,5 @@
 "url": "https://www.debtagency.be/en/downloads/reviewoutlook20252026sml"
 }
 ],
-"updated": "2026-12-30T14:38:30+00:00"
+"updated": "2026-12-31T00:36:05+00:00"
 }
