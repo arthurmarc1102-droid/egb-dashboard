@@ -1,4 +1,4 @@
-Run 2027-01-01 00:43 UTC
+Run 2027-01-01 15:15 UTC
 Belgium (National Bank of Belgium): FAILED (no Belgian yield in the answer); previous values kept
   retry 1 https://a2a.bancaditalia.it/infostat/dataservices/export/EN/CSV/DATA/CUBE/BANKITALIA/DIFF/: <urlopen error timed out>
   retry 2 https://a2a.bancaditalia.it/infostat/dataservices/export/EN/CSV/DATA/CUBE/BANKITALIA/DIFF/: <urlopen error timed out>
@@ -62,10 +62,7 @@ news ECB statistics: 15 items in feed
 news ECB blog: 15 items in feed
 news Bundesbank: 10 items in feed
 news Banco de Espana: 20 items in feed
-  retry 1 https://www.debtagency.be/en/rss.xml: <urlopen error [Errno 101] Network is unreachable>
-  retry 2 https://www.debtagency.be/en/rss.xml: <urlopen error [Errno 101] Network is unreachable>
-  retry 3 https://www.debtagency.be/en/rss.xml: <urlopen error [Errno 101] Network is unreachable>
-news Belgian Debt Agency: failed download failed: https://www.debtagency.be/en/rss.xml
+news Belgian Debt Agency: 10 items in feed
 news Federal Reserve: 15 items in feed
 Auctions:
   Germany emissionshistorie_en.xlsx: 935 coupon-bond auctions since 2015
@@ -84,7 +81,6 @@ Eurex: 66 trading days offered (2026-09-30 to 2026-12-31), 30 rows fetched, arch
 Eurex basket file: /resource/blob/2845860/198df0e6dc406afa43adc3844cff1f6d/data/deliverable-bonds-and-conversion-factors.csv | first lines: #Contract;ISIN;Coupon;Maturity;ConvFac || CONF SI 20270308 PS;CH0557778310;0.250000;23.06.2035;0.940889 || CONF SI 20270308 PS;CH0024524966;2.500000;08.03.2036;1.127343 || CONF SI 20270308 PS;CH0440081401;0.000000;24.07.2039;0.884511
 Eurex baskets parsed: 35 contracts, 145 bonds
 Eurex basket archive: 47 contracts
-  retry 1 https://api.statistiken.bundesbank.de/rest/data/BBSSY/D.KCP+KDP+REN.EUR..DE0001102580.?for: <urlopen error [Errno 104] Connection reset by peer>
 Bundesbank bond prices on 2026-12-31: 0 of 16 German deliverable bonds
 Basis history since 2026-09-30: 59 to 64 days of prices per bond; financed to the delivery day at the overnight path priced each day
   FGBS 20270308: 66 dates 2026-09-30 to 2026-12-31, all 4 bonds priced on 59, part of the basket on 5, none on 2, 1 changes of cheapest to deliver
