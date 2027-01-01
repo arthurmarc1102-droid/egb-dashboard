@@ -1,5 +1,5 @@
 {
-"asof": "2026-12-31",
+"asof": "2027-01-01",
 "note_results": "Medium and long-term lines. Germany: Finanzagentur workbook, allotted amount excludes the retention, history since 2015 in data/raw/auctions_de.csv. Spain: Tesoro Publico result pages, archived each day. Italy: MEF result PDFs, single-price auction, so the yield is the yield at the auction price. France: the AFT site refuses automated access, so French results are those read on 19 Nov 2026 and are not refreshed.",
 "note_upcoming": "Germany and Spain: issuers' calendars, read each day. France: date from the AFT calendar rule, not from a dated calendar. Italy: no machine-readable calendar found.",
 "frozen": [
@@ -2397,18 +2397,6 @@
 "stop_yield": null,
 "bid_cover": 1.7,
 "url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
-},
-{
-"country": "DE",
-"date": "2025-11-26",
-"security": "Bund 2.60% 15 Aug 2035",
-"isin": "DE000BU2Z056",
-"bids_bn": 4.794,
-"amount_bn": 2.344,
-"avg_yield": 2.67,
-"stop_yield": null,
-"bid_cover": 2,
-"url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-results"
 }
 ],
 "upcoming": [
@@ -2651,6 +2639,13 @@
 "url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
 },
 {
+"country": "FR",
+"date": "2027-04-01",
+"title": "Long-term OAT auction (first Thursday rule, lines not announced yet)",
+"amount_text": "not announced",
+"url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
+},
+{
 "country": "DE",
 "date": "2027-04-06",
 "title": "Bobl 14 Apr 2032, reopening",
@@ -2665,6 +2660,13 @@
 "isin": "DE000BU27022",
 "amount_bn": 3.5,
 "url": "https://www.deutsche-finanzagentur.de/en/federal-securities/issuances/issuance-calendar"
+},
+{
+"country": "FR",
+"date": "2027-04-15",
+"title": "Medium-term OAT auction (third Thursday rule, lines not announced yet)",
+"amount_text": "not announced",
+"url": "https://www.aft.gouv.fr/en/calendrier-des-adjudications"
 },
 {
 "country": "DE",
