@@ -1,4 +1,4 @@
-Run 2027-01-01 15:15 UTC
+Run 2027-01-02 00:51 UTC
 Belgium (National Bank of Belgium): FAILED (no Belgian yield in the answer); previous values kept
   retry 1 https://a2a.bancaditalia.it/infostat/dataservices/export/EN/CSV/DATA/CUBE/BANKITALIA/DIFF/: <urlopen error timed out>
   retry 2 https://a2a.bancaditalia.it/infostat/dataservices/export/EN/CSV/DATA/CUBE/BANKITALIA/DIFF/: <urlopen error timed out>
